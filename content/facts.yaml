@@ -1,0 +1,141 @@
+# Single source of truth for every claim the portfolio makes (ADR-0002).
+#
+# The website, the PDF résumé and the future "Ask about my work" assistant all
+# read from this file. Nothing about Antony is written directly in a template.
+#
+# Rules (enforced by tests in apps/core/tests/test_facts.py and by the
+# `fact-checker` agent):
+#   - every fact has an `evidence` entry saying how it can be verified;
+#   - a claim with a number that sounds like a result (%, "3x", "$") needs
+#     evidence of type `measurement`, `link` or `document` — never `self`;
+#   - only facts with `status: approved` are rendered in production;
+#     `draft` facts show up locally with a "draft" badge for review;
+#   - `public: false` facts never leave this file (context for the author and
+#     the agents only — e.g. internal work at the current employer).
+#
+# Every entry below starts as `draft`: Antony reviews and approves each one.
+
+schema_version: 1
+
+profile:
+  name: Antony                       # TODO(antony): full name as it should appear
+  headline: >-
+    Python/Django full-stack developer shipping AI-powered products,
+    backed by 15 years of product engineering.
+  location: Curitiba, Brazil
+  timezone: America/Sao_Paulo
+  availability: >-
+    Open to remote contract work, evenings BRT (UTC-3) — overlapping US afternoons.
+  status: draft
+
+facts:
+  # --- Career -------------------------------------------------------------
+  - id: career-engineering-since-2011
+    section: career
+    claim: Mechanical engineer working in product development since 2011.
+    evidence: {type: self, ref: "LinkedIn profile (to be linked)"}
+    public: true
+    status: draft
+
+  - id: career-electrolux-since-2016
+    section: career
+    claim: >-
+      Product development engineer at Electrolux since 2016, specialised in
+      top-load (vertical-axis) washing machines.
+    evidence: {type: self, ref: "LinkedIn profile (to be linked)"}
+    public: true
+    status: draft
+
+  # --- Education ----------------------------------------------------------
+  - id: education-cs50
+    section: education
+    claim: >-
+      Completed Harvard's CS50 series — Introduction to Computer Science,
+      Python and Web Programming.
+    evidence: {type: self, ref: "CS50 certificates (links to be added)"}
+    public: true
+    status: draft
+
+  - id: education-mba-fgv
+    section: education
+    claim: MBA in Project Management at FGV/ISAE (in progress).
+    evidence: {type: self, ref: "Enrolment record"}
+    public: true
+    status: draft
+
+  # --- Projects -----------------------------------------------------------
+  - id: nutriapp-what
+    section: projects
+    claim: >-
+      Practice-management SaaS for nutritionists, built with Django:
+      scheduling, clinical records, meal plans and patient follow-up.
+    evidence: {type: repo, ref: "Private repository (case study + demo planned)"}
+    public: true
+    status: draft
+
+  - id: nutriapp-ai
+    section: projects
+    claim: >-
+      Integrated AI that drafts intake forms and prescriptions from the
+      consultation transcript; every AI action is a proposal the professional
+      approves before anything is saved.
+    evidence: {type: repo, ref: "Private repository, ADR-0013"}
+    public: true
+    status: draft
+
+  - id: nutriapp-role
+    section: projects
+    claim: Sole developer; a business partner handles everything outside the code.
+    evidence: {type: self, ref: "Partnership"}
+    public: true
+    status: draft
+
+  - id: quizlive-what
+    section: projects
+    claim: >-
+      Real-time, Kahoot-style quiz app for real-estate sales teams: managers
+      build quizzes, sellers join by PIN without creating an account.
+    evidence: {type: repo, ref: "Repository (to be linked)"}
+    public: true
+    status: draft
+
+  - id: quizlive-authorship
+    section: projects
+    claim: >-
+      The first version was co-developed with a partner; the current version
+      is my own rebuild.
+    evidence: {type: self, ref: "Commit history"}
+    public: true
+    status: draft
+
+  # --- Internal work (never rendered) ---------------------------------------
+  - id: internal-placeholder-one
+    section: internal
+    claim: >-
+      Placeholder entry used to check that hidden facts never render
+      (first hidden entry).
+    evidence: {type: self, ref: "Internal project"}
+    public: false
+    status: draft
+
+  - id: internal-placeholder-two
+    section: internal
+    claim: >-
+      Placeholder entry used to check that hidden facts never render
+      (second hidden entry).
+    evidence: {type: self, ref: "Internal project"}
+    public: false
+    status: draft
+
+projects:
+  - slug: nutriapp
+    name: nutriapp
+    status: in-development          # live | private-beta | in-development | case-study
+    stack: [Python, Django, PostgreSQL, Celery, Redis, Tailwind CSS, OpenAI]
+    facts: [nutriapp-what, nutriapp-ai, nutriapp-role]
+
+  - slug: quizlive
+    name: QuizLive
+    status: in-development
+    stack: [Python, Django, JavaScript]
+    facts: [quizlive-what, quizlive-authorship]

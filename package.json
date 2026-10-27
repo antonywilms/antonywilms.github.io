@@ -1,0 +1,13 @@
+{
+  "name": "portfolio-frontend",
+  "private": true,
+  "description": "Front-end build for the portfolio (Tailwind CSS v4). See ADR-0001.",
+  "scripts": {
+    "build:css": "tailwindcss -i ./assets/css/input.css -o ./static/dist/site.css --minify",
+    "dev:css": "tailwindcss -i ./assets/css/input.css -o ./static/dist/site.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.3",
+    "tailwindcss": "4.3.3"
+  }
+}

@@ -1,0 +1,91 @@
+# Planning
+
+Roadmap, phases and open decisions. The full plan (positioning, market research, references and risks) is in the "Plano — Portfólio Dev" document on claude.ai; this file is the working copy that agents update.
+
+**Goal:** a portfolio that gets Antony interviews for remote, part-time Python/Django contract work paid in USD — and that is itself proof of senior-level craft.
+
+**Rule of the site:** in 10 seconds a recruiter knows what Antony does, his stack, his availability and how to contact him; in 2 minutes they have used one of his products.
+
+## Timeline (evening pace)
+
+| Phase | Target dates | Exit gate |
+| --- | --- | --- |
+| F0 Foundation | Oct 26 – Nov 1, 2026 | Repo, CI green, facts.yaml v1, domain and hosting decided, side-work policy checked |
+| F1 Research and content | Nov 2 – Nov 8 | `fact-checker` at 100% on all copy |
+| F2 Design and prototype | Nov 9 – Nov 19 | `recruiter-persona` passes the 10-second test; 3 real people tested it |
+| F3 Core build | Nov 20 – Dec 6 | All blocking reviewers green |
+| **Launch v1** | **Dec 7** | Site live with case studies; LinkedIn and GitHub updated; applications start |
+| F4 Demos and signature features | Dec 7 – Dec 27 | Demos load-tested and secured |
+| F5 QA and interview prep | Dec 28 – Jan 8, 2027 | Security audit; Antony can explain every part of the code |
+| **Launch v2** | **Jan 11, 2027** | Announcement with demo videos |
+
+## F0 — Foundation
+
+- [x] Django 6.1 project with settings per environment (dev, test, prod) and uv
+- [x] `content/facts.yaml` with veracity rules enforced by the loader, a system check and tests
+- [x] Agent team (7 builders, 13 reviewers) and slash commands
+- [x] CI: ruff, format, mypy strict, bandit, pip-audit, pytest (≥ 90% coverage), `check --deploy`, CSS build
+- [x] Tailwind v4 pipeline and scaffold home page rendering facts (drafts visible only locally)
+- [ ] Create the GitHub repository and push (Antony)
+- [ ] Turn on branch protection for `main` (Antony, `docs/workflow-git.md`)
+- [ ] Review every entry in `content/facts.yaml`, fill the TODOs and approve what is true (Antony)
+- [ ] Check the side-work policy (Antony)
+- [ ] Agree with the nutriapp partner what can be shown publicly (Antony)
+- [ ] Choose and buy the domain (Antony)
+- [ ] Decide hosting: one VPS for everything vs. PaaS (ADR-0005, proposed)
+
+## F1 — Research and content
+
+- [ ] `research-analyst`: reference matrix (10–15 portfolios) and job-keyword analysis (15–20 postings)
+- [ ] Guided interview with Antony to complete facts.yaml (career, skills, project details, evidence links)
+- [ ] `content-writer`: copy for Home, About, Work (nutriapp, QuizLive), Contact, résumé
+- [ ] `fact-checker` pass on all copy
+
+## F2 — Design and prototype
+
+- [ ] `design-system-architect`: tokens (light/dark), self-hosted fonts, type scale, motion, components
+- [ ] Clickable prototype of Home and one case study
+- [ ] `recruiter-persona` 10 s / 30 s / 2 min test + 3 real people
+
+## F3 — Core build
+
+- [ ] Apps: `work` (case studies), `engineering`; pages Home, Work, About, Résumé (HTML + PDF via WeasyPrint), Contact (rate-limited, bot-protected)
+- [ ] Theme toggle, ⌘K command palette, keyboard navigation
+- [ ] Playwright (visual, accessibility with axe, interaction) and Lighthouse CI in the pipeline
+- [ ] Dockerfile, Compose, Caddy, automatic deploy, backups, Sentry, analytics, uptime
+- [ ] `/release-check` → Launch v1
+
+## F4 — Demos and signature features
+
+- [ ] QuizLive live demo (Channels + Redis, join by PIN, live leaderboard)
+- [ ] nutriapp sandbox (synthetic data, daily reset, AI budget cap) — only after the partner agrees
+- [ ] Interactive architecture diagrams in case studies
+- [ ] `/engineering` live metrics page
+- [ ] "Ask about my work" assistant grounded in facts.yaml (`ai-guardrails-reviewer`)
+
+## F5 — QA and interview prep
+
+- [ ] Load test of the demos; full security audit
+- [ ] Antony walks through each module and records how it works; mock interview
+- [ ] Demo videos (60–90 s each) → Launch v2
+
+## Open decisions (Antony)
+
+| Decision | Options | Status |
+| --- | --- | --- |
+| Domain name | e.g. `<name>.dev` | Open |
+| Hosting | One VPS (portfolio + demos) vs. PaaS (Railway/Render) | Open — ADR-0005 proposed |
+| nutriapp exposure | Case study only / + screenshots / + sandbox | Talk to partner |
+| Internal Electrolux projects | Leave out / generic mention with permission | Leave out until permission |
+| Code licence | All rights reserved (default) / MIT for code only | Open |
+| Launch in two waves | v1 Dec 7 + v2 Jan 11 vs. single launch | Recommended two waves |
+
+## Decisions log
+
+| ADR | Decision |
+| --- | --- |
+| [0001](docs/adr/0001-django-htmx-monolith.md) | Django 6.1 monolith with HTMX, Alpine.js and Tailwind v4 — no SPA |
+| [0002](docs/adr/0002-facts-single-source-of-truth.md) | `content/facts.yaml` is the single source of truth for every claim |
+| [0003](docs/adr/0003-english-only.md) | Site and repository in English only |
+| [0004](docs/adr/0004-uv-for-python-dependencies.md) | uv for Python version and dependency management |
+| [0005](docs/adr/0005-hosting-vps-docker-compose.md) | Hosting on one VPS with Docker Compose and Caddy (proposed) |

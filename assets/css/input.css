@@ -1,0 +1,51 @@
+/*
+ * Tailwind CSS v4 entry point. Built to static/dist/site.css (not versioned).
+ *
+ * Provisional tokens for the F0 scaffold. The design-system-architect agent
+ * replaces them in phase F2; colours, type and radii only ever change here,
+ * never inline in a template.
+ */
+@import "tailwindcss";
+
+@source "../../templates";
+@source "../../apps";
+
+@theme {
+  --color-canvas: oklch(0.985 0.002 250);
+  --color-surface: oklch(1 0 0);
+  --color-ink: oklch(0.22 0.02 260);
+  --color-muted: oklch(0.48 0.02 260);
+  --color-line: oklch(0.9 0.005 260);
+  --color-accent: oklch(0.55 0.17 255);
+  --radius-card: 1rem;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-canvas: oklch(0.17 0.01 260);
+    --color-surface: oklch(0.21 0.012 260);
+    --color-ink: oklch(0.95 0.005 260);
+    --color-muted: oklch(0.72 0.015 260);
+    --color-line: oklch(0.3 0.012 260);
+    --color-accent: oklch(0.72 0.14 255);
+  }
+}
+
+@layer components {
+  .skip-link {
+    @apply sr-only rounded-md bg-surface px-4 py-2 text-ink focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50;
+  }
+  .chip {
+    @apply rounded-full border border-line px-3 py-1 text-xs font-medium text-muted;
+  }
+  .draft-badge {
+    @apply rounded-sm border border-dashed border-accent px-1.5 text-[0.7rem] font-semibold tracking-wide text-accent uppercase;
+  }
+}
+
+@layer base {
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+}

@@ -1,0 +1,16 @@
+# Changelog
+
+All notable changes are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- Django 6.1 project managed with uv; settings split into base, dev, test and prod.
+- `content/facts.yaml` as the single source of truth, with a validating loader, a start-up system check and tests (ADR-0002).
+- Scaffold home page rendering facts, with draft badges in development only.
+- Built-in Content Security Policy and security headers; `/healthz` endpoint.
+- Tailwind CSS v4 build with provisional light and dark tokens.
+- Claude Code setup: 7 builder agents, 13 reviewer agents, lint-on-save hook, `/phase`, `/review` and `/release-check` commands.
+- CI: ruff, format check, mypy strict, bandit, pip-audit, pytest (≥ 90% coverage), `check --deploy`, CSS build.
+- ADRs 0001–0004 accepted, 0005 proposed.
