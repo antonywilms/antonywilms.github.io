@@ -14,3 +14,4 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 - Claude Code setup: 7 builder agents, 13 reviewer agents, lint-on-save hook, `/phase`, `/review` and `/release-check` commands.
 - CI: ruff, format check, mypy strict, bandit, pip-audit, pytest (≥ 90% coverage), `check --deploy`, CSS build.
 - ADRs 0001–0004 accepted, 0005 proposed.
+- Private GitHub repository with CI on every push; pre-commit hooks (ruff, gitleaks, file hygiene) verified on Windows.

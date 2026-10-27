@@ -26,8 +26,8 @@ Roadmap, phases and open decisions. The full plan (positioning, market research,
 - [x] Agent team (7 builders, 13 reviewers) and slash commands
 - [x] CI: ruff, format, mypy strict, bandit, pip-audit, pytest (≥ 90% coverage), `check --deploy`, CSS build
 - [x] Tailwind v4 pipeline and scaffold home page rendering facts (drafts visible only locally)
-- [ ] Create the GitHub repository and push (Antony)
-- [ ] Turn on branch protection for `main` (Antony, `docs/workflow-git.md`)
+- [x] Create the GitHub repository (private until launch) and push (Antony)
+- [ ] Turn on branch protection for `main` (Antony, `docs/workflow-git.md`) — GitHub Free only allows it on public repositories, so this moves to launch day, right after the repository goes public
 - [ ] Review every entry in `content/facts.yaml`, fill the TODOs and approve what is true (Antony)
 - [ ] Check the side-work policy (Antony)
 - [ ] Agree with the nutriapp partner what can be shown publicly (Antony)

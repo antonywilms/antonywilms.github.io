@@ -25,6 +25,8 @@ Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`
 
 ## Branch protection for `main` (one-time setup on GitHub)
 
+GitHub Free only enforces branch protection on public repositories. The repository stays private until launch, so turn this on right after making it public. Until then, follow the same rules by hand.
+
 Settings → Branches → Add rule for `main`:
 
 - Require a pull request before merging.
