@@ -15,3 +15,9 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 - CI: ruff, format check, mypy strict, bandit, pip-audit, pytest (≥ 90% coverage), `check --deploy`, CSS build.
 - ADRs 0001–0004 accepted, 0005 proposed.
 - Private GitHub repository with CI on every push; pre-commit hooks (ruff, gitleaks, file hygiene) verified on Windows.
+- `content/facts.yaml` v2: career, education, CS50 certificates, skills, languages and QuizLive, approved by Antony; nutriapp kept as draft until the partner agrees.
+
+### Changed
+
+- The `fact-checker` no longer requires copy to mention AI assistance, but still forbids any claim that implies unassisted work.
+- The production-mode view test uses its own facts file instead of assuming every real fact is a draft.

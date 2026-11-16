@@ -13,57 +13,210 @@
 #   - `public: false` facts never leave this file (context for the author and
 #     the agents only — e.g. internal work at the current employer).
 #
-# Every entry below starts as `draft`: Antony reviews and approves each one.
+# `document` evidence is kept privately by Antony and is never published: the
+# diploma and transcripts contain personal data (ID number, date of birth).
+#
+# New entries start as `draft`; only Antony approves them.
 
 schema_version: 1
 
 profile:
-  name: Antony                       # TODO(antony): full name as it should appear
+  name: Antony Wilms
   headline: >-
-    Python/Django full-stack developer shipping AI-powered products,
-    backed by 15 years of product engineering.
+    Python/Django developer building real-time web apps, with a background
+    in mechanical product development since 2011.
   location: Curitiba, Brazil
   timezone: America/Sao_Paulo
   availability: >-
     Open to remote contract work, evenings BRT (UTC-3) — overlapping US afternoons.
-  status: draft
+  status: approved
 
 facts:
   # --- Career -------------------------------------------------------------
-  - id: career-engineering-since-2011
-    section: career
-    claim: Mechanical engineer working in product development since 2011.
-    evidence: {type: self, ref: "LinkedIn profile (to be linked)"}
-    public: true
-    status: draft
-
-  - id: career-electrolux-since-2016
+  - id: career-product-development-since-2011
     section: career
     claim: >-
-      Product development engineer at Electrolux since 2016, specialised in
-      top-load (vertical-axis) washing machines.
-    evidence: {type: self, ref: "LinkedIn profile (to be linked)"}
+      Mechanical product development experience since 2011: intern at
+      X1 Tecnologias, then Volvo Group and Electrolux Group.
+    evidence: {type: link, ref: "https://www.linkedin.com/in/antony-wilms/"}
     public: true
-    status: draft
+    status: approved
+
+  - id: career-electrolux
+    section: career
+    claim: >-
+      At Electrolux Group (Fabric Care) since 2016 — analyst until graduating
+      in 2017, now Senior Product Development Engineer and Global & Regional
+      Domain Manager.
+    evidence: {type: link, ref: "https://www.linkedin.com/in/antony-wilms/"}
+    public: true
+    status: approved
+
+  - id: career-electrolux-scope
+    section: career
+    claim: >-
+      Manages the new-product development lifecycle and, as Domain Manager,
+      leads scope and strategy definition for global modularization and
+      standardization, coordinating engineering changes across multiple plants
+      with Manufacturing, Quality, Purchasing and Design.
+    evidence: {type: link, ref: "https://www.linkedin.com/in/antony-wilms/"}
+    public: true
+    status: approved
+
+  - id: career-volvo
+    section: career
+    claim: >-
+      Analyst in Product Development at Volvo Group (2012–2014): developed and
+      validated repair methods and contributed to design reviews, working with
+      teams in Sweden and Mexico.
+    evidence:
+      type: self
+      ref: "Résumé (2023); LinkedIn lists 'international teams' — confirmed by Antony"
+    public: true
+    status: approved
+
+  - id: career-x1-internship
+    section: career
+    claim: >-
+      Product development intern at X1 Tecnologias (2011–2012): 3D models and
+      technical drawings in Pro/ENGINEER and Creo for assembly fixtures and
+      welded structures in the automotive and agricultural sectors.
+    evidence: {type: link, ref: "https://www.linkedin.com/in/antony-wilms/"}
+    public: true
+    status: approved
 
   # --- Education ----------------------------------------------------------
-  - id: education-cs50
+  - id: education-ufpr
+    section: education
+    claim: Bachelor's degree in Mechanical Engineering, Federal University of Paraná (UFPR), 2017.
+    evidence: {type: document, ref: "UFPR diploma (private copy)"}
+    public: true
+    status: approved
+
+  - id: education-bme-exchange
     section: education
     claim: >-
-      Completed Harvard's CS50 series — Introduction to Computer Science,
-      Python and Web Programming.
-    evidence: {type: self, ref: "CS50 certificates (links to be added)"}
+      One-year exchange in mechanical engineering at the Budapest University of
+      Technology and Economics (2014–2015), taught in English, on a Science
+      without Borders (CAPES) scholarship.
+    evidence: {type: document, ref: "BME Europass transcript of records (private copy)"}
     public: true
-    status: draft
+    status: approved
 
   - id: education-mba-fgv
     section: education
-    claim: MBA in Project Management at FGV/ISAE (in progress).
-    evidence: {type: self, ref: "Enrolment record"}
+    claim: MBA in Project Management at FGV, in progress (May 2026 – October 2027).
+    evidence: {type: link, ref: "https://www.linkedin.com/in/antony-wilms/"}
     public: true
-    status: draft
+    status: approved
+
+  - id: education-cs50x
+    section: education
+    claim: >-
+      Harvard CS50x — Introduction to Computer Science (2022): ten problem sets,
+      eight labs and a final project.
+    evidence:
+      type: link
+      ref: "https://cs50.harvard.edu/certificates/36fc8e19-10b9-4a82-bcf6-599bc2db30f1"
+    public: true
+    status: approved
+
+  - id: education-cs50p
+    section: education
+    claim: >-
+      Harvard CS50P — Introduction to Programming with Python (2023): nine
+      problem sets and a final project.
+    evidence:
+      type: link
+      ref: "https://cs50.harvard.edu/certificates/7996a4e4-1c70-4126-8fb2-9dfe4ff057a8"
+    public: true
+    status: approved
+
+  - id: education-cs50w
+    section: education
+    claim: >-
+      Harvard CS50W — Web Programming with Python and JavaScript (2023): six
+      projects, ending with a Django capstone.
+    evidence:
+      type: link
+      ref: "https://cs50.harvard.edu/certificates/f9f2c799-8aea-428d-9b47-cce10de202af"
+    public: true
+    status: approved
+
+  - id: education-cs50-final-projects
+    section: education
+    claim: >-
+      CS50 final projects: a car marketplace in Flask, a Python command-line
+      tool with tests and PDF export, and a Django chatbot on the OpenAI API.
+    evidence: {type: repo, ref: "https://github.com/antonywilms/cs50-final-projects (public at launch)"}
+    public: true
+    status: approved
+
+  # --- Skills ---------------------------------------------------------------
+  - id: skills-backend
+    section: skills
+    claim: >-
+      Back end: Python, Django, Django Channels (WebSockets), PostgreSQL,
+      SQLite; Flask (CS50 coursework).
+    evidence: {type: repo, ref: "QuizLive and cs50-final-projects repositories"}
+    public: true
+    status: approved
+
+  - id: skills-frontend
+    section: skills
+    claim: "Front end: HTML, CSS, Tailwind CSS, JavaScript, HTMX, Alpine.js."
+    evidence: {type: repo, ref: "QuizLive repository and this portfolio"}
+    public: true
+    status: approved
+
+  - id: skills-ai
+    section: skills
+    claim: "AI: OpenAI API integration, first in a Django chatbot (CS50W, 2023)."
+    evidence: {type: repo, ref: "https://github.com/antonywilms/cs50-final-projects (cs50w-ai-chat)"}
+    public: true
+    status: approved
+
+  - id: skills-tooling
+    section: skills
+    claim: "Tooling: Git, GitHub, pytest."
+    evidence: {type: repo, ref: "cs50-final-projects (test_project.py) and this portfolio"}
+    public: true
+    status: approved
+
+  # Languages live under `skills` until the site has a languages section.
+  - id: skills-language-english
+    section: skills
+    claim: >-
+      English: full professional proficiency — studied a full year of
+      engineering in English.
+    evidence: {type: document, ref: "BME Europass transcript of records (private copy)"}
+    public: true
+    status: approved
+
+  - id: skills-language-portuguese
+    section: skills
+    claim: "Portuguese: native."
+    evidence: {type: self, ref: "Brazilian, educated in Brazil"}
+    public: true
+    status: approved
+
+  - id: skills-language-spanish
+    section: skills
+    claim: "Spanish: limited working proficiency."
+    evidence: {type: self, ref: "Self-assessed"}
+    public: true
+    status: approved
+
+  - id: skills-language-german
+    section: skills
+    claim: "German: elementary."
+    evidence: {type: self, ref: "Self-assessed; 2.5 years of classes, no certificate"}
+    public: true
+    status: approved
 
   # --- Projects -----------------------------------------------------------
+  # nutriapp stays `draft` (shown only locally) until the business partner
+  # agrees on what can be public.
   - id: nutriapp-what
     section: projects
     claim: >-
@@ -93,20 +246,40 @@ facts:
   - id: quizlive-what
     section: projects
     claim: >-
-      Real-time, Kahoot-style quiz app for real-estate sales teams: managers
-      build quizzes, sellers join by PIN without creating an account.
-    evidence: {type: repo, ref: "Repository (to be linked)"}
+      Live quiz platform for sales-team training: hosts build quizzes, players
+      join by PIN without an account, and questions, timer and leaderboard
+      update in real time over WebSockets.
+    evidence: {type: repo, ref: "Private repository github.com/antonywilms/quizlive"}
     public: true
-    status: draft
+    status: approved
 
-  - id: quizlive-authorship
+  - id: quizlive-server-authority
     section: projects
     claim: >-
-      The first version was co-developed with a partner; the current version
-      is my own rebuild.
-    evidence: {type: self, ref: "Commit history"}
+      The server owns the game: it runs the timer, scores each answer, and
+      never sends the correct answer to players' browsers before the reveal.
+    evidence: {type: repo, ref: "QuizLive planning.md, steps 11a–11d"}
     public: true
-    status: draft
+    status: approved
+
+  - id: quizlive-origin
+    section: projects
+    claim: >-
+      The first version (2023) was a prototype built together with a partner,
+      both working across the whole app, for a construction company's sales
+      team; it was never put into use. Browsers polled the server every second.
+    evidence: {type: self, ref: "Quiz Game README (2023)"}
+    public: true
+    status: approved
+
+  - id: quizlive-rebuild
+    section: projects
+    claim: >-
+      Rebuilt from scratch in 2026 on Django Channels, replacing polling with
+      WebSockets.
+    evidence: {type: repo, ref: "QuizLive commit history"}
+    public: true
+    status: approved
 
   # --- Internal work (never rendered) ---------------------------------------
   - id: internal-placeholder-one
@@ -137,5 +310,5 @@ projects:
   - slug: quizlive
     name: QuizLive
     status: in-development
-    stack: [Python, Django, JavaScript]
-    facts: [quizlive-what, quizlive-authorship]
+    stack: [Python, Django, Django Channels, PostgreSQL, HTMX, Alpine.js, JavaScript, Tailwind CSS]
+    facts: [quizlive-what, quizlive-server-authority, quizlive-origin, quizlive-rebuild]

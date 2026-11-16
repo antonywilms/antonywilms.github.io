@@ -28,8 +28,8 @@ Roadmap, phases and open decisions. The full plan (positioning, market research,
 - [x] Tailwind v4 pipeline and scaffold home page rendering facts (drafts visible only locally)
 - [x] Create the GitHub repository (private until launch) and push (Antony)
 - [ ] Turn on branch protection for `main` (Antony, `docs/workflow-git.md`) — GitHub Free only allows it on public repositories, so this moves to launch day, right after the repository goes public
-- [ ] Review every entry in `content/facts.yaml`, fill the TODOs and approve what is true (Antony)
-- [ ] Check the side-work policy (Antony)
+- [x] Review every entry in `content/facts.yaml`, fill the TODOs and approve what is true (Antony) — facts v2 approved; nutriapp stays draft until the partner agrees
+- [x] Check the side-work policy (Antony)
 - [ ] Agree with the nutriapp partner what can be shown publicly (Antony)
 - [ ] Choose and buy the domain (Antony)
 - [ ] Decide hosting: one VPS for everything vs. PaaS (ADR-0005, proposed)
@@ -37,7 +37,7 @@ Roadmap, phases and open decisions. The full plan (positioning, market research,
 ## F1 — Research and content
 
 - [ ] `research-analyst`: reference matrix (10–15 portfolios) and job-keyword analysis (15–20 postings)
-- [ ] Guided interview with Antony to complete facts.yaml (career, skills, project details, evidence links)
+- [x] Guided interview with Antony to complete facts.yaml (career, skills, project details, evidence links) — nutriapp details pending the partner's agreement
 - [ ] `content-writer`: copy for Home, About, Work (nutriapp, QuizLive), Contact, résumé
 - [ ] `fact-checker` pass on all copy
 
@@ -52,7 +52,9 @@ Roadmap, phases and open decisions. The full plan (positioning, market research,
 - [ ] Apps: `work` (case studies), `engineering`; pages Home, Work, About, Résumé (HTML + PDF via WeasyPrint), Contact (rate-limited, bot-protected)
 - [ ] Theme toggle, ⌘K command palette, keyboard navigation
 - [ ] Playwright (visual, accessibility with axe, interaction) and Lighthouse CI in the pipeline
+- [ ] Pin third-party GitHub Actions (`astral-sh/setup-uv`, `gitleaks/gitleaks-action`) to commit SHAs, bumped by Dependabot
 - [ ] Dockerfile, Compose, Caddy, automatic deploy, backups, Sentry, analytics, uptime
+- [ ] Make `antonywilms/cs50-final-projects` public (evidence for approved facts) and update LinkedIn to match the site (English level, "SR" in the job title, Volvo teams in Sweden and Mexico)
 - [ ] `/release-check` → Launch v1
 
 ## F4 — Demos and signature features

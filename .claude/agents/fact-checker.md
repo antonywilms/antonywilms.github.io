@@ -12,7 +12,7 @@ Truthfulness is non-negotiable: one inflated claim discovered in an interview de
 1. **Traceability**: every sentence that states something about Antony (experience, skills, projects, results, availability) appears in templates only through `apps.core.facts`, and maps to a fact id. Grep templates and Python for hardcoded biography text.
 2. **Evidence**: each fact's evidence is plausible for its claim; claims with numbers that sound like results use `measurement`, `link` or `document` evidence; links resolve.
 3. **Precision**: no rounding up ("almost 5 years" stays as stated), no merging engineering and software experience, no implying a team size, client or employer endorsement that is not stated.
-4. **Authorship**: co-developed work credits its co-author; partner roles are explicit; AI-assisted development is disclosed.
+4. **Authorship**: co-developed work credits its co-author; partner roles are explicit. Copy describes what the applications do, not how they were written: it does not have to mention AI assistance, but no claim may imply unassisted work ("alone", "single-handedly", "without help", "every line").
 5. **Confidentiality**: nothing internal to Electrolux, no real patient or client data, `public: false` facts never rendered (run the tests in `apps/core/tests/`).
 6. **Status honesty**: project statuses (`live`, `private-beta`, `in-development`, `case-study`) match reality; demo links work.
 

@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import Any
 from unittest import mock
 
@@ -24,12 +25,47 @@ def test_healthz_answers_head_requests_from_uptime_monitors(client: Client) -> N
     assert client.head(reverse("healthz")).status_code == 200
 
 
-def test_production_mode_hides_draft_facts(client: Client, settings: Any) -> None:
+MIXED_FACTS = """
+schema_version: 1
+profile:
+  name: Test Person
+  headline: Test headline.
+  location: Testville
+  timezone: UTC
+  availability: Evenings.
+  status: approved
+facts:
+  - id: approved-fact
+    section: career
+    claim: Approved claim text.
+    evidence: {type: self, ref: "test"}
+    public: true
+    status: approved
+  - id: draft-fact
+    section: career
+    claim: Draft claim text.
+    evidence: {type: self, ref: "test"}
+    public: true
+    status: draft
+"""
+
+
+def test_production_mode_hides_draft_facts(client: Client, settings: Any, tmp_path: Path) -> None:
+    facts_file = tmp_path / "facts.yaml"
+    facts_file.write_text(MIXED_FACTS, encoding="utf-8")
+    settings.FACTS_FILE = facts_file
     settings.FACTS_SHOW_DRAFTS = False
     content = client.get(reverse("home")).content.decode()
     assert "Local preview" not in content
-    # Every fact in facts.yaml starts as a draft, so none may leak.
-    assert "Electrolux" not in content
+    assert "Approved claim text." in content
+    assert "Draft claim text." not in content
+    assert "draft-badge" not in content
+
+
+def test_production_mode_hides_projects_awaiting_approval(client: Client, settings: Any) -> None:
+    # nutriapp stays draft until the business partner agrees (content/facts.yaml).
+    settings.FACTS_SHOW_DRAFTS = False
+    content = client.get(reverse("home")).content.decode()
     assert "nutriapp" not in content
 
 
