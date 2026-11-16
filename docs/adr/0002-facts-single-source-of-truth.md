@@ -17,7 +17,7 @@ The loader enforces the rules and refuses an invalid file (a Django system check
 - a claim stating a result with a number (`40%`, `3x`, `$12k`) needs `measurement`, `link` or `document` evidence;
 - ids and project slugs are unique, and projects reference existing facts.
 
-Production renders only `public` and `approved` facts. Development shows drafts with a visible badge so Antony can review them in context. `public: false` facts (e.g. internal work at his employer) never render anywhere.
+Production renders only `public` and `approved` facts. Development shows drafts with a visible badge so Antony can review them in context. `public: false` facts never render anywhere. The flag is a second line of defence, not a vault: the file is part of a public repository, so confidential material (internal work at his employer, for example) is kept outside the repository, and a test refuses hidden entries in the real file.
 
 ## Alternatives considered
 

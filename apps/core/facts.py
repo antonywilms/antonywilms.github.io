@@ -25,7 +25,7 @@ EVIDENCE_TYPES: frozenset[str] = frozenset({"self", "link", "repo", "document", 
 RESULT_PATTERN = re.compile(r"\d+(\.\d+)?\s*%|\b\d+(\.\d+)?x\b|[$€£]\s?\d", re.IGNORECASE)
 VERIFIABLE_EVIDENCE: frozenset[str] = frozenset({"measurement", "link", "document"})
 # Sections the site knows how to place; a typo would otherwise hide a fact silently.
-SECTIONS: frozenset[str] = frozenset({"career", "education", "projects", "skills", "internal"})
+SECTIONS: frozenset[str] = frozenset({"career", "education", "projects", "skills"})
 
 
 class FactsError(ValueError):

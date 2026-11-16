@@ -21,3 +21,7 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 - The `fact-checker` no longer requires copy to mention AI assistance, but still forbids any claim that implies unassisted work.
 - The production-mode view test uses its own facts file instead of assuming every real fact is a draft.
+
+### Removed
+
+- The `internal` section of `content/facts.yaml`: the repository becomes public at launch, so private context now lives outside it; the loader refuses the section and a test refuses hidden entries in the real file.

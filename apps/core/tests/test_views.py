@@ -47,13 +47,23 @@ facts:
     evidence: {type: self, ref: "test"}
     public: true
     status: draft
+  - id: hidden-fact
+    section: career
+    claim: Hidden claim text.
+    evidence: {type: self, ref: "test"}
+    public: false
+    status: approved
 """
 
 
-def test_production_mode_hides_draft_facts(client: Client, settings: Any, tmp_path: Path) -> None:
+def use_mixed_facts(settings: Any, tmp_path: Path) -> None:
     facts_file = tmp_path / "facts.yaml"
     facts_file.write_text(MIXED_FACTS, encoding="utf-8")
     settings.FACTS_FILE = facts_file
+
+
+def test_production_mode_hides_draft_facts(client: Client, settings: Any, tmp_path: Path) -> None:
+    use_mixed_facts(settings, tmp_path)
     settings.FACTS_SHOW_DRAFTS = False
     content = client.get(reverse("home")).content.decode()
     assert "Local preview" not in content
@@ -77,11 +87,15 @@ def test_preview_mode_shows_drafts_with_a_badge(client: Client, settings: Any) -
     assert "nutriapp" in content
 
 
-def test_internal_work_never_renders(client: Client, settings: Any) -> None:
-    settings.FACTS_SHOW_DRAFTS = True
+@pytest.mark.parametrize("show_drafts", [False, True])
+def test_hidden_facts_never_render(
+    client: Client, settings: Any, tmp_path: Path, show_drafts: bool
+) -> None:
+    use_mixed_facts(settings, tmp_path)
+    settings.FACTS_SHOW_DRAFTS = show_drafts
     content = client.get(reverse("home")).content.decode()
-    assert "first hidden entry" not in content
-    assert "second hidden entry" not in content
+    assert "Approved claim text." in content
+    assert "Hidden claim text." not in content
 
 
 def test_security_headers_are_sent(client: Client) -> None:

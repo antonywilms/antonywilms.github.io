@@ -40,8 +40,8 @@ def valid_document() -> dict[str, Any]:
             },
             {
                 "id": "private-fact",
-                "section": "internal",
-                "claim": "Internal work.",
+                "section": "projects",
+                "claim": "Hidden work.",
                 "evidence": {"type": "self", "ref": "statement"},
                 "public": False,
                 "status": "approved",
@@ -71,11 +71,11 @@ def test_the_real_facts_file_is_valid() -> None:
     assert book.facts
 
 
-def test_the_real_facts_file_never_exposes_internal_work() -> None:
+def test_the_real_facts_file_has_no_hidden_entries() -> None:
+    # The repository is public, so the file itself is public: private context
+    # (an employer's internal work, for example) is kept outside the repository.
     book = load_factbook(settings.FACTS_FILE)
-    internal = [f for f in book.facts if f.section == "internal"]
-    assert internal, "internal facts are expected as private context"
-    assert all(not f.public for f in internal)
+    assert [f.id for f in book.facts if not f.public] == []
 
 
 def test_drafts_are_hidden_unless_explicitly_shown() -> None:
@@ -120,6 +120,7 @@ def test_whitespace_in_folded_claims_is_normalised() -> None:
         (lambda d: d["projects"].append(copy.deepcopy(d["projects"][0])), "duplicate slug"),
         (lambda d: d.update(schema_version=2), "schema_version"),
         (lambda d: d["facts"][0].update(section="carrer"), "section must be one of"),
+        (lambda d: d["facts"][0].update(section="internal"), "section must be one of"),
         (lambda d: d.update(facts={"id": "x"}), "facts: expected a list"),
         (lambda d: d["facts"].append("just text"), "fact: expected a mapping"),
         (lambda d: d.update(profile="Antony"), "profile: expected a mapping"),

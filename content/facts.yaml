@@ -10,8 +10,10 @@
 #     evidence of type `measurement`, `link` or `document` — never `self`;
 #   - only facts with `status: approved` are rendered in production;
 #     `draft` facts show up locally with a "draft" badge for review;
-#   - `public: false` facts never leave this file (context for the author and
-#     the agents only — e.g. internal work at the current employer).
+#   - `public: false` hides a fact from every page, but it is not a place for
+#     confidential material: this file lives in a public repository. Nothing
+#     internal to an employer or a client is written here, and a test refuses
+#     hidden entries in this file.
 #
 # `document` evidence is kept privately by Antony and is never published: the
 # diploma and transcripts contain personal data (ID number, date of birth).
@@ -280,25 +282,6 @@ facts:
     evidence: {type: repo, ref: "QuizLive commit history"}
     public: true
     status: approved
-
-  # --- Internal work (never rendered) ---------------------------------------
-  - id: internal-placeholder-one
-    section: internal
-    claim: >-
-      Placeholder entry used to check that hidden facts never render
-      (first hidden entry).
-    evidence: {type: self, ref: "Internal project"}
-    public: false
-    status: draft
-
-  - id: internal-placeholder-two
-    section: internal
-    claim: >-
-      Placeholder entry used to check that hidden facts never render
-      (second hidden entry).
-    evidence: {type: self, ref: "Internal project"}
-    public: false
-    status: draft
 
 projects:
   - slug: nutriapp
