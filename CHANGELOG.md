@@ -23,6 +23,7 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 - The `fact-checker` no longer requires copy to mention AI assistance, but still forbids any claim that implies unassisted work.
 - The production-mode view test uses its own facts file instead of assuming every real fact is a draft.
+- The facts loader refuses any key it does not read, at every level of `content/facts.yaml`, and any value that is not plain text where text is expected, so unrendered content or a misspelt key stops the site from starting instead of being ignored.
 
 ### Removed
 

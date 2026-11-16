@@ -11,7 +11,7 @@ import re
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, cast
 
 import yaml
 from django.conf import settings
@@ -26,6 +26,16 @@ RESULT_PATTERN = re.compile(r"\d+(\.\d+)?\s*%|\b\d+(\.\d+)?x\b|[$€£]\s?\d", r
 VERIFIABLE_EVIDENCE: frozenset[str] = frozenset({"measurement", "link", "document"})
 # Sections the site knows how to place; a typo would otherwise hide a fact silently.
 SECTIONS: frozenset[str] = frozenset({"career", "education", "projects", "skills"})
+# The only keys the loader reads. Any other key is refused: a field the site
+# never renders (a stray ``notes:``, a typo such as ``stauts:``) would otherwise
+# sit unnoticed in a file that lives in a public repository.
+DOCUMENT_KEYS: frozenset[str] = frozenset({"schema_version", "profile", "facts", "projects"})
+PROFILE_KEYS: frozenset[str] = frozenset(
+    {"name", "headline", "location", "timezone", "availability", "status"}
+)
+FACT_KEYS: frozenset[str] = frozenset({"id", "section", "claim", "evidence", "public", "status"})
+EVIDENCE_KEYS: frozenset[str] = frozenset({"type", "ref"})
+PROJECT_KEYS: frozenset[str] = frozenset({"slug", "name", "status", "stack", "facts"})
 
 
 class FactsError(ValueError):
@@ -122,10 +132,34 @@ def _require(data: dict[str, Any], key: str, where: str) -> Any:
     return data[key]
 
 
+def _text(data: dict[str, Any], key: str, where: str) -> str:
+    """A required field that must be plain text.
+
+    ``str()`` would turn a nested mapping or list into text and accept it, so a
+    value such as ``ref: {url: ..., notes: ...}`` could carry content that no
+    page renders.
+    """
+    value = _require(data, key, where)
+    if not isinstance(value, str):
+        raise FactsError(f"{where}: '{key}' must be text, got {type(value).__name__}")
+    return value
+
+
+def _reject_unknown_keys(data: dict[str, Any], allowed: frozenset[str], where: str) -> None:
+    """Refuse keys outside the allowlist; the message names keys, never values."""
+    unknown = sorted(str(key) for key in data if key not in allowed)
+    if unknown:
+        raise FactsError(f"{where}: unknown fields {unknown}; allowed: {sorted(allowed)}")
+
+
 def _parse_status(value: Any, where: str) -> Status:
+    if not isinstance(value, str):
+        raise FactsError(
+            f"{where}: status must be one of {sorted(STATUSES)}, got {type(value).__name__}"
+        )
     if value not in STATUSES:
         raise FactsError(f"{where}: status must be one of {sorted(STATUSES)}, got {value!r}")
-    return value  # type: ignore[no-any-return]
+    return cast("Status", value)
 
 
 def _mapping(value: Any, where: str) -> dict[str, Any]:
@@ -142,18 +176,32 @@ def _sequence(value: Any, where: str) -> list[Any]:
     return value
 
 
+def _texts(value: Any, where: str) -> list[str]:
+    """A list whose items must all be plain text (see ``_text``)."""
+    items = _sequence(value, where)
+    for item in items:
+        if not isinstance(item, str):
+            raise FactsError(f"{where}: every item must be text, got {type(item).__name__}")
+    return items
+
+
 def _parse_fact(raw: Any) -> Fact:
     raw = _mapping(raw, "fact")
-    fact_id = _require(raw, "id", "fact")
+    fact_id = _text(raw, "id", "fact")
     where = f"fact '{fact_id}'"
-    claim = " ".join(str(_require(raw, "claim", where)).split())
+    _reject_unknown_keys(raw, FACT_KEYS, where)
+    claim = " ".join(_text(raw, "claim", where).split())
     evidence_raw = _require(raw, "evidence", where)
     if not isinstance(evidence_raw, dict):
         raise FactsError(f"{where}: evidence must be a mapping with 'type' and 'ref'")
-    evidence_type = _require(evidence_raw, "type", f"{where} evidence")
+    _reject_unknown_keys(evidence_raw, EVIDENCE_KEYS, f"{where} evidence")
+    evidence_type = _text(evidence_raw, "type", f"{where} evidence")
     if evidence_type not in EVIDENCE_TYPES:
         raise FactsError(f"{where}: evidence type must be one of {sorted(EVIDENCE_TYPES)}")
-    evidence = Evidence(type=evidence_type, ref=str(_require(evidence_raw, "ref", where)))
+    evidence = Evidence(
+        type=cast("EvidenceType", evidence_type),  # safe: checked against EVIDENCE_TYPES
+        ref=_text(evidence_raw, "ref", f"{where} evidence"),
+    )
     if RESULT_PATTERN.search(claim) and evidence.type not in VERIFIABLE_EVIDENCE:
         raise FactsError(
             f"{where}: the claim states a result with a number, so its evidence must be "
@@ -162,7 +210,7 @@ def _parse_fact(raw: Any) -> Fact:
     public = _require(raw, "public", where)
     if not isinstance(public, bool):
         raise FactsError(f"{where}: 'public' must be true or false")
-    section = _require(raw, "section", where)
+    section = _text(raw, "section", where)
     if section not in SECTIONS:
         raise FactsError(f"{where}: section must be one of {sorted(SECTIONS)}, got {section!r}")
     return Fact(
@@ -178,12 +226,13 @@ def _parse_fact(raw: Any) -> Fact:
 def _parse_profile(raw: Any) -> Profile:
     where = "profile"
     raw = _mapping(raw, where)
+    _reject_unknown_keys(raw, PROFILE_KEYS, where)
     return Profile(
-        name=str(_require(raw, "name", where)),
-        headline=" ".join(str(_require(raw, "headline", where)).split()),
-        location=str(_require(raw, "location", where)),
-        timezone=str(_require(raw, "timezone", where)),
-        availability=" ".join(str(_require(raw, "availability", where)).split()),
+        name=_text(raw, "name", where),
+        headline=" ".join(_text(raw, "headline", where).split()),
+        location=_text(raw, "location", where),
+        timezone=_text(raw, "timezone", where),
+        availability=" ".join(_text(raw, "availability", where).split()),
         status=_parse_status(raw.get("status"), where),
     )
 
@@ -193,24 +242,25 @@ def _parse_projects(raw_projects: list[Any], by_id: dict[str, Fact]) -> tuple[Pr
     slugs: set[str] = set()
     for item in raw_projects:
         raw = _mapping(item, "project")
-        slug = _require(raw, "slug", "project")
+        slug = _text(raw, "slug", "project")
         where = f"project '{slug}'"
+        _reject_unknown_keys(raw, PROJECT_KEYS, where)
         if slug in slugs:
             raise FactsError(f"{where}: duplicate slug")
         slugs.add(slug)
-        status = _require(raw, "status", where)
+        status = _text(raw, "status", where)
         if status not in PROJECT_STATUS_LABELS:
             raise FactsError(f"{where}: status must be one of {sorted(PROJECT_STATUS_LABELS)}")
-        fact_ids = _sequence(_require(raw, "facts", where), f"{where} facts")
+        fact_ids = _texts(_require(raw, "facts", where), f"{where} facts")
         missing = [fid for fid in fact_ids if fid not in by_id]
         if missing:
             raise FactsError(f"{where}: references unknown facts {missing}")
         projects.append(
             Project(
                 slug=slug,
-                name=str(_require(raw, "name", where)),
+                name=_text(raw, "name", where),
                 status=status,
-                stack=tuple(str(item) for item in _sequence(raw.get("stack"), f"{where} stack")),
+                stack=tuple(_texts(raw.get("stack"), f"{where} stack")),
                 facts=tuple(by_id[fid] for fid in fact_ids),
             )
         )
@@ -221,7 +271,9 @@ def parse_factbook(data: Any) -> FactBook:
     """Build a validated ``FactBook`` from the parsed YAML document."""
     if not isinstance(data, dict):
         raise FactsError("facts file must be a mapping")
-    if data.get("schema_version") != 1:
+    _reject_unknown_keys(data, DOCUMENT_KEYS, "file")
+    version = data.get("schema_version")
+    if type(version) is not int or version != 1:  # `true == 1` in Python
         raise FactsError("unsupported schema_version (expected 1)")
     facts = tuple(_parse_fact(raw) for raw in _sequence(data.get("facts"), "facts"))
     by_id: dict[str, Fact] = {}

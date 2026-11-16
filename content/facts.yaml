@@ -13,7 +13,10 @@
 #   - `public: false` hides a fact from every page, but it is not a place for
 #     confidential material: this file lives in a public repository. Nothing
 #     internal to an employer or a client is written here, and a test refuses
-#     hidden entries in this file.
+#     hidden entries in this file;
+#   - a key the loader does not know is refused, and so is a mapping or list
+#     where plain text is expected, so content that no page renders (a note,
+#     a misspelt key) cannot sit here unnoticed.
 #
 # `document` evidence is kept privately by Antony and is never published: the
 # diploma and transcripts contain personal data (ID number, date of birth).

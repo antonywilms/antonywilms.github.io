@@ -138,6 +138,81 @@ def test_invalid_documents_are_rejected(mutate: Any, message: str) -> None:
 
 
 @pytest.mark.parametrize(
+    ("mutate", "where"),
+    [
+        (lambda d: d.update(notes="Unrendered text."), "file"),
+        (lambda d: d["profile"].update(notes="Unrendered text."), "profile"),
+        (lambda d: d["facts"][0].update(notes="Unrendered text."), "fact 'approved-fact'"),
+        (
+            lambda d: d["facts"][0]["evidence"].update(notes="Unrendered text."),
+            "fact 'approved-fact' evidence",
+        ),
+        (lambda d: d["projects"][0].update(notes="Unrendered text."), "project 'app'"),
+    ],
+)
+def test_unknown_keys_are_rejected_at_every_level(mutate: Any, where: str) -> None:
+    doc = valid_document()
+    mutate(doc)
+    with pytest.raises(FactsError) as raised:
+        parse_factbook(doc)
+    message = str(raised.value)
+    assert message.startswith(f"{where}: unknown fields ['notes']")
+    assert "Unrendered text." not in message
+
+
+NESTED = {"url": "example.com", "notes": "Unrendered text."}
+
+
+@pytest.mark.parametrize(
+    ("mutate", "message"),
+    [
+        (lambda d: d["facts"][0]["evidence"].update(ref=NESTED), "'ref' must be text, got dict"),
+        (lambda d: d["facts"][0]["evidence"].update(type=NESTED), "'type' must be text"),
+        (lambda d: d["facts"][0].update(claim=[NESTED]), "'claim' must be text, got list"),
+        (lambda d: d["facts"][0].update(id=NESTED), "fact: 'id' must be text"),
+        (lambda d: d["facts"][0].update(section=NESTED), "'section' must be text"),
+        (lambda d: d["facts"][0].update(status=NESTED), "status must be one of .* got dict"),
+        (lambda d: d["profile"].update(status=["approved"]), "status must be one of .* got list"),
+        (lambda d: d.update(schema_version=True), "schema_version"),
+        (lambda d: d["profile"].update(location=NESTED), "profile: 'location' must be text"),
+        (lambda d: d["profile"].update(name=2026), "profile: 'name' must be text, got int"),
+        (lambda d: d["projects"][0].update(slug=NESTED), "project: 'slug' must be text"),
+        (lambda d: d["projects"][0].update(name=NESTED), "'name' must be text"),
+        (lambda d: d["projects"][0].update(status=NESTED), "'status' must be text"),
+        (lambda d: d["projects"][0].update(stack=[NESTED]), "stack: every item must be text"),
+        (lambda d: d["projects"][0].update(facts=[NESTED]), "facts: every item must be text"),
+    ],
+)
+def test_values_that_are_not_plain_text_are_rejected(mutate: Any, message: str) -> None:
+    """A mapping or list inside a text field could hide content that no page renders."""
+    doc = valid_document()
+    mutate(doc)
+    with pytest.raises(FactsError, match=message):
+        parse_factbook(doc)
+
+
+def test_a_misspelt_key_is_reported_instead_of_ignored() -> None:
+    doc = valid_document()
+    doc["projects"][0]["stak"] = doc["projects"][0].pop("stack")
+    with pytest.raises(FactsError, match=r"project 'app': unknown fields \['stak'\]"):
+        parse_factbook(doc)
+
+
+def test_every_unknown_key_is_listed_in_sorted_order() -> None:
+    doc = valid_document()
+    doc["profile"].update(zeta="x", alpha="y")
+    with pytest.raises(FactsError, match=r"profile: unknown fields \['alpha', 'zeta'\]"):
+        parse_factbook(doc)
+
+
+def test_a_non_string_key_is_rejected_with_a_facts_error() -> None:
+    doc = valid_document()
+    doc["profile"].update({1: "x", "notes": "y"})  # YAML allows keys such as `1:`
+    with pytest.raises(FactsError, match=r"profile: unknown fields \['1', 'notes'\]"):
+        parse_factbook(doc)
+
+
+@pytest.mark.parametrize(
     "claim",
     ["Cut response time by 40%.", "Made reports 3x faster.", "Saved the team $12k a year."],
 )
