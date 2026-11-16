@@ -16,6 +16,8 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 - ADRs 0001–0004 accepted, 0005 proposed.
 - Private GitHub repository with CI on every push; pre-commit hooks (ruff, gitleaks, file hygiene) verified on Windows.
 - `content/facts.yaml` v2: career, education, CS50 certificates, skills, languages and QuizLive, approved by Antony; nutriapp kept as draft until the partner agrees.
+- Visual-identity plan for phase F2 (`docs/visual-identity-plan.md`) and the `portfolio-strategist` agent.
+- V.1 research in `docs/research/`: 16 reference sites with measured page weight and mobile LCP, 20 job postings with a keyword ranking and a gap table against approved facts; findings consolidated in section 11 of the plan.
 
 ### Changed
 

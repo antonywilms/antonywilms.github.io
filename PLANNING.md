@@ -36,16 +36,23 @@ Roadmap, phases and open decisions. The full plan (positioning, market research,
 
 ## F1 — Research and content
 
-- [ ] `research-analyst`: reference matrix (10–15 portfolios) and job-keyword analysis (15–20 postings)
+- [x] `research-analyst`: reference matrix (10–15 portfolios) and job-keyword analysis (15–20 postings) — 16 sites and 20 postings in `docs/research/`
 - [x] Guided interview with Antony to complete facts.yaml (career, skills, project details, evidence links) — nutriapp details pending the partner's agreement
 - [ ] `content-writer`: copy for Home, About, Work (nutriapp, QuizLive), Contact, résumé
 - [ ] `fact-checker` pass on all copy
 
 ## F2 — Design and prototype
 
-- [ ] `design-system-architect`: tokens (light/dark), self-hosted fonts, type scale, motion, components
-- [ ] Clickable prototype of Home and one case study
-- [ ] `recruiter-persona` 10 s / 30 s / 2 min test + 3 real people
+Plan, rules, strategy and research: [docs/visual-identity-plan.md](docs/visual-identity-plan.md). Its phases:
+
+- [x] V.0 — Install the `portfolio-strategist` agent
+- [x] V.1 — Research: benchmark of 16 sites, patterns and traps (plan section 11)
+- [ ] V.2 — Strategy: personas, positioning, message hierarchy, proofs, objections, voice
+- [ ] V.3 — Page script and copy from facts; `fact-checker` pass
+- [ ] V.4 — Visual identity: wordmark, palette with measured contrast, type, grid, motion, motif
+- [ ] V.5 — Three prototypes (Home + one case study each) in `docs/prototypes/visual-identity/`
+- [ ] V.6 — Review and choice: reviewers, `recruiter-persona` 10 s / 30 s / 2 min test, 3 real people, Safari, ADR-0006
+- [ ] V.7 — Build the chosen direction in Django (part of F3)
 
 ## F3 — Core build
 
