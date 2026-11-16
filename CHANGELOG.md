@@ -18,9 +18,12 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 - `content/facts.yaml` v2: career, education, CS50 certificates, skills, languages and QuizLive, approved by Antony; nutriapp kept as draft until the partner agrees.
 - Visual-identity plan for phase F2 (`docs/visual-identity-plan.md`) and the `portfolio-strategist` agent.
 - V.1 research in `docs/research/`: 16 reference sites with measured page weight and mobile LCP, 20 job postings with a keyword ranking and a gap table against approved facts; findings consolidated in section 11 of the plan.
+- V.2 strategy in section 6 of the plan: the direct buyer as first reader, positioning and message hierarchy tied to fact ids, proofs, objections and voice; decisions D1–D14 recorded in section 14.
+- Four draft facts for Antony to approve: availability hours, the CI pipeline, the pull-request workflow and the AI-assisted workflow.
 
 ### Changed
 
+- Launch v1 moved from Dec 7 to Dec 14 (plan decision D1); phase dates in `PLANNING.md` follow.
 - The `fact-checker` no longer requires copy to mention AI assistance, but still forbids any claim that implies unassisted work.
 - The production-mode view test uses its own facts file instead of assuming every real fact is a draft.
 - The facts loader refuses any key it does not read, at every level of `content/facts.yaml`, and any value that is not plain text where text is expected, so unrendered content or a misspelt key stops the site from starting instead of being ignored.

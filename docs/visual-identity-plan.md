@@ -60,7 +60,7 @@ it adds something (D6).
 | **V.7** — Build in Django | Tokens, components and pages in the real app (section 12) | Builders | any | Yes |
 
 **When:** V.0–V.3 start now (no code). V.4–V.5 need V.3's copy, so the prototypes show the real
-text. V.7 is F3. The original F2 window (Nov 9–19) has slipped; see decision D1 for the launch date.
+text. V.7 is F3. The original F2 window (Nov 9–19) has slipped; decision D1 moved the v1 launch to Dec 14.
 
 ## 4. Research (V.1) — what to look at
 
@@ -104,72 +104,130 @@ with the access date. Screenshots, if any, stay out of git.
 10. **Safari:** prototypes and pages checked on a real iPhone and Mac before V.6 closes — the
     nutriapp prototypes were never opened in Safari; do not repeat that gap.
 
-## 6. Strategy (V.2 — draft from approved facts, for the `portfolio-strategist` to refine)
+## 6. Strategy (V.2 — refined by the `portfolio-strategist` on 2026-11-16 from the research and decisions D1–D14)
+
+Fact ids are in brackets. An id marked *draft* is a proposed fact: it renders only after Antony
+approves it in `content/facts.yaml`.
 
 ### 6.1 Who reads the site
 
-**Primary — Maya, technical recruiter or talent partner** at a US remote-first startup or a vetted
-marketplace, filling a part-time Python/Django contract. Screens dozens of profiles a day, mostly on
-a laptop, sometimes on a phone. Needs in 10 seconds: role, stack, time zone and availability,
-contact. Fear: a candidate who looks good on paper and can't ship, or can't communicate in English.
+**Primary — Sam, the direct buyer** (D12): a founder, a small-agency lead or a startup CTO hiring one
+contractor for a Django product. Often the same person who reviews the code. Reads on a laptop
+between other tasks.
 
-**Decision maker — Daniel, engineering manager or CTO** who will interview. Opens the site after the
-recruiter, then GitHub. Needs in 2 minutes: one thing that runs, one case study with real trade-offs,
-code that looks like someone he wants on the team. Fear: AI-generated code nobody understands;
-a contractor who disappears.
+- **10 seconds:** what Antony builds, the stack, when he can work and for how many hours, and one
+  labelled way to reach him.
+- **2 minutes:** one thing that runs, one decision explained, a code link.
+- **Fear:** paying someone who disappears, cannot finish the work or cannot explain it.
 
-**Secondary — the founder buying a project** (small company, no in-house team). Cares about
-reliability, communication and being able to talk to the person who will build it.
+**Decision maker — Daniel, engineering manager** at a startup that already has a team. Opens the
+site, then GitHub.
+
+- **10 seconds:** is there proof, or only text?
+- **2 minutes:** a case study with a trade-off and a limit, CI that passes, code he can read.
+- **Fear:** AI-written code nobody understands; a contractor who cannot work with the team's
+  pull-request habits.
+
+**Secondary — Maya, technical recruiter** filling a part-time Python/Django contract.
+
+- **10 seconds:** role, stack in the words job postings use, time zone with a UTC offset, weekly
+  hours, contact.
+- **Fear:** a profile she cannot place against "3+ years commercial".
+
+Vetted marketplaces are a later channel. They become a target only after a first paid contract
+exists as a fact (11.5).
 
 ### 6.2 Positioning
 
-- **One sentence (draft):** a Python/Django developer who builds real-time web apps, and who brings
-  product-development discipline from engineering since 2011 — the product lifecycle, validation
-  and coordinating engineering changes across plants.
-- **Short:** builds real-time Django apps, with an engineer's discipline.
+- **One sentence:** a Python/Django developer building real-time web apps [`profile.headline`], who
+  brings mechanical product-development experience since 2011, including the product lifecycle and
+  engineering changes coordinated across plants [`career-product-development-since-2011`,
+  `career-electrolux-scope`]. Available for remote contract work on weekday evenings in Brasília
+  time [`availability-hours`, *draft*].
+- **Short:** real-time Django apps, built by someone who has spent his career in mechanical product
+  development
+  [`profile.headline`, `career-product-development-since-2011`].
+- **Category and proof:** "Python/Django developer" is the category, in the words postings use;
+  real-time is the proof, not the label (11.5: Channels, WebSockets and HTMX appear in 0 of 20
+  postings).
 
 ### 6.3 Message hierarchy
 
-- **Main:** I build and ship real-time web apps in Python and Django — and you can try one now.
-- **Support 1 — engineering judgement:** case studies that show the decision, the trade-off and the
-  limit (QuizLive: server-authoritative game state; polling replaced by WebSockets).
-- **Support 2 — how I work:** product-development discipline (lifecycle, cross-plant changes,
-  international teams), written communication in English, tests and CI on every change.
-- **Support 3 — working with me:** evenings BRT (UTC-3) overlapping US afternoons, contract, async.
+- **Main, until F4:** "Python/Django developer building real-time web apps. Watch a simulated game
+  below, then read how it works." [`profile.headline`, `quizlive-what`]. The panel is labelled
+  "Simulated replay · synthetic players". From F4, when the real demo exists, the main message
+  becomes "…you can try one now."
+- **Support 1 — engineering judgement:** the server owns the game [`quizlive-server-authority`];
+  polling was replaced by WebSockets [`quizlive-origin`, `quizlive-rebuild`]. Each decision comes
+  with its trade-off and its limit.
+- **Support 2 — how I work:** the product lifecycle and cross-plant change coordination with
+  Manufacturing, Quality, Purchasing and Design [`career-electrolux-scope`]; teams in Sweden and
+  Mexico [`career-volvo`]; a CI pipeline and a pull-request workflow on this site's code
+  [`skills-ci-pipeline`, `skills-pr-workflow`, both *draft*].
+- **Support 3 — working with me:** Monday to Friday, 18:00–00:00 Brasília time (UTC-3), up to 20
+  hours a week [`availability-hours`, *draft*]; remote contract work [`profile.availability`];
+  contact by email and a booking link (D6).
+
+**The availability line, true all year.** Brazil has no daylight saving and the US does, so a fixed
+"4–10 pm ET" would be wrong for half the year. Facts store only the Brasília hours. The server
+converts them for the current date with `zoneinfo` (`America/Sao_Paulo` to `America/New_York` and
+`America/Los_Angeles`) and renders, for example, "Mon–Fri, 18:00–00:00 Brasília (UTC-3) · today
+4–10 pm ET / 1–7 pm PT · up to 20 h a week". No JavaScript; the fragment is never cached past the
+day; tests freeze one date in January and one in July. The PDF résumé is static, so it prints both
+seasons. The phrase "overlapping US afternoons" is retired.
 
 ### 6.4 Proofs we really have (approved facts)
 
 | Proof | Fact ids | How to show it |
 | --- | --- | --- |
-| A real-time app with WebSockets, rebuilt from polling | `quizlive-what`, `quizlive-rebuild`, `quizlive-origin` | Live demo panel (synthetic) + case study with the before/after |
-| Server owns the game; answers never reach the browser early | `quizlive-server-authority` | Interactive architecture diagram: click the server to see the rule |
-| Product-development lifecycle and global standardisation work | `career-electrolux`, `career-electrolux-scope` | One line in the hero support, expanded in About as "how I work" |
-| International teams (Sweden, Mexico) and a year of engineering in English | `career-volvo`, `education-bme-exchange`, `skills-language-english` | About + "working with me" |
-| Formal CS foundation with verifiable certificates | `education-cs50x`, `education-cs50p`, `education-cs50w` | Education list with certificate links |
-| This site's own engineering (CI, CSP, facts system, tests) | Build artifacts (F3) | `/engineering` panel and a "How this site is built" link in the footer |
-| nutriapp (AI that drafts records with human approval) | `nutriapp-*` (draft) | **Only after D7.** Until then, nothing public |
+| A real-time quiz app over WebSockets, rebuilt from polling | `quizlive-what`, `quizlive-rebuild`, `quizlive-origin` | Scripted replay panel labelled as simulated (synthetic players) + case study with the before/after |
+| Server-side authority: answers never reach the browser early | `quizlive-server-authority` | A static numbered figure first; a "what the server sent" log beside the replay |
+| The honest status of QuizLive | `quizlive-origin`, the project's `status` | A status line at the top of the case study: in development; the first version (2023, a prototype built with a partner) was never put into use |
+| Dated evidence line | `education-cs50x`, `education-cs50p`, `education-cs50w`, `quizlive-rebuild` | CS50x → CS50P → CS50W → QuizLive rebuilt 2026, each with the year from its fact and a link. Never years per skill |
+| Stack in the order postings use | `skills-backend`, `skills-tooling`, `skills-frontend` | Python and Django first, then the rest of what the facts name, ordered as postings rank them (11.5); Channels, WebSockets and HTMX after that |
+| Product lifecycle and cross-plant change coordination | `career-electrolux`, `career-electrolux-scope` | One sentence in "How I work"; detail in About |
+| International teams; a year of engineering in English | `career-volvo`, `education-bme-exchange`, `skills-language-english` | About + "Working with me" |
+| Formal CS foundation with verifiable certificates | `education-cs50x`, `education-cs50p`, `education-cs50w`, `education-cs50-final-projects` | Education list with certificate links |
+| This site's CI and pull-request workflow | `skills-ci-pipeline`, `skills-pr-workflow` (*draft*) | "How I work"; footer link "How this site is built" |
 
-**We do not use:** years of software experience (not in facts); "senior software engineer"; client
-logos or employer logos; testimonials; usage numbers for QuizLive (it is not in production use);
-skill bars or percentage ratings; anything internal to Electrolux.
+**Not usable yet:** nutriapp (`nutriapp-*`, draft) — nothing public until the partner agrees (D7).
+
+**Become facts only when they ship:**
+
+- Docker Compose and Caddy deployment on a VPS (F3; no cloud brand is claimed).
+- Error tracking in production (F3).
+- A small documented JSON API with tests (F3).
+- Coverage and Lighthouse numbers from build artifacts (F3, `measurement` evidence).
+- Redis and Channels behind the real demo, and "try it now" (F4).
+- A public QuizLive repository (D8).
+- A first paid contract (this is what opens the marketplaces).
+
+**We do not use:** years of software experience or "senior software engineer"; "commercial",
+"production" or "shipped" about any software; sole authorship; review by other people; usage
+numbers; client or employer logos; testimonials; skill bars or percentage ratings; day-job hours;
+anything internal to Electrolux.
 
 ### 6.5 Objections
 
 | # | Objection | Answer | Where |
 | --- | --- | --- | --- |
-| 1 | "He has never held a software job." | A project you can read and run (QuizLive, in development); the engineering process is visible (tests, CI, ADRs); a product-development career built on the product lifecycle, validation and coordinating engineering changes | Hero support, case studies, About |
-| 2 | "Part-time, evenings — will he be reachable?" | Hours stated plainly, overlap with US afternoons, async written updates | Hero availability line, Contact |
-| 3 | "Was this written by AI? Can he explain it?" | Case studies explain decisions in his words; "How it was built" block names the AI-assisted workflow and what he decided and reviewed | Case study template |
-| 4 | "Is his English good enough?" | The writing on the site; a year of engineering taught in English; international teams | Whole site, About |
-| 5 | "Can I see code?" | Public repositories linked from each case study (D8 decides which) | Case studies, footer |
-| 6 | "Will his day job get in the way?" | Not addressed on the site; answered in conversation | — |
+| 1 | "He has never held a software job." | Not denied and not dressed up. The dated evidence line [`education-cs50x`, `education-cs50p`, `education-cs50w`, `quizlive-rebuild`]; a proof object in the first screen; code to read (D8); CI on this repository [`skills-ci-pipeline`, *draft*]; a product-development career [`career-electrolux-scope`] | Hero panel, case study, About |
+| 2 | "Part-time, evenings — will he be reachable?" | The hours stated plainly with the US conversion for the day and the weekly capacity [`availability-hours`, *draft*]. Written, asynchronous updates are shown by the pull requests, not claimed | Hero availability line, Contact |
+| 3 | "Was this written by AI? Can he explain it?" | One block that speaks to both camps: it names the AI-assisted workflow and the plans Antony approved, the decisions he recorded (ADRs) and the automated checks that run before every commit [`skills-ai-assisted-workflow`, *draft*]. Case studies explain decisions in his words | Case study "How it was built" |
+| 4 | "No React?" | A choice, not a gap: server-rendered Django with HTMX and Alpine.js (ADR-0001) [`skills-frontend`]. React is never listed as a skill | Case study, "How this site is built" |
+| 5 | "Is his English good enough?" | The writing on the site; a year of engineering taught in English; teams in Sweden and Mexico [`education-bme-exchange`, `career-volvo`, `skills-language-english`] | Whole site, About |
+| 6 | "Can I see code?" | Public repositories linked from each case study; the panel's code link appears only when the QuizLive repository is public (D8) | Case study, footer |
+| 7 | "Will his day job get in the way?" | Not addressed on the site beyond the stated hours; answered in conversation | — |
 
 ### 6.6 Voice
 
-First person, plain US English, short sentences, concrete verbs ("built", "replaced", "measured",
-"decided"). No "passionate", "ninja", "rockstar", "cutting-edge", "solutions", superlatives or
-emoji. The mechanical-engineering background is stated as fact, never apologised for and never
-inflated.
+- First person, plain US English, short sentences.
+- Concrete verbs: built, rebuilt, replaced, decided, measured.
+- Status words are exact: "in development", "simulated", "prototype". Never "shipped", "in
+  production" or "live" until a fact says so.
+- Banned: "passionate", "ninja", "rockstar", "cutting-edge", "solutions", superlatives, emoji.
+- The mechanical background is stated as fact, in one place, one habit per sentence: never
+  apologised for, never inflated, never turned into a second title.
 
 ## 7. Page map and script (V.3 — for the `content-writer`)
 
@@ -398,8 +456,9 @@ every field of section 4, are in:
 
 ### 11.6 What this changes in sections 6 to 8
 
-Proposals for V.2 to V.4. Nothing below is applied to sections 6–8 yet; each change is made in its
-phase, and any new wording about Antony becomes a draft fact first.
+Proposals for V.2 to V.4. The strategy rows were applied to section 6 in V.2 (2026-11-16); the
+rows for sections 7 and 8 are applied in V.3 and V.4. Any new wording about Antony becomes a draft
+fact first.
 
 **Section 1 and 6 — strategy (V.2)**
 
@@ -456,7 +515,7 @@ phase, and any new wording about Antony becomes a draft fact first.
 | D9 | No site lists spoken languages except marketplace profiles, which label the English level (R8) | Weak |
 | D10 | Domain and on-page name match on every personal site | Moderate |
 
-**New decisions raised by the research** (to be added to section 14 when Antony agrees):
+**New decisions raised by the research** (added to section 14 and decided on 2026-11-16):
 
 | # | Decision | Recommended |
 | --- | --- | --- |
@@ -477,7 +536,7 @@ phase, and any new wording about Antony becomes a draft fact first.
 
 | Risk | Mitigation |
 | --- | --- |
-| Two employer-internal entries were in `content/facts.yaml`; they left the file on 2026-11-16 (kept in a private file outside the repository) but remain in git history, and the repository goes public at launch | **Blocking for launch:** rewrite the history and recreate the GitHub repository before making it public; `/release-check` confirms that no commit contains them |
+| Text that must stay private (employer-internal context, personal notes) once sat in this repository, which goes public at launch | Done on 2026-11-16: the text left the files, the history was rewritten and the GitHub repository was recreated from the clean history. The loader now refuses hidden entries, unknown keys and non-text values in `content/facts.yaml`. **Before going public:** Antony repeats the private term scan over every commit |
 | `status: draft` hides a fact from the pages, not from a public repository: the nutriapp draft facts would be readable on GitHub at launch | **Blocking for launch:** the partner agrees (D7), or the nutriapp drafts move out of the repository and its history before it becomes public. Antony decided on 2026-11-16 to keep the drafts in the repository for the local preview, so this check stays on the launch gate |
 | Over-design: effects that read as "junior trying hard" | Rule 7 budget, the "interaction must prove engineering" rule, `recruiter-persona` passes |
 | The drawing motif becomes a gimmick | It annotates real content only (diagrams, specs), never decoration on every section |
@@ -487,18 +546,24 @@ phase, and any new wording about Antony becomes a draft fact first.
 
 ## 14. Decisions for Antony
 
-| # | Decision | Recommended |
-| --- | --- | --- |
-| D1 | Launch v1 date: keep Dec 7 or move to Dec 14 | Dec 14 — V.3 to V.6 need about three weeks of evenings |
-| D2 | Headline A, B or C (7.4) | Test all three in the prototypes; pick after the 10-second tests |
-| D3 | Portrait photo on the site | Optional; if used, one recent, natural photo in About, not the hero |
-| D4 | Default theme | Follow the system setting |
-| D5 | Theme toggle | Only if the chosen direction needs it |
-| D6 | Contact: email + booking link, or also a form | Email + booking link; no form in v1 |
-| D7 | What of nutriapp is public (with the partner) | Case study without screenshots of real data, synthetic sandbox later |
-| D8 | Which repositories are public at launch | This portfolio and `cs50-final-projects`; QuizLive if its README and tests are ready |
-| D9 | Spanish and German on the site | Résumé only, as stated in facts |
-| D10 | Domain and wordmark text | Domain first, then the wordmark matches it |
+Decided on 2026-11-16 unless marked open.
+
+| # | Decision | Recommended | Decided |
+| --- | --- | --- | --- |
+| D1 | Launch v1 date: keep Dec 7 or move to Dec 14 | Dec 14 — V.3 to V.6 need about three weeks of evenings | **Dec 14** |
+| D2 | Headline A, B or C (7.4) | Test all three in the prototypes; pick after the 10-second tests | Open — after V.5 |
+| D3 | Portrait photo on the site | Optional; if used, one recent, natural photo in About, not the hero | **Optional, About only** |
+| D4 | Default theme | Follow the system setting | **Follows the system** |
+| D5 | Theme toggle | Only if the chosen direction needs it | **No toggle in v1** |
+| D6 | Contact: email + booking link, or also a form | Email + booking link; no form in v1 | **Email + booking link, no form** |
+| D7 | What of nutriapp is public (with the partner) | Case study without screenshots of real data, synthetic sandbox later | Open — with the partner |
+| D8 | Which repositories are public at launch | This portfolio and `cs50-final-projects`; QuizLive as a condition for the code link in the demo panel | Open |
+| D9 | Spanish and German on the site | Résumé only, as stated in facts | **Résumé only** |
+| D10 | Domain and wordmark text | Domain first, then the wordmark matches it | **Domain first** (the name itself is open) |
+| D11 | Clock hours and weekly capacity in the availability line | Yes, as a fact | **Monday to Friday, 18:00–00:00 Brasília time (UTC-3), up to 20 hours a week; US hours shown converted** |
+| D12 | First reader of the site | The direct buyer; vetted marketplaces after a first paid contract | **Direct buyer** |
+| D13 | Direction B in V.5 | Reduced: no dark-first full skin, no ⌘K | **Reduced** |
+| D14 | A fact for the CI and pull-request workflow that already exists | Yes, as a draft for Antony to approve | **Yes** |
 
 ## 15. Sources
 

@@ -12,10 +12,10 @@ Roadmap, phases and open decisions. The full plan (positioning, market research,
 | --- | --- | --- |
 | F0 Foundation | Oct 26 – Nov 1, 2026 | Repo, CI green, facts.yaml v1, domain and hosting decided, side-work policy checked |
 | F1 Research and content | Nov 2 – Nov 8 | `fact-checker` at 100% on all copy |
-| F2 Design and prototype | Nov 9 – Nov 19 | `recruiter-persona` passes the 10-second test; 3 real people tested it |
-| F3 Core build | Nov 20 – Dec 6 | All blocking reviewers green |
-| **Launch v1** | **Dec 7** | Site live with case studies; LinkedIn and GitHub updated; applications start |
-| F4 Demos and signature features | Dec 7 – Dec 27 | Demos load-tested and secured |
+| F2 Design and prototype | Nov 9 – Dec 6 | `recruiter-persona` passes the 10-second test; 3 real people tested it |
+| F3 Core build | Dec 7 – Dec 13 | All blocking reviewers green |
+| **Launch v1** | **Dec 14** | Site live with case studies; LinkedIn and GitHub updated; applications start |
+| F4 Demos and signature features | Dec 14 – Dec 27 | Demos load-tested and secured |
 | F5 QA and interview prep | Dec 28 – Jan 8, 2027 | Security audit; Antony can explain every part of the code |
 | **Launch v2** | **Jan 11, 2027** | Announcement with demo videos |
 
@@ -47,7 +47,7 @@ Plan, rules, strategy and research: [docs/visual-identity-plan.md](docs/visual-i
 
 - [x] V.0 — Install the `portfolio-strategist` agent
 - [x] V.1 — Research: benchmark of 16 sites, patterns and traps (plan section 11)
-- [ ] V.2 — Strategy: personas, positioning, message hierarchy, proofs, objections, voice
+- [x] V.2 — Strategy: personas, positioning, message hierarchy, proofs, objections, voice (plan section 6; four draft facts wait for approval)
 - [ ] V.3 — Page script and copy from facts; `fact-checker` pass
 - [ ] V.4 — Visual identity: wordmark, palette with measured contrast, type, grid, motion, motif
 - [ ] V.5 — Three prototypes (Home + one case study each) in `docs/prototypes/visual-identity/`
@@ -87,7 +87,7 @@ Plan, rules, strategy and research: [docs/visual-identity-plan.md](docs/visual-i
 | nutriapp exposure | Case study only / + screenshots / + sandbox | Talk to partner |
 | Internal Electrolux projects | Leave out / generic mention with permission | Leave out until permission |
 | Code licence | All rights reserved (default) / MIT for code only | Open |
-| Launch in two waves | v1 Dec 7 + v2 Jan 11 vs. single launch | Recommended two waves |
+| Launch in two waves | v1 Dec 14 + v2 Jan 11 vs. single launch | Recommended two waves; v1 moved to Dec 14 (plan decision D1) |
 
 ## Decisions log
 
