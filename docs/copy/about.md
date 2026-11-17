@@ -75,8 +75,10 @@ brackets, `[ui]` for interface text, "render verbatim" means the page reads the 
   format; mypy in strict mode; bandit; pip-audit and npm audit; a migrations check; pytest with a
   minimum coverage gate; Django's production deployment check; a gitleaks secrets scan.
   [skills-ci-pipeline]
-- "The site is server-rendered Django with HTMX and Alpine.js." [skills-frontend, ADR-0001] Link: "Read
-  ADR-0001" (only when the repository is public, D8). [ui]
+- "The site is server-rendered Django." [ADR-0001, this repository] Once the site ships an interaction built with
+  them, the sentence becomes "The site is server-rendered Django with HTMX and Alpine.js."
+  [ADR-0001]; it must not render before that. Link: "Read ADR-0001" (only when the repository is
+  public, D8). [ui]
 - Links: "Source code" → `{repo_url}`; "Decision records" → `{repo_url}/tree/main/docs/adr` — both
   only when the repository is public (D8). [ui]
 

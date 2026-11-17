@@ -54,7 +54,7 @@ the server.
 - One feature row (not a card grid):
   - Name: "QuizLive" · status: "In development" [projects.quizlive.status]
   - "A live quiz app for sales-team training. Players join by PIN, with no account. Questions,
-    timer and leaderboard update in real time." [quizlive-what]
+    the remaining time and the leaderboard reach every screen in real time." [quizlive-what]
   - "The 2023 prototype, built with a partner, polled the server every second. The 2026 rebuild
     replaced polling with WebSockets." [quizlive-origin, quizlive-rebuild]
   - Stack: render `projects.quizlive.stack` as a plain list. [projects.quizlive.stack]

@@ -2,7 +2,6 @@
 
 V.3 script for the QuizLive case study (plan section 7.3). Same conventions as `home.md`: fact ids
 in brackets, `[ui]` for interface text, "render verbatim" means the page reads the fact's text.
-Blocks marked **Pending** render nothing until the named draft fact is approved.
 
 ## Head
 
@@ -24,7 +23,7 @@ Blocks marked **Pending** render nothing until the named draft fact is approved.
 
 - `<h2>`: "The problem" [ui]
 - "Hosts build quizzes. Players join by PIN, without an account." [quizlive-what]
-- "The questions, the timer and the leaderboard must update in real time for every player."
+- "The questions, the remaining time and the leaderboard must reach every screen in real time."
   [quizlive-what]
 
 ## 2. My role
@@ -32,8 +31,9 @@ Blocks marked **Pending** render nothing until the named draft fact is approved.
 - `<h2>`: "My role" [ui]
 - "The first version, in 2023, was a prototype for a construction company's sales team. I built it
   together with a partner, and we both worked across the whole app." [quizlive-origin]
-- **Pending `quizlive-role`:** one sentence on Antony's role in the 2026 rebuild. Nothing renders
-  here about the rebuild until that fact is approved.
+- "The 2026 rebuild is my own project, built without the 2023 partner. I build it with Claude
+  Code, an AI coding assistant, in small steps. The project's planning file and commit messages
+  record the steps and the reasons for the main decisions." [quizlive-role]
 
 ## 3. The replay
 
@@ -55,7 +55,7 @@ Blocks marked **Pending** render nothing until the named draft fact is approved.
 
 - `<h2>`: "Architecture" [ui]
 - **Figure 1** (static SVG, renders first, no script needed). Numbered callouts:
-  1. "Host browser — shows each question, the timer and the leaderboard" [quizlive-what]
+  1. "Host browser — shows each question, the countdown and the leaderboard" [quizlive-what]
   2. "Player browsers — join by PIN, no account; send answers" [quizlive-what]
   3. "WebSockets — carry every update in real time" [quizlive-what, quizlive-rebuild]
   4. "Django Channels server — runs the timer, scores each answer, holds the correct answer until
@@ -86,19 +86,37 @@ Blocks marked **Pending** render nothing until the named draft fact is approved.
 - "The server runs the timer and scores each answer." [quizlive-server-authority]
 - "It never sends the correct answer to players' browsers before the reveal." [quizlive-server-authority]
 - "So nothing a player's browser receives contains the answer before the reveal." [quizlive-server-authority]
-- **Pending `quizlive-tradeoff-server-authority`:** the trade-off, in one or two sentences.
+- "The cost: the countdown in the browser is display only. The server measures each answer's time
+  on its own clock. It sends the remaining time with the question, so a reloaded page shows the
+  right countdown. It waits half a second after the limit before it closes the round."
+  [quizlive-tradeoff-server-authority]
 
 ### WebSockets instead of polling
 
 - "In the 2023 prototype, every browser asked the server for news once a second." [quizlive-origin]
 - "The 2026 rebuild replaced polling with WebSockets on Django Channels. The connection stays open,
   and the server sends each change when it happens." [quizlive-rebuild, quizlive-what]
-- **Pending `quizlive-tradeoff-websockets`:** the trade-off, in one or two sentences.
+- "The cost: an ASGI server (Daphne), a channel layer between connections, and reconnection code
+  in the browser. Development uses the in-memory channel layer. The Redis layer is configured for
+  production and has not yet run in a deployment." [quizlive-tradeoff-websockets]
 
-### Server-rendered pages, no React
+### Game state in PostgreSQL, not Redis
 
-- "QuizLive's pages use HTMX, Alpine.js and JavaScript." [projects.quizlive.stack]
-- "This site makes the same choice: server-rendered Django with HTMX and Alpine.js." [skills-frontend, ADR-0001]
+- "The state of a running game lives in PostgreSQL, not in Redis. With WebSockets, database
+  writes grow with the answers given, not with a request every second from every browser. There
+  is no second copy of the state to keep in sync."
+  [quizlive-state-in-postgres]
+- "Redis is configured only as the production channel layer, which carries messages between
+  connections." [quizlive-state-in-postgres]
+
+### No React
+
+- "QuizLive's front end is JavaScript, Tailwind CSS and DaisyUI on Django pages."
+  [projects.quizlive.stack]
+- "This site is server-rendered Django too." [ADR-0001, this repository] Once this site ships an interaction
+  built with them, the sentence becomes "This site is server-rendered Django too, with HTMX and
+  Alpine.js." [ADR-0001] QuizLive uses neither, and this site uses neither yet, so the longer
+  sentence must not render before that.
   Link: "Read ADR-0001" → `docs/adr/0001-django-htmx-monolith.md` in this site's repository (only
   when the repository is public, D8). [ui]
 
@@ -107,6 +125,7 @@ Blocks marked **Pending** render nothing until the named draft fact is approved.
 - `<h2>`: "Limits and status" [ui]
 - "QuizLive is in development." [projects.quizlive.status]
 - "The 2023 prototype was never put into use." [quizlive-origin]
+- "QuizLive is not deployed, and it has no automated test suite yet." [quizlive-how-built]
 - "The replay on this page is scripted, with invented players. It is not a live demo." [ui]
 
 ## 7. How it was built
@@ -114,13 +133,19 @@ Blocks marked **Pending** render nothing until the named draft fact is approved.
 - `<h2>`: "How it was built" [ui]
 - "Stack:" then render `projects.quizlive.stack` as a plain list. [projects.quizlive.stack]
 - "Rebuilt from scratch in 2026." [quizlive-rebuild]
-- **Pending `quizlive-how-built`:** tools, AI assistance and tests for QuizLive. The approved
+- "Most steps record, in the planning file or the commit message, the checks used to verify them.
+  Those checks are not kept as a test suite. The deployment configuration is written. It runs
+  Django's deployment check locally with no errors and two warnings left on purpose."
+  [quizlive-how-built]
+- AI assistance on QuizLive is stated in "My role" [quizlive-role]. The approved
   `skills-ai-assisted-workflow` fact covers this site only and must not be used here.
 - Link: "How this site is built" → `/about#how-this-site-is-built` [ui]
 
 ## 8. What's next
 
-- **Pending `quizlive-next`:** omit this block until a fact exists.
+- `<h2>`: "What's next" [ui]
+- "Next in the plan: sign-in with a social account and email confirmation, then the first
+  deployment." [quizlive-next]
 
 ## 9. Links
 

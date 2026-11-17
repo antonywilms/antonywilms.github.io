@@ -168,10 +168,15 @@ facts:
     public: true
     status: approved
 
+  # HTMX (ADR-0001) comes back to this line when a repository uses it. On
+  # 2026-11-16 none did: not QuizLive, not this portfolio, not the private
+  # repository that backs Alpine.js.
   - id: skills-frontend
     section: skills
-    claim: "Front end: HTML, CSS, Tailwind CSS, JavaScript, HTMX, Alpine.js."
-    evidence: {type: repo, ref: "QuizLive repository and this portfolio"}
+    claim: "Front end: HTML, CSS, Tailwind CSS, JavaScript, Alpine.js."
+    evidence:
+      type: repo
+      ref: "QuizLive repository and this portfolio (HTML, CSS, Tailwind CSS, JavaScript); Alpine.js: a private repository"
     public: true
     status: approved
 
@@ -291,8 +296,8 @@ facts:
     section: projects
     claim: >-
       Live quiz platform for sales-team training: hosts build quizzes, players
-      join by PIN without an account, and questions, timer and leaderboard
-      update in real time over WebSockets.
+      join by PIN without an account, and questions, the remaining time and
+      the leaderboard reach every screen in real time over WebSockets.
     evidence: {type: repo, ref: "Private repository github.com/antonywilms/quizlive"}
     public: true
     status: approved
@@ -325,6 +330,85 @@ facts:
     public: true
     status: approved
 
+  # Written from the QuizLive repository (CLAUDE.md, planning.md, settings,
+  # games/ and the commit history) and approved by Antony on 2026-11-16.
+  - id: quizlive-role
+    section: projects
+    claim: >-
+      The 2026 rebuild is Antony's own project, built without the 2023
+      partner. He builds it with Claude Code, an AI coding assistant, in
+      small steps; the project's planning file and commit messages record
+      the steps and the reasons for the main decisions.
+    evidence:
+      type: repo
+      ref: "QuizLive CLAUDE.md, planning.md and commit history (23 of 36 commits carry a Co-Authored-By: Claude Opus 5 trailer); Claude Code confirmed by Antony"
+    public: true
+    status: approved
+
+  - id: quizlive-state-in-postgres
+    section: projects
+    claim: >-
+      The state of a running game lives in PostgreSQL, not in Redis: with
+      WebSockets, database writes grow with the answers given, not with a
+      request every second from every browser, and there is no second copy
+      of the state to keep in sync. Redis is configured only as the
+      production channel layer, which carries messages between connections.
+    evidence:
+      type: repo
+      ref: "QuizLive CLAUDE.md (architecture), planning.md step 11 and config/settings/production.py"
+    public: true
+    status: approved
+
+  - id: quizlive-tradeoff-server-authority
+    section: projects
+    claim: >-
+      The cost of server authority: the countdown in the browser is display
+      only. The server measures each answer's time on its own clock, sends
+      the remaining time with the question so a reloaded page shows the
+      right countdown, and waits half a second after the limit before it
+      closes the round.
+    evidence:
+      type: repo
+      ref: "QuizLive games/models.py and games/consumers.py; planning.md steps 11a and 11d"
+    public: true
+    status: approved
+
+  - id: quizlive-tradeoff-websockets
+    section: projects
+    claim: >-
+      The cost of WebSockets over polling: an ASGI server (Daphne), a channel
+      layer between connections, and reconnection code in the browser.
+      Development uses the in-memory channel layer; the Redis layer is
+      configured for production and has not yet run in a deployment.
+    evidence:
+      type: repo
+      ref: "QuizLive config/settings/, railway.toml and games/templates/; planning.md steps 5, 10 and 10c"
+    public: true
+    status: approved
+
+  - id: quizlive-how-built
+    section: projects
+    claim: >-
+      QuizLive has no automated test suite yet: most steps record, in the
+      planning file or the commit message, the checks used to verify them,
+      and those checks are not kept as a test suite. It is not deployed; the
+      deployment configuration is written and runs Django's deployment
+      check locally with no errors and two warnings left on purpose.
+    evidence:
+      type: repo
+      ref: "QuizLive planning.md ('Verificado' notes; steps 6, 13c and 15), commit messages, railway.toml and the empty tests.py files"
+    public: true
+    status: approved
+
+  - id: quizlive-next
+    section: projects
+    claim: >-
+      Next in the plan: sign-in with a social account and email
+      confirmation, then the first deployment.
+    evidence: {type: repo, ref: "QuizLive planning.md, steps 14 and 15"}
+    public: true
+    status: approved
+
 projects:
   - slug: nutriapp
     name: nutriapp
@@ -335,5 +419,15 @@ projects:
   - slug: quizlive
     name: QuizLive
     status: in-development
-    stack: [Python, Django, Django Channels, PostgreSQL, HTMX, Alpine.js, JavaScript, Tailwind CSS]
-    facts: [quizlive-what, quizlive-server-authority, quizlive-origin, quizlive-rebuild]
+    stack: [Python, Django, Django Channels, PostgreSQL, JavaScript, Tailwind CSS, DaisyUI]
+    facts:
+      - quizlive-what
+      - quizlive-server-authority
+      - quizlive-origin
+      - quizlive-rebuild
+      - quizlive-role
+      - quizlive-state-in-postgres
+      - quizlive-tradeoff-server-authority
+      - quizlive-tradeoff-websockets
+      - quizlive-how-built
+      - quizlive-next

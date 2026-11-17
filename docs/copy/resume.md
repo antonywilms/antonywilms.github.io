@@ -33,7 +33,8 @@ Order follows what job postings ask for (plan 11.5). No years per skill, no rati
   coursework)." [skills-backend]
 - "Testing and tooling: pytest, Git, GitHub, GitHub Actions (CI on this portfolio)." [skills-tooling,
   skills-ci-pipeline]
-- "Front end: HTML, CSS, JavaScript, Tailwind CSS, HTMX, Alpine.js." [skills-frontend]
+- "Front end: HTML, CSS, JavaScript, Tailwind CSS, Alpine.js." [skills-frontend] HTMX is added
+  only when `skills-frontend` names it again.
 - "AI: OpenAI API integration, first in a Django chatbot (CS50W, 2023). Builds this portfolio with
   Claude Code, an AI coding assistant." [skills-ai, skills-ai-assisted-workflow]
 
@@ -53,7 +54,8 @@ Order follows what job postings ask for (plan 11.5). No years per skill, no rati
 
 ### This portfolio · {site_url}
 
-- "Server-rendered Django with HTMX, Alpine.js and Tailwind CSS." [skills-frontend]
+- "Server-rendered Django with Tailwind CSS." [skills-frontend, ADR-0001] HTMX and Alpine.js are
+  added only once this site ships an interaction built with them.
 - Render verbatim: `skills-ci-pipeline`. [skills-ci-pipeline]
 - Render verbatim: `skills-pr-workflow`. [skills-pr-workflow]
 - Render verbatim: `skills-ai-assisted-workflow`. [skills-ai-assisted-workflow]

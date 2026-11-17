@@ -21,9 +21,14 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 - V.2 strategy in section 6 of the plan: the direct buyer as first reader, positioning and message hierarchy tied to fact ids, proofs, objections and voice; decisions D1–D14 recorded in section 14.
 - Three facts about how this repository is built, approved by Antony: the CI pipeline, the pull-request workflow and the AI-assisted workflow.
 - V.3 page script in section 7 of the plan and the copy for Home, the QuizLive case study, About, Contact and the résumé in `docs/copy/`, each sentence tied to a fact id; the home replay uses invented quiz content.
+- Six facts about the 2026 QuizLive rebuild (role, game state in PostgreSQL, two trade-offs, how it was built, next steps), written from its repository and approved by Antony; the case-study copy cites them.
 
 ### Changed
 
+- The QuizLive stack no longer names HTMX and Alpine.js, which it does not use, and gains DaisyUI. `skills-frontend` drops HTMX until a repository uses it and cites a private repository for Alpine.js. The copy describes this site as using HTMX and Alpine.js only once it ships an interaction built with them.
+- `quizlive-what` now says the questions, the remaining time and the leaderboard reach every screen over WebSockets; the countdown itself is drawn by the browser.
+- Headlines B and C approved as prototype variants; the Domain Manager title is limited to About and the résumé.
+- `content-writer` agent instructions aligned with the approved strategy (no years of software experience, AI assistance in the words of the facts, the partner is never named).
 - `profile.availability` now states the weekday hours in Brasília time and the weekly capacity (plan decision D11) instead of "overlapping US afternoons".
 - Launch v1 moved from Dec 7 to Dec 14 (plan decision D1); phase dates in `PLANNING.md` follow.
 - The `fact-checker` no longer requires copy to mention AI assistance, but still forbids any claim that implies unassisted work.

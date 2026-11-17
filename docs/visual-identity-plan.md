@@ -185,7 +185,7 @@ seasons. The phrase "overlapping US afternoons" is retired.
 | Server-side authority: answers never reach the browser early | `quizlive-server-authority` | A static numbered figure first; a "what the server sent" log beside the replay |
 | The honest status of QuizLive | `quizlive-origin`, the project's `status` | A status line at the top of the case study: in development; the first version (2023, a prototype built with a partner) was never put into use |
 | Dated evidence line | `education-cs50x`, `education-cs50p`, `education-cs50w`, `quizlive-rebuild` | CS50x → CS50P → CS50W → QuizLive rebuilt 2026, each with the year from its fact and a link. Never years per skill |
-| Stack in the order postings use | `skills-backend`, `skills-tooling`, `skills-frontend` | Python and Django first, then the rest of what the facts name, ordered as postings rank them (11.5); Channels, WebSockets and HTMX after that |
+| Stack in the order postings use | `skills-backend`, `skills-tooling`, `skills-frontend` | Python and Django first, then the rest of what the facts name, ordered as postings rank them (11.5); Channels and WebSockets after that |
 | Product lifecycle and cross-plant change coordination | `career-electrolux`, `career-electrolux-scope` | One sentence in "How I work"; detail in About |
 | International teams; a year of engineering in English | `career-volvo`, `education-bme-exchange`, `skills-language-english` | About + "Working with me" |
 | Formal CS foundation with verifiable certificates | `education-cs50x`, `education-cs50p`, `education-cs50w`, `education-cs50-final-projects` | Education list with certificate links |
@@ -201,6 +201,9 @@ seasons. The phrase "overlapping US afternoons" is retired.
 - Coverage and Lighthouse numbers from build artifacts (F3, `measurement` evidence).
 - Redis and Channels behind the real demo, and "try it now" (F4).
 - A public QuizLive repository (D8).
+- HTMX as a skill, and this site described as built with HTMX and Alpine.js: when the site ships
+  its first interaction built with them (F3). QuizLive uses neither, so its stack no longer
+  names them.
 - A first paid contract (this is what opens the marketplaces).
 
 **We do not use:** years of software experience or "senior software engineer"; "commercial",
@@ -215,7 +218,7 @@ anything internal to Electrolux.
 | 1 | "He has never held a software job." | Not denied and not dressed up. The dated evidence line [`education-cs50x`, `education-cs50p`, `education-cs50w`, `quizlive-rebuild`]; a proof object in the first screen; code to read (D8); CI on this repository [`skills-ci-pipeline`]; a product-development career [`career-electrolux-scope`] | Hero panel, case study, About |
 | 2 | "Part-time, evenings — will he be reachable?" | The hours stated plainly with the US conversion for the day and the weekly capacity [`profile.availability`]. Written, asynchronous updates are shown by the pull requests, not claimed | Hero availability line, Contact |
 | 3 | "Was this written by AI? Can he explain it?" | One block that speaks to both camps: it names the AI-assisted workflow and the plans Antony approved, the decisions he recorded (ADRs) and the automated checks that run before every commit [`skills-ai-assisted-workflow`]. Case studies explain decisions in his words | Case study "How it was built" |
-| 4 | "No React?" | A choice, not a gap: server-rendered Django with HTMX and Alpine.js (ADR-0001) [`skills-frontend`]. React is never listed as a skill | Case study, "How this site is built" |
+| 4 | "No React?" | A choice, not a gap: server-rendered Django (ADR-0001). The site is described as using HTMX and Alpine.js only after it ships an interaction built with them; Alpine.js is a listed skill [`skills-frontend`]. React is never listed as a skill | Case study, "How this site is built" |
 | 5 | "Is his English good enough?" | The writing on the site; a year of engineering taught in English; teams in Sweden and Mexico [`education-bme-exchange`, `career-volvo`, `skills-language-english`] | Whole site, About |
 | 6 | "Can I see code?" | Public repositories linked from each case study; the panel's code link appears only when the QuizLive repository is public (D8) | Case study, footer |
 | 7 | "Will his day job get in the way?" | Not addressed on the site beyond the stated hours; answered in conversation | — |
@@ -245,6 +248,8 @@ before V.4 uses them. Rules that apply to every page:
 - Contact is a labelled text action ("Email me") plus a booking link; no form (D6), no phone number,
   no icon-only links. The address and the booking link are the placeholders `{contact_email}` and
   `{booking_url}` until Antony sets them.
+- "Global & Regional Domain Manager" appears on About and the résumé only (approved by Antony on
+  2026-11-16), never in the headline or the first screen.
 - No theme toggle (D5) and no ⌘K (D13) in v1. Spanish and German appear on the résumé only (D9). A
   photo is optional and appears on About only (D3).
 
@@ -287,8 +292,8 @@ Until `/engineering` exists, "How this site is built" links to a section of `/ab
 | 4 | Architecture | **A static, captioned, numbered figure first** (Figure 1), with alt text. The interactive version is an enhancement: one text alternative per state, readable without script |
 | 5 | Decisions and trade-offs | One block per decision: what was decided (fact), why it matters, the trade-off. A trade-off renders only from an approved fact; ADR links when the ADRs are public |
 | 6 | Limits and status | Exact status words; what the replay is and is not; no usage numbers |
-| 7 | How it was built | Stack from `projects.<slug>.stack`; tools, AI assistance and tests only from an approved fact about this project (QuizLive has none yet); a link to "How this site is built" for this site's own workflow |
-| 8 | What's next | Only from an approved fact; omitted for QuizLive until one exists |
+| 7 | How it was built | Stack from `projects.<slug>.stack`; tools, AI assistance and tests only from an approved fact about this project (for QuizLive, `quizlive-role` and `quizlive-how-built`); a link to "How this site is built" for this site's own workflow |
+| 8 | What's next | Only from an approved fact; for QuizLive, `quizlive-next` |
 | 9 | Links | "Email me"; code (only when the repository is public, D8); back to Work |
 
 ### 7.4 Headlines to test (from approved facts only)
@@ -296,8 +301,8 @@ Until `/engineering` exists, "How this site is built" links to a section of `/ab
 | Variant | Text | Facts | Identical to `profile.headline`? |
 | --- | --- | --- | --- |
 | **A** | Renders `profile.headline` verbatim: "Python/Django developer building real-time web apps, with a background in mechanical product development since 2011." | `profile.headline` | Yes — renders today |
-| **B** | "I build real-time web apps with Python and Django. I have worked in mechanical product development since 2011." | `profile.headline`, `career-product-development-since-2011` | **No — needs Antony's approval** |
-| **C** | "Python/Django developer. I build real-time web apps with Django Channels and WebSockets." | `profile.headline`, `skills-backend`, `quizlive-what` | **No — needs Antony's approval** |
+| **B** | "I build real-time web apps with Python and Django. I have worked in mechanical product development since 2011." | `profile.headline`, `career-product-development-since-2011` | No — approved by Antony on 2026-11-16 as a prototype variant |
+| **C** | "Python/Django developer. I build real-time web apps with Django Channels and WebSockets." | `profile.headline`, `skills-backend`, `quizlive-what` | No — approved by Antony on 2026-11-16 as a prototype variant |
 
 A leads with the role and keeps the background in the same line. B says the same in first person, in
 two short sentences, and drops "background", which some readers take as "former". C leads with the
@@ -501,12 +506,12 @@ fact first.
 | Where | Change | Why |
 | --- | --- | --- |
 | 1 (note on the target), 6.1 | Make the direct buyer — a founder, a small agency, a startup hiring one contractor — the first reader. Vetted marketplaces become a later channel, after a first paid contract exists as a fact | 11.5: marketplaces and most postings filter on years of commercial experience |
-| 6.2, 6.3 | Keep "Python/Django developer" as the category and real-time as the proof. Order stack lines by what postings ask for: Python, Django, PostgreSQL, tests, Git; then Channels, WebSockets and HTMX | 11.5: the differentiators are in 0 of 20 postings |
+| 6.2, 6.3 | Keep "Python/Django developer" as the category and real-time as the proof. Order stack lines by what postings ask for: Python, Django, PostgreSQL, tests, Git; then Channels, WebSockets and HTMX (HTMX later dropped: no repository uses it, see 6.4) | 11.5: the differentiators are in 0 of 20 postings |
 | 6.3 main message | "You can try one now" is true only when the real demo exists (F4). Until then the panel is a scripted replay with synthetic players and must be labelled as that | Rule 1 of section 5; pattern 8 |
 | 6.3 support 3, 6.5 objection 2 | Availability needs clock hours with their US conversion and hours per week | 11.5; pattern 13 |
 | 6.4 | Show dated evidence (CS50x 2022 → CS50W 2023 → QuizLive rebuilt 2026), never years per skill. Add a row for the honest status of QuizLive (in development; first version never used). Add rows for proofs that ship in F3 and F4 and become facts only then: CI, Docker and deployment, a small JSON API, error tracking, Redis | 11.5 gaps; patterns 3 and 12 |
 | 6.5 objection 1 | The first screen needs a proof object, not text alone | Trap 1: minimal pages work only for known names |
-| 6.5 new objection | "No React?" — answered plainly as a choice: server-rendered Django with HTMX (ADR-0001) | 11.5: React in 8 of 20 |
+| 6.5 new objection | "No React?" — answered plainly as a choice: server-rendered Django with HTMX (ADR-0001) (superseded by row 4 of 6.5) | 11.5: React in 8 of 20 |
 | 6.5 objection 3 | State both the AI tools used and what Antony decided, reviewed and can explain | 11.5: postings split on AI |
 | 6.2, 6.3, 7.3 wording | Four phrases need a fact, or new wording, before they render: "teams in several countries" (only `career-volvo` supports Sweden and Mexico); "tests and CI on every change" (not in `skills-tooling`); "build and ship" in the main message (QuizLive is in development and its first version was never put into use); and "an engineer's discipline since 2011" in headline B (2011 is the start of an internship, the degree is from 2017 — `career-product-development-since-2011` says "product development experience since 2011") | Rule 1 of section 5 |
 
