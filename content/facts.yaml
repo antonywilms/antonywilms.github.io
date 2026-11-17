@@ -341,7 +341,7 @@ facts:
       the steps and the reasons for the main decisions.
     evidence:
       type: repo
-      ref: "QuizLive CLAUDE.md, planning.md and commit history (23 of 36 commits carry a Co-Authored-By: Claude Opus 5 trailer); Claude Code confirmed by Antony"
+      ref: "QuizLive CLAUDE.md, planning.md and commit history (most commits carry a Co-Authored-By: Claude trailer); Claude Code confirmed by Antony"
     public: true
     status: approved
 

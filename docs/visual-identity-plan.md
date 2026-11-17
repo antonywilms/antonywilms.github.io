@@ -311,35 +311,75 @@ old B ("an engineer's discipline since 2011") and the old C ("From mechanical pr
 software", which implies Antony left mechanical work) are retired. B and C are prototype variants
 only; the winner after the 10-second tests (D2) replaces `profile.headline` once Antony approves it.
 
-## 8. Visual identity brief (V.4 — Fable 5.2)
+## 8. Visual identity brief (V.4)
 
-**What the identity must deliver**
+Decided in V.4 (2026-11-16) and applied from the 11.6 table "Section 8 — visual brief (V.4)". The
+tokens, files, contrast table, sources and hashes are in
+[`docs/design-system.md`](design-system.md); the specimen is
+[`docs/design-system/specimen.html`](design-system/specimen.html).
 
-1. **Wordmark** for "Antony Wilms" and a small **monogram** (favicon, social card), drawn in SVG,
-   no stock icons.
-2. **Palette** in light and dark, defined as tokens (`--color-*`), every text/background pair
-   measured (≥ 4.5:1 text, ≥ 3:1 large text and UI), one accent used sparingly.
-3. **Type:** a display/text pairing plus a monospace, all self-hostable under an open licence
-   (candidates to evaluate, not decisions: Inter, Geist, IBM Plex Sans/Mono, Source Serif,
-   JetBrains Mono). At most two families and four files; subset; `font-display: swap`; record
-   licences.
-4. **Grid and spacing scale**, radii, borders, elevation (prefer lines over shadows).
-5. **Motion principles:** UI feedback ≤ 250 ms, spring-like easing, nothing that moves on load
-   except the demo; fully off under reduced motion.
-6. **A signature motif that comes from the true story**, not from a trend. Recommended starting
-   point: **the engineering drawing** — dimension lines, callouts, a title block, tolerance-style
-   annotations — used to annotate architecture diagrams and case studies. It turns "mechanical
-   product development since 2011" into a visual asset. Directions may interpret it or reject it.
-7. **Social card** (Open Graph, 1200×630) and favicon set.
+**Position.** Precise engineering work with a real origin. Character comes from type, proportion,
+rules and alignment, never from shadows, gradients, glass or animation.
 
-**Three directions to prototype** (same content, same order, same demo; only composition, type and
-skin change):
+**What the identity delivers**
 
-| Direction | Idea | Signals | Risk |
+1. **Wordmark:** the name set in the text face (AW Sans 600, −0.01em at header size, −0.02em at
+   display sizes), no drawn logo. An "AW" **monogram** drawn by geometry in SVG serves only the
+   favicon and, later, the social card; it never sits beside the wordmark in the header.
+2. **Palette** in light and dark, as tokens (`--color-*`) that follow the system setting (D4, D5).
+   Light is ink on paper; dark is blueprint ink, re-tuned rather than inverted. **One accent, the
+   redline vermilion**: on a mechanical drawing, engineering changes are marked in red, so the
+   accent marks only what to act on and what changed. Every text pair is at least 4.5:1 and every
+   UI, graphic and focus pair at least 3:1, computed in both themes (lowest: 3.34:1 for a UI edge,
+   4.93:1 for text).
+3. **Type: two self-hosted families, at most four files** (a variable file counts as one),
+   weights 400, 500 and 600; the third voice is the italic. **IBM Plex Sans** (variable, 400–600,
+   roman and italic) for every word you read and **IBM Plex Mono** (400, 500) for annotations only,
+   subset and renamed "AW Sans" and "AW Mono" because of the OFL Reserved Font Name. Chosen for one
+   skeleton across both voices, tabular figures by default and full coverage of the copy; Inter
+   was ruled out because QuizLive uses it. WOFF2 only, `font-display: swap`, metric-matched
+   fallbacks so the swap causes no layout shift. Four files, 81 KB together; licences next to
+   the files and recorded in ADR-0006 at V.6.
+4. **Grid and measure:** reading column of 42 rem (about 670 px, about 70 characters); only the
+   demo panel and diagrams go wider, up to the 76 rem page. Tailwind's 4 px spacing rhythm, a
+   44 px touch target, radii of 2–4 px, rules instead of shadows (no shadow tokens exist).
+5. **Motion:** nothing moves on load except the demo; content is never hidden pending script; no
+   animation on keyboard-initiated actions; one moving region per screen. UI feedback takes
+   100–250 ms with ease-out tokens (no spring); everything stops under `prefers-reduced-motion`,
+   and nothing is translucent under `prefers-reduced-transparency`.
+6. **The motif annotates software content only.** Honest: a numbered figure with balloons, a parts
+   list and a caption on the architecture diagram; mono labels naming real parts of the demo
+   ("Host screen", "Server log"); the "What the server sent" log; a footer title block filled
+   only with data the server renders (year, last deploy date, links); the dashed state label for
+   the simulated replay. Dashed lines mean one thing: not real yet (simulated or not approved).
+   Costume, forbidden: dimension lines around headings, tolerance marks with
+   invented numbers, blueprint grid backgrounds, crosshairs, drafting or stencil typefaces, fake
+   part numbers. Rules per component are in `docs/design-system.md`, section 10.
+7. **Social card** (1200 × 630) and **PNG/ICO favicon fallbacks: deferred** until V.6 chooses a
+   direction, because the card's composition depends on it. The SVG favicon ships now.
+
+**Demo position.** At 1440 px: two columns in one screen — name, headline, availability and
+actions on the left, the panel on the right with its state label level with the headline. At
+390 px: name, headline, availability and the primary action, then the panel in a compact state
+with its label, question and timer visible before scrolling. V.5 measures the exact heights.
+
+**Budget (rule 7).** The home page stays under 200 KB compressed, fonts included. Today, with
+production settings (drafts hidden), the home page downloads one font file (the roman) and the
+CSS, about 31 KB, which
+leaves about 169 KB for HTML and JavaScript; the two mono files (about 25 KB) join when V.7 adds
+the demo labels. The budget is far below every site measured in 11.2; once the home page is built
+and measured against it, that result can become a proof (a `measurement` fact).
+
+**Three directions to prototype** (same content, same order, same demo, same base). Each varies
+only composition, type emphasis within the scale, framing and density on top of the fixed base
+(tokens, families, scale, measure, motion, motif rules); the full list of what is fixed is in
+`docs/design-system.md`, section 12.
+
+| Direction | Varies on top of the base | Signals | Risk |
 | --- | --- | --- | --- |
-| **A — Drawing sheet** | The page as a technical drawing: thin rules, mono annotations, a title block in the footer, dimension lines on the demo and diagrams; ink on paper (light), blueprint-ink (dark) | Rigour, an engineer's mind, a memorable and honest story | Becoming a costume if overdone; must stay readable and modern |
-| **B — Product console** | The site behaves like a polished app: dark-first, panels, the live demo as the hero object, ⌘K | "Ships production software", craft at the level of top dev-tool companies | Looks like every dev-tool landing page; heavier JS |
-| **C — Editorial** | Type-led, generous whitespace, long-form case studies with a reading column and margin notes | Clear thinking and writing, seniority through restraint | Can feel quiet; the demo must still be found in the first screen |
+| **A — Drawing sheet** | Viable only as an annotation layer: the full motif set (balloons on the figure, labels around the demo panes, the log beside the replay, the title block as the footer), hairline rules between sections, mono section labels, left-aligned reading column | Rigour, an engineer's mind, a memorable and honest story | Becoming a costume if the motif spreads beyond software content |
+| **B — Product console** (reduced, D13) | The demo as the hero object: panels on `surface`, `inset` panes, the log in a side column at 1440 px, headings at 500, denser spacing. No dark-first skin (the theme follows the system) and no ⌘K | "Ships production software" | Highest: its skeleton is the shared dev-tool page, built for proofs Antony cannot use, and it needs the most JavaScript |
+| **C — Editorial** | Type-led: the largest display step for the `<h1>`, few rules, more whitespace, the numbered figure as the only motif, italic margin notes beside the reading column on wide screens | Clear thinking and writing, care through restraint | Closest to the benchmarks but under-proves without a known name, so the demo must stay in the first screen |
 
 ## 9. Prototype setup (V.5)
 
@@ -539,7 +579,7 @@ fact first.
 | 8.6 motif | The drawing motif annotates software content only. Honest: numbered figure captions and callouts on the architecture diagram, labels naming real parts of the demo, a footer title block filled with real build data. Costume: dimension lines around headings, tolerance marks with invented numbers, blueprint backgrounds, drafting typefaces | Trap 11; `career-x1-internship` |
 | Directions | **A** is viable only as an annotation layer. **B** carries the highest risk: its skeleton is the shared dev-tool page, built for proofs Antony cannot use, and it needs the most JavaScript. **C** is closest to the benchmarks but under-proves without a known name, so it needs the demo in the first screen. Option for V.5: keep A, B and C but drop B's dark-first full skin and ⌘K | Patterns 1, 6; traps 1, 5 |
 | Demo position | 1440 px: two columns in one screen — name, headline, availability and actions on the left, the panel on the right with its state label level with the headline. 390 px: name, headline, availability and the primary action, then the panel in a compact state with its label, question and timer visible before scrolling. V.5 measures the exact heights | C5; trap 7 |
-| Budget (rule 7) | The 200 KB budget is far below every site measured in 11.2. Keep it: it is achievable for a server-rendered page and is itself a proof | 11.2 |
+| Budget (rule 7) | The 200 KB budget is far below every site measured in 11.2. Keep it: it is achievable for a server-rendered page, and meeting it can become a proof once the page is measured | 11.2 |
 
 ### 11.7 Decisions the research informs
 

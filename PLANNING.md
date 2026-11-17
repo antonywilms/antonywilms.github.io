@@ -49,7 +49,7 @@ Plan, rules, strategy and research: [docs/visual-identity-plan.md](docs/visual-i
 - [x] V.1 — Research: benchmark of 16 sites, patterns and traps (plan section 11)
 - [x] V.2 — Strategy: personas, positioning, message hierarchy, proofs, objections, voice (plan section 6)
 - [x] V.3 — Page script and copy from facts; `fact-checker` pass (plan section 7 and `docs/copy/`)
-- [ ] V.4 — Visual identity: wordmark, palette with measured contrast, type, grid, motion, motif
+- [x] V.4 — Visual identity: wordmark, palette with measured contrast, type, grid, motion, motif (plan section 8, `docs/design-system.md`)
 - [ ] V.5 — Three prototypes (Home + one case study each) in `docs/prototypes/visual-identity/`
 - [ ] V.6 — Review and choice: reviewers, `recruiter-persona` 10 s / 30 s / 2 min test, 3 real people, Safari, ADR-0006
 - [ ] V.7 — Build the chosen direction in Django (part of F3)

@@ -1,51 +1,506 @@
 /*
  * Tailwind CSS v4 entry point. Built to static/dist/site.css (not versioned).
  *
- * Provisional tokens for the F0 scaffold. The design-system-architect agent
- * replaces them in phase F2; colours, type and radii only ever change here,
- * never inline in a template.
+ * The design system's single source of colour, type, radii, rules and motion
+ * (phase V.4). Templates use these tokens through utilities or the component
+ * classes below; never literal values, never style="". The rationale, the
+ * contrast table and the do/don't rules are in docs/design-system.md.
+ *
+ * Position: precise engineering work with a real origin. Character comes from
+ * type, proportion, rules and alignment, not from effects. Lines, not shadows.
  */
-@import "tailwindcss";
+/*
+ * source(none): Tailwind scans only the folders named below, never the whole
+ * repository, so class-like words in docs and agent prompts never become CSS.
+ */
+@import "tailwindcss" source(none);
 
 @source "../../templates";
 @source "../../apps";
 
-@theme {
-  --color-canvas: oklch(0.985 0.002 250);
-  --color-surface: oklch(1 0 0);
-  --color-ink: oklch(0.22 0.02 260);
-  --color-muted: oklch(0.48 0.02 260);
-  --color-line: oklch(0.9 0.005 260);
-  --color-accent: oklch(0.55 0.17 255);
-  --radius-card: 1rem;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+/* ------------------------------------------------------------------------
+ * Fonts. Self-hosted subsets of IBM Plex Sans (variable, wght 400-600) and
+ * IBM Plex Mono (400, 500), SIL OFL 1.1. Plex has the Reserved Font Name
+ * "Plex", and a subset is a Modified Version under the OFL, so the subsets
+ * are renamed "AW Sans" and "AW Mono". Licences: static/fonts/LICENSE-*.txt.
+ * Paths are relative to static/dist/site.css and are rewritten to hashed
+ * names by Django's manifest storage.
+ * --------------------------------------------------------------------- */
+@font-face {
+  font-family: "AW Sans";
+  src: url("../fonts/aw-sans-roman.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
 }
 
+@font-face {
+  font-family: "AW Sans";
+  src: url("../fonts/aw-sans-italic.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "AW Mono";
+  src: url("../fonts/aw-mono-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "AW Mono";
+  src: url("../fonts/aw-mono-medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+/*
+ * Metric-matched fallbacks: shown until the web font arrives, sized so the
+ * swap moves nothing. Values computed from the real font tables (hhea, and
+ * advance widths of static wght 400 and 600 instances weighted by the site's
+ * own copy) and checked in Chrome; see docs/design-system.md, section 4.5.
+ * Headings (600) get Arial Bold, because font-synthesis is off.
+ */
+@font-face {
+  font-family: "AW Sans Fallback";
+  src: local("Arial"), local("ArialMT");
+  font-weight: 400 500;
+  size-adjust: 101.92%;
+  ascent-override: 100.56%;
+  descent-override: 26.98%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "AW Sans Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-weight: 600;
+  size-adjust: 98.04%;
+  ascent-override: 104.55%;
+  descent-override: 28.05%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "AW Mono Fallback";
+  src: local("Courier New"), local("CourierNewPSMT");
+  size-adjust: 99.98%;
+  ascent-override: 102.52%;
+  descent-override: 27.5%;
+  line-gap-override: 0%;
+}
+
+/* ------------------------------------------------------------------------
+ * Tokens. `static` emits every variable, used by a utility or not, so the
+ * component layer, the specimen and V.5 prototypes can read them via var().
+ * Tailwind's default palettes, shadows, blurs and animations are cleared on
+ * purpose: if a value is not a token here, it does not exist.
+ * --------------------------------------------------------------------- */
+@theme static {
+  /* Colour: light theme, ink on paper. Dark theme below. */
+  --color-*: initial;
+  --color-canvas: oklch(0.972 0.006 85);
+  --color-surface: oklch(0.988 0.004 85);
+  --color-inset: oklch(0.945 0.008 85);
+  --color-ink: oklch(0.25 0.018 255);
+  --color-muted: oklch(0.47 0.016 255);
+  --color-line: oklch(0.87 0.008 85);
+  --color-line-strong: oklch(0.6 0.012 255);
+  --color-accent: oklch(0.53 0.19 33);
+  --color-accent-strong: oklch(0.46 0.155 33);
+  --color-accent-on: oklch(0.988 0.004 85);
+  --color-focus: var(--color-accent);
+  --color-correct: oklch(0.48 0.11 150);
+  --color-incorrect: oklch(0.47 0.1 15);
+  --color-pending: oklch(0.5 0.1 70);
+  --color-live: var(--color-accent);
+  --color-replay: var(--color-ink);
+  --color-selection: oklch(0.88 0.06 45);
+  --color-backdrop: oklch(0.25 0.018 255 / 0.6);
+
+  /* Type: two families. Weights 400, 500, 600 only. */
+  --font-sans: "AW Sans", "AW Sans Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    "AW Mono", "AW Mono Fallback", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-serif: initial;
+  --default-font-family: var(--font-sans);
+  --default-mono-font-family: var(--font-mono);
+  --font-weight-*: initial;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  /* Type scale (rem at a 16 px root): size / line height. Body is 17/28. */
+  --text-*: initial;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.375rem;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.75rem;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.875rem;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 2rem;
+  --text-2xl: 1.875rem;
+  --text-2xl--line-height: 2.375rem;
+  --text-3xl: 2.25rem;
+  --text-3xl--line-height: 2.75rem;
+  --text-4xl: 2.75rem;
+  --text-4xl--line-height: 3.25rem;
+  --text-5xl: 3.5rem;
+  --text-5xl--line-height: 3.875rem;
+
+  /* Leading: the scale above carries its own line heights; this is for one-line controls. */
+  --leading-*: initial;
+  --leading-tight: 1.25;
+
+  --tracking-*: initial;
+  --tracking-display: -0.02em;
+  --tracking-heading: -0.01em;
+  --tracking-label: 0.04em;
+
+  /* Spacing: Tailwind's 4 px rhythm, plus the touch target. */
+  --spacing-tap: 2.75rem;
+
+  /* Measure and page widths: the only max-widths there are. */
+  --container-*: initial;
+  --container-measure: 42rem;
+  --container-wide: 76rem;
+
+  /* Radii: a drawing has crisp corners. rounded-full is for circular markers only. */
+  --radius-*: initial;
+  --radius-sm: 2px;
+  --radius-card: 4px;
+
+  /* Rules (border widths). Elevation is a rule, never a shadow. */
+  --rule: 1px;
+  --rule-strong: 2px;
+  --focus-offset: 2px;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
+  --blur-*: initial;
+
+  /* Motion: ease-out only, UI feedback at most 250 ms, nothing on load. */
+  --ease-*: initial;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --animate-*: initial;
+  --duration-instant: 100ms;
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 250ms;
+  --default-transition-duration: var(--duration-fast);
+  --default-transition-timing-function: var(--ease-out);
+}
+
+/* Dark theme: blueprint ink. Re-tuned, not inverted: the paper becomes the ink. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-canvas: oklch(0.17 0.01 260);
-    --color-surface: oklch(0.21 0.012 260);
-    --color-ink: oklch(0.95 0.005 260);
-    --color-muted: oklch(0.72 0.015 260);
-    --color-line: oklch(0.3 0.012 260);
-    --color-accent: oklch(0.72 0.14 255);
+    --color-canvas: oklch(0.205 0.03 255);
+    --color-surface: oklch(0.24 0.032 255);
+    --color-inset: oklch(0.18 0.026 255);
+    --color-ink: oklch(0.93 0.012 85);
+    --color-muted: oklch(0.75 0.022 250);
+    --color-line: oklch(0.33 0.03 255);
+    --color-line-strong: oklch(0.56 0.03 255);
+    --color-accent: oklch(0.72 0.15 38);
+    --color-accent-strong: oklch(0.79 0.12 42);
+    --color-accent-on: oklch(0.205 0.03 255);
+    --color-correct: oklch(0.78 0.12 150);
+    --color-incorrect: oklch(0.76 0.07 10);
+    --color-pending: oklch(0.8 0.1 80);
+    --color-selection: oklch(0.38 0.07 40);
+    --color-backdrop: oklch(0.12 0.02 255 / 0.7);
   }
 }
 
-@layer components {
-  .skip-link {
-    @apply sr-only rounded-md bg-surface px-4 py-2 text-ink focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50;
+/* Users who ask for more contrast get full-strength secondary text and rules. */
+@media (prefers-contrast: more) {
+  :root {
+    --color-muted: var(--color-ink);
+    --color-line: var(--color-line-strong);
   }
-  .chip {
-    @apply rounded-full border border-line px-3 py-1 text-xs font-medium text-muted;
+}
+
+/* Nothing translucent for users who ask for less transparency. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --color-backdrop: var(--color-canvas);
   }
-  .draft-badge {
-    @apply rounded-sm border border-dashed border-accent px-1.5 text-[0.7rem] font-semibold tracking-wide text-accent uppercase;
+}
+
+/* Reduced motion: every transition and animation ends at once. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-instant: 0ms;
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
 @layer base {
+  :root {
+    color-scheme: light dark;
+  }
+
+  html {
+    font-synthesis: none;
+    font-kerning: normal;
+  }
+
+  body {
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  b,
+  strong {
+    font-weight: var(--font-weight-semibold);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: var(--font-weight-semibold);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--color-selection);
+    color: var(--color-ink);
+  }
+
+  /* Outline, not box-shadow, so it survives forced-colours mode. */
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-accent;
+    outline: var(--rule-strong) solid var(--color-focus);
+    outline-offset: var(--focus-offset);
+  }
+}
+
+@layer components {
+  /* Existing classes used by templates/. */
+  .skip-link {
+    @apply sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:inline-flex focus:min-h-tap focus:items-center focus:rounded-sm focus:border focus:border-line-strong focus:bg-surface focus:px-4 focus:text-ink;
+  }
+
+  .chip {
+    @apply inline-flex items-center rounded-sm border border-line px-2 text-sm text-muted;
+  }
+
+  .draft-badge {
+    @apply rounded-sm border border-dashed border-accent px-1.5 font-mono text-xs font-medium tracking-label text-accent uppercase;
+  }
+
+  /* Wordmark: the name set in the text face. No drawn logo. */
+  .wordmark {
+    @apply inline-flex min-h-tap items-center text-base leading-none font-semibold tracking-heading text-ink no-underline;
+  }
+
+  /* Buttons: "btn btn-primary" or "btn btn-secondary". 44 x 44 px minimum target. */
+  .btn {
+    @apply inline-flex min-h-tap min-w-tap items-center justify-center gap-2 rounded-sm border px-4 text-base leading-tight font-medium no-underline;
+    /* Colours only, and never outline-color: the focus ring appears at once. */
+    transition-property: color, background-color, border-color;
+    transition-duration: var(--duration-instant);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .btn-primary {
+    @apply border-accent bg-accent text-accent-on hover:border-accent-strong hover:bg-accent-strong;
+  }
+
+  .btn-secondary {
+    @apply border-line-strong bg-transparent text-ink hover:border-ink hover:bg-inset;
+  }
+
+  /* Text link: ink with an underline; the accent appears only on hover. */
+  .link {
+    @apply text-ink underline decoration-line-strong decoration-1 underline-offset-[0.2em] hover:decoration-accent hover:decoration-2;
+    transition-property: text-decoration-color;
+    transition-duration: var(--duration-instant);
+    transition-timing-function: var(--ease-out);
+  }
+
+  /* A standalone link (navigation, footer) also gets the 44 px target: "link link-tap". */
+  .link-tap {
+    @apply inline-flex min-h-tap items-center;
+  }
+
+  /* State label: what the panel is, in words. Dashed = simulated; solid = live. */
+  .state-label {
+    @apply inline-flex min-h-7 items-center gap-2 rounded-sm border border-dashed border-line-strong px-2 font-mono text-xs font-medium text-replay;
+  }
+
+  .state-label::before {
+    content: "";
+    @apply size-2 shrink-0 rounded-full border border-current;
+  }
+
+  .state-label-live {
+    @apply border-solid border-live text-ink;
+  }
+
+  .state-label-live::before {
+    @apply border-4 border-live;
+  }
+
+  /* Demo panel frame. The panel and diagrams may go wider than the measure. */
+  .panel {
+    @apply rounded-card border border-line-strong bg-surface;
+  }
+
+  .panel-header {
+    @apply flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line px-4 py-3;
+  }
+
+  .panel-body {
+    @apply p-4;
+  }
+
+  /* Answer outcome: "outcome outcome-correct". Colour plus a glyph plus a word, never colour alone. */
+  .outcome {
+    @apply inline-flex items-baseline gap-1.5 font-medium;
+  }
+
+  .outcome-correct {
+    @apply text-correct;
+  }
+
+  .outcome-incorrect {
+    @apply text-incorrect;
+  }
+
+  .outcome-pending {
+    @apply text-pending;
+  }
+
+  /* Numbers that change (timer, points, ranks) never shift their neighbours. */
+  .readout {
+    @apply font-semibold tabular-nums;
+  }
+
+  /* Annotation label: names a real part of the software, with a short leader. */
+  .annotation {
+    @apply inline-flex items-center gap-2 font-mono text-xs text-muted;
+  }
+
+  .annotation::before {
+    content: "";
+    @apply w-4 shrink-0 border-t border-current;
+  }
+
+  /* Figure with numbered callouts (balloons) and a caption. */
+  .figure {
+    @apply m-0 grid gap-4;
+  }
+
+  .figure-frame {
+    @apply overflow-x-auto rounded-card border border-line bg-surface p-4;
+  }
+
+  .callout-marker {
+    @apply inline-flex size-6 shrink-0 items-center justify-center rounded-full border border-ink font-mono text-xs font-medium text-ink tabular-nums;
+  }
+
+  .callout-list {
+    @apply m-0 grid list-none gap-2 p-0;
+  }
+
+  .callout-list > li {
+    @apply grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-3 text-sm;
+  }
+
+  .figure-caption {
+    @apply text-sm text-muted;
+  }
+
+  .figure-number {
+    @apply font-mono font-medium text-ink;
+  }
+
+  /* "What the server sent": a numbered log. The key entry carries the accent rule. */
+  .log {
+    @apply m-0 list-none border-t border-line p-0 font-mono text-sm;
+  }
+
+  .log-entry {
+    @apply grid grid-cols-[2ch_minmax(0,1fr)] gap-x-3 border-b border-line py-2 pl-3;
+  }
+
+  .log-seq {
+    @apply text-muted tabular-nums;
+  }
+
+  /* pl-2.5 (10 px) plus the 2 px rule equals the 12 px (pl-3) of the other entries. */
+  .log-entry-key {
+    @apply border-l-2 border-l-accent pl-2.5 font-medium;
+  }
+
+  /* Footer title block: labelled cells filled with real build data only. */
+  .title-block {
+    @apply m-0 grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-px border border-line-strong bg-line;
+  }
+
+  .title-block-cell {
+    @apply grid content-start gap-1 bg-canvas px-3 py-2;
+  }
+
+  .title-block-label {
+    @apply font-mono text-xs tracking-label text-muted uppercase;
+  }
+
+  .title-block-value {
+    @apply m-0 font-mono text-sm text-ink tabular-nums;
+  }
+
+  /*
+   * Key-value line (availability): a <dl> of short segments. The mono key is the
+   * separator, so segments wrap whole and no line starts with a stray dot.
+   */
+  .kv {
+    @apply m-0 flex flex-wrap items-baseline gap-x-5 gap-y-1 tabular-nums;
+  }
+
+  .kv-item {
+    @apply inline-flex items-baseline gap-x-2;
+  }
+
+  .kv-key {
+    @apply font-mono text-xs text-muted;
+  }
+
+  .kv-value {
+    @apply m-0;
+  }
+}
+
+/* Forced colours: backgrounds vanish, so the title block's hairlines become borders. */
+@media (forced-colors: active) {
+  .title-block-cell {
+    border: var(--rule) solid CanvasText;
   }
 }
