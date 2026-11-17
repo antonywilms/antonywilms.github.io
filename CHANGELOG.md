@@ -19,10 +19,12 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 - Visual-identity plan for phase F2 (`docs/visual-identity-plan.md`) and the `portfolio-strategist` agent.
 - V.1 research in `docs/research/`: 16 reference sites with measured page weight and mobile LCP, 20 job postings with a keyword ranking and a gap table against approved facts; findings consolidated in section 11 of the plan.
 - V.2 strategy in section 6 of the plan: the direct buyer as first reader, positioning and message hierarchy tied to fact ids, proofs, objections and voice; decisions D1–D14 recorded in section 14.
-- Four draft facts for Antony to approve: availability hours, the CI pipeline, the pull-request workflow and the AI-assisted workflow.
+- Three facts about how this repository is built, approved by Antony: the CI pipeline, the pull-request workflow and the AI-assisted workflow.
+- V.3 page script in section 7 of the plan and the copy for Home, the QuizLive case study, About, Contact and the résumé in `docs/copy/`, each sentence tied to a fact id; the home replay uses invented quiz content.
 
 ### Changed
 
+- `profile.availability` now states the weekday hours in Brasília time and the weekly capacity (plan decision D11) instead of "overlapping US afternoons".
 - Launch v1 moved from Dec 7 to Dec 14 (plan decision D1); phase dates in `PLANNING.md` follow.
 - The `fact-checker` no longer requires copy to mention AI assistance, but still forbids any claim that implies unassisted work.
 - The production-mode view test uses its own facts file instead of assuming every real fact is a draft.

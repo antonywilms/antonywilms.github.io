@@ -33,7 +33,8 @@ profile:
   location: Curitiba, Brazil
   timezone: America/Sao_Paulo
   availability: >-
-    Open to remote contract work, evenings BRT (UTC-3) — overlapping US afternoons.
+    Available for remote contract work Monday to Friday, 18:00–00:00
+    Brasília time (UTC-3), up to 20 hours a week.
   status: approved
 
 facts:
@@ -89,18 +90,6 @@ facts:
     evidence: {type: link, ref: "https://www.linkedin.com/in/antony-wilms/"}
     public: true
     status: approved
-
-  # Proposed text for `profile.availability` (plan decision D11). The profile
-  # has a single status, so the new wording waits here as a draft; once
-  # approved it replaces the profile line and this entry is deleted.
-  - id: availability-hours
-    section: career
-    claim: >-
-      Available for remote contract work Monday to Friday, 18:00–00:00
-      Brasília time (UTC-3), up to 20 hours a week.
-    evidence: {type: self, ref: "Stated by Antony on 2026-11-16 (visual-identity plan, decision D11)"}
-    public: true
-    status: draft
 
   # --- Education ----------------------------------------------------------
   - id: education-ufpr
@@ -200,8 +189,8 @@ facts:
     public: true
     status: approved
 
-  # Drafts from the V.2 strategy (plan decision D14). They describe how this
-  # repository is built; none of them says who reviewed the code.
+  # How this repository is built (plan decision D14, approved 2026-11-16).
+  # None of these says who reviewed the code.
   - id: skills-ci-pipeline
     section: skills
     claim: >-
@@ -212,7 +201,7 @@ facts:
       gitleaks secrets scan.
     evidence: {type: repo, ref: ".github/workflows/ci.yml in this repository"}
     public: true
-    status: draft
+    status: approved
 
   - id: skills-pr-workflow
     section: skills
@@ -224,19 +213,19 @@ facts:
       type: repo
       ref: "docs/workflow-git.md and the commit history of this repository"
     public: true
-    status: draft
+    status: approved
 
   - id: skills-ai-assisted-workflow
     section: skills
     claim: >-
-      Builds this portfolio with an AI coding assistant: he approves each plan
-      before work starts, non-obvious decisions are recorded as ADRs, and
-      automated checks run before every commit.
+      Builds this portfolio with Claude Code, an AI coding assistant: he
+      approves each plan before work starts, non-obvious decisions are
+      recorded as ADRs, and automated checks run before every commit.
     evidence:
       type: repo
       ref: "CLAUDE.md, docs/adr/, .pre-commit-config.yaml and scripts/check.py in this repository"
     public: true
-    status: draft
+    status: approved
 
   # Languages live under `skills` until the site has a languages section.
   - id: skills-language-english

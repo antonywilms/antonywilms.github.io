@@ -106,8 +106,9 @@ with the access date. Screenshots, if any, stay out of git.
 
 ## 6. Strategy (V.2 — refined by the `portfolio-strategist` on 2026-11-16 from the research and decisions D1–D14)
 
-Fact ids are in brackets. An id marked *draft* is a proposed fact: it renders only after Antony
-approves it in `content/facts.yaml`.
+Fact ids are in brackets. The four facts this section proposed (availability hours, CI pipeline,
+pull-request workflow, AI-assisted workflow) were approved by Antony on 2026-11-16; the
+availability text now lives in `profile.availability`.
 
 ### 6.1 Who reads the site
 
@@ -143,7 +144,7 @@ exists as a fact (11.5).
   brings mechanical product-development experience since 2011, including the product lifecycle and
   engineering changes coordinated across plants [`career-product-development-since-2011`,
   `career-electrolux-scope`]. Available for remote contract work on weekday evenings in Brasília
-  time [`availability-hours`, *draft*].
+  time [`profile.availability`].
 - **Short:** real-time Django apps, built by someone who has spent his career in mechanical product
   development
   [`profile.headline`, `career-product-development-since-2011`].
@@ -163,9 +164,9 @@ exists as a fact (11.5).
 - **Support 2 — how I work:** the product lifecycle and cross-plant change coordination with
   Manufacturing, Quality, Purchasing and Design [`career-electrolux-scope`]; teams in Sweden and
   Mexico [`career-volvo`]; a CI pipeline and a pull-request workflow on this site's code
-  [`skills-ci-pipeline`, `skills-pr-workflow`, both *draft*].
+  [`skills-ci-pipeline`, `skills-pr-workflow`].
 - **Support 3 — working with me:** Monday to Friday, 18:00–00:00 Brasília time (UTC-3), up to 20
-  hours a week [`availability-hours`, *draft*]; remote contract work [`profile.availability`];
+  hours a week, remote contract work [`profile.availability`];
   contact by email and a booking link (D6).
 
 **The availability line, true all year.** Brazil has no daylight saving and the US does, so a fixed
@@ -188,7 +189,7 @@ seasons. The phrase "overlapping US afternoons" is retired.
 | Product lifecycle and cross-plant change coordination | `career-electrolux`, `career-electrolux-scope` | One sentence in "How I work"; detail in About |
 | International teams; a year of engineering in English | `career-volvo`, `education-bme-exchange`, `skills-language-english` | About + "Working with me" |
 | Formal CS foundation with verifiable certificates | `education-cs50x`, `education-cs50p`, `education-cs50w`, `education-cs50-final-projects` | Education list with certificate links |
-| This site's CI and pull-request workflow | `skills-ci-pipeline`, `skills-pr-workflow` (*draft*) | "How I work"; footer link "How this site is built" |
+| This site's CI and pull-request workflow | `skills-ci-pipeline`, `skills-pr-workflow` | "How I work"; footer link "How this site is built" |
 
 **Not usable yet:** nutriapp (`nutriapp-*`, draft) — nothing public until the partner agrees (D7).
 
@@ -211,9 +212,9 @@ anything internal to Electrolux.
 
 | # | Objection | Answer | Where |
 | --- | --- | --- | --- |
-| 1 | "He has never held a software job." | Not denied and not dressed up. The dated evidence line [`education-cs50x`, `education-cs50p`, `education-cs50w`, `quizlive-rebuild`]; a proof object in the first screen; code to read (D8); CI on this repository [`skills-ci-pipeline`, *draft*]; a product-development career [`career-electrolux-scope`] | Hero panel, case study, About |
-| 2 | "Part-time, evenings — will he be reachable?" | The hours stated plainly with the US conversion for the day and the weekly capacity [`availability-hours`, *draft*]. Written, asynchronous updates are shown by the pull requests, not claimed | Hero availability line, Contact |
-| 3 | "Was this written by AI? Can he explain it?" | One block that speaks to both camps: it names the AI-assisted workflow and the plans Antony approved, the decisions he recorded (ADRs) and the automated checks that run before every commit [`skills-ai-assisted-workflow`, *draft*]. Case studies explain decisions in his words | Case study "How it was built" |
+| 1 | "He has never held a software job." | Not denied and not dressed up. The dated evidence line [`education-cs50x`, `education-cs50p`, `education-cs50w`, `quizlive-rebuild`]; a proof object in the first screen; code to read (D8); CI on this repository [`skills-ci-pipeline`]; a product-development career [`career-electrolux-scope`] | Hero panel, case study, About |
+| 2 | "Part-time, evenings — will he be reachable?" | The hours stated plainly with the US conversion for the day and the weekly capacity [`profile.availability`]. Written, asynchronous updates are shown by the pull requests, not claimed | Hero availability line, Contact |
+| 3 | "Was this written by AI? Can he explain it?" | One block that speaks to both camps: it names the AI-assisted workflow and the plans Antony approved, the decisions he recorded (ADRs) and the automated checks that run before every commit [`skills-ai-assisted-workflow`]. Case studies explain decisions in his words | Case study "How it was built" |
 | 4 | "No React?" | A choice, not a gap: server-rendered Django with HTMX and Alpine.js (ADR-0001) [`skills-frontend`]. React is never listed as a skill | Case study, "How this site is built" |
 | 5 | "Is his English good enough?" | The writing on the site; a year of engineering taught in English; teams in Sweden and Mexico [`education-bme-exchange`, `career-volvo`, `skills-language-english`] | Whole site, About |
 | 6 | "Can I see code?" | Public repositories linked from each case study; the panel's code link appears only when the QuizLive repository is public (D8) | Case study, footer |
@@ -231,44 +232,79 @@ anything internal to Electrolux.
 
 ## 7. Page map and script (V.3 — for the `content-writer`)
 
+Written by the `content-writer` on 2026-11-16 from sections 5, 6, 11.6 and 14. The exact text of
+every page, with a fact id after each sentence, is in [`docs/copy/`](copy/): `home.md`,
+`work-quizlive.md`, `about.md`, `contact.md`, `resume.md`. The `fact-checker` reviews those files
+before V.4 uses them. Rules that apply to every page:
+
+- Only facts with `status: approved` render. Nothing about nutriapp appears anywhere until its facts
+  are approved and the partner agrees (D7).
+- Every number comes from the server: years and dates from `content/facts.yaml`, the US hours from
+  `zoneinfo` for the current date, build data from build artifacts. No counters, no number typed in
+  a template. The replay's points and timer are synthetic and live in the replay script only.
+- Contact is a labelled text action ("Email me") plus a booking link; no form (D6), no phone number,
+  no icon-only links. The address and the booking link are the placeholders `{contact_email}` and
+  `{booking_url}` until Antony sets them.
+- No theme toggle (D5) and no ⌘K (D13) in v1. Spanish and German appear on the résumé only (D9). A
+  photo is optional and appears on About only (D3).
+
 ### 7.1 Pages
 
-| Page | Purpose | Ships in |
-| --- | --- | --- |
-| `/` Home | The 10-second and 2-minute answers | v1 |
-| `/work/quizlive` | Flagship case study with demo and diagram | v1 |
-| `/work/nutriapp` | Case study (after D7) | v1 or v2 |
-| `/about` | The career story, how I work, education, languages | v1 |
-| `/resume` | HTML résumé + PDF from the same facts | v1 |
-| `/engineering` | How this site is built, with live numbers | v2 |
+| Page | Purpose | Copy | Ships in |
+| --- | --- | --- | --- |
+| `/` Home | The 10-second answer (role, stack, hours, contact) and the 2-minute path (replay → case study → code) | `home.md` | v1 |
+| `/work/quizlive` | Flagship case study: status, replay with two clients and a server log, numbered architecture figure, decisions, limits, how it was built | `work-quizlive.md` | v1 |
+| `/about` | Career story, software timeline with certificates, how this site is built, education, languages; optional photo | `about.md` | v1 |
+| `/contact` | Email, booking link, availability with today's US hours, what to send in a first email | `contact.md` | v1 |
+| `/resume` | HTML résumé and a PDF from the same facts; the PDF prints both US seasons | `resume.md` | v1 |
+| `/work/nutriapp` | Case study, after the nutriapp facts are approved and the partner agrees (D7) | — | v2 |
+| `/engineering` | How this site is built, with numbers from build artifacts (coverage, Lighthouse, CI) | — | v2 |
+| Real QuizLive demo | Replaces the scripted replay; only then "Try it" and "you can try one now" | — | v2 (F4) |
+
+Until `/engineering` exists, "How this site is built" links to a section of `/about`.
 
 ### 7.2 Home — section order
 
 | # | Section | Content (source) |
 | --- | --- | --- |
-| 0 | Header | Wordmark · Work · About · Résumé · Contact (one primary action) |
-| 1 | Hero | Name; headline (`profile.headline` or a 7.4 variant); availability line (`profile.availability`); primary action "Email me" + secondary "Book a call"; GitHub and LinkedIn |
-| 2 | Proof in the first screen | The QuizLive live panel (synthetic game running: question, timer, leaderboard) with "Try it" |
-| 3 | Selected work | QuizLive (+ nutriapp after D7): problem in one line, the trade-off in one line, stack, links |
-| 4 | How I work | Three short blocks from career facts: product lifecycle, cross-team change management, tested code with CI |
-| 5 | Background | Compact timeline: X1 → Volvo → Electrolux → software; education with certificate links |
-| 6 | Contact | Email, booking link, time zone, résumé |
-| 7 | Footer | "How this site is built", source code link, last deploy |
+| 0 | Header | Name as wordmark (`profile.name`) · Work · About · Résumé · Contact. Text links only; no toggle, no ⌘K |
+| 1 | Hero | Name; headline (`profile.headline`; B and C only in the prototype toolbar); location and "remote contract work" (`profile.location`, `profile.availability`); the availability line with today's US hours rendered by the server; **"Email me"** (primary, text label) and "Book a call"; GitHub and LinkedIn as text links |
+| 2 | Proof panel | The QuizLive replay: question, timer, answers arriving, leaderboard. State label **"Simulated replay · synthetic players"** level with the headline; caption saying the game is scripted and how the server keeps the answer (`quizlive-server-authority`); action "Read how it works" → `/work/quizlive`. Pause control; final state rendered on the server without script; no "Try it" until F4 |
+| 3 | Work | **One feature row** for QuizLive, not a card grid: name, status "In development", one line on what it is (`quizlive-what`), one line on the decision with the authorship of the 2023 prototype (`quizlive-origin`, `quizlive-rebuild`), the stack from `projects.quizlive.stack`, "Read the case study" |
+| 4 | How I work | **One habit per sentence**, each from one approved fact, in this one place: product lifecycle and cross-plant changes (`career-electrolux-scope`), teams in Sweden and Mexico (`career-volvo`), the AI-assisted workflow (`skills-ai-assisted-workflow`), pull requests (`skills-pr-workflow`), CI (`skills-ci-pipeline`). Link "How this site is built" |
+| 5 | Background | Two dated lines: mechanical product development since 2011 (X1 → Volvo → Electrolux, years from facts), then the software line CS50x → CS50P → CS50W → QuizLive rebuilt, each year from its fact, each course with its certificate link. Never years per skill |
+| 6 | Work with me | The availability line again, **"Email me"** again, "Book a call", "Download my résumé (PDF)", one line on what to send |
+| 7 | Footer | Name and year; "How this site is built"; "Source code" (only when the repository is public, D8); last deploy date from the build artifact |
 
 ### 7.3 Case-study template
 
-Problem and who it is for → My role → What I built (demo) → Architecture (interactive diagram) →
-Decisions and trade-offs (link ADRs) → What's honest: limits and status → How it was built (tools,
-AI-assisted workflow, what I decided and reviewed, tests and CI) → Code and links.
+| # | Block | Content |
+| --- | --- | --- |
+| 0 | Status line | First thing under the title: the project's `status` in words ("In development") and its history in one sentence (for QuizLive: the 2023 prototype, built with a partner, was never put into use) |
+| 1 | The problem | Who it is for and what must happen, from the project's "what" fact |
+| 2 | My role | Only from an approved role fact. QuizLive has a fact for the 2023 prototype (`quizlive-origin`) but none for the 2026 rebuild: the block shows the 2023 role only until a `quizlive-role` fact is approved |
+| 3 | The replay | Two clients side by side, **host and player**, labelled by name; the state label "Simulated replay · synthetic players"; beside them a **"What the server sent"** log in plain words, which shows the correct answer arriving only at the reveal (`quizlive-server-authority`). Pause control; final state without script |
+| 4 | Architecture | **A static, captioned, numbered figure first** (Figure 1), with alt text. The interactive version is an enhancement: one text alternative per state, readable without script |
+| 5 | Decisions and trade-offs | One block per decision: what was decided (fact), why it matters, the trade-off. A trade-off renders only from an approved fact; ADR links when the ADRs are public |
+| 6 | Limits and status | Exact status words; what the replay is and is not; no usage numbers |
+| 7 | How it was built | Stack from `projects.<slug>.stack`; tools, AI assistance and tests only from an approved fact about this project (QuizLive has none yet); a link to "How this site is built" for this site's own workflow |
+| 8 | What's next | Only from an approved fact; omitted for QuizLive until one exists |
+| 9 | Links | "Email me"; code (only when the repository is public, D8); back to Work |
 
 ### 7.4 Headlines to test (from approved facts only)
 
-- **A (current facts):** "Python/Django developer building real-time web apps, with a background in
-  mechanical product development since 2011."
-- **B:** "I build real-time web apps in Python and Django — with an engineer's discipline since 2011."
-- **C:** "From mechanical product development to software: real-time web apps in Python and Django."
+| Variant | Text | Facts | Identical to `profile.headline`? |
+| --- | --- | --- | --- |
+| **A** | Renders `profile.headline` verbatim: "Python/Django developer building real-time web apps, with a background in mechanical product development since 2011." | `profile.headline` | Yes — renders today |
+| **B** | "I build real-time web apps with Python and Django. I have worked in mechanical product development since 2011." | `profile.headline`, `career-product-development-since-2011` | **No — needs Antony's approval** |
+| **C** | "Python/Django developer. I build real-time web apps with Django Channels and WebSockets." | `profile.headline`, `skills-backend`, `quizlive-what` | **No — needs Antony's approval** |
 
-Any new wording becomes a draft fact for Antony to approve before it renders.
+A leads with the role and keeps the background in the same line. B says the same in first person, in
+two short sentences, and drops "background", which some readers take as "former". C leads with the
+role and names the proof stack; the mechanical background moves to "How I work" and Background. The
+old B ("an engineer's discipline since 2011") and the old C ("From mechanical product development to
+software", which implies Antony left mechanical work) are retired. B and C are prototype variants
+only; the winner after the 10-second tests (D2) replaces `profile.headline` once Antony approves it.
 
 ## 8. Visual identity brief (V.4 — Fable 5.2)
 

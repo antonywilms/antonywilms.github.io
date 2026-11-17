@@ -38,8 +38,8 @@ Roadmap, phases and open decisions. The full plan (positioning, market research,
 
 - [x] `research-analyst`: reference matrix (10–15 portfolios) and job-keyword analysis (15–20 postings) — 16 sites and 20 postings in `docs/research/`
 - [x] Guided interview with Antony to complete facts.yaml (career, skills, project details, evidence links) — nutriapp details pending the partner's agreement
-- [ ] `content-writer`: copy for Home, About, Work (nutriapp, QuizLive), Contact, résumé
-- [ ] `fact-checker` pass on all copy
+- [x] `content-writer`: copy for Home, About, Work (QuizLive), Contact, résumé — in `docs/copy/`; nutriapp waits for the partner's agreement
+- [x] `fact-checker` pass on all copy
 
 ## F2 — Design and prototype
 
@@ -47,8 +47,8 @@ Plan, rules, strategy and research: [docs/visual-identity-plan.md](docs/visual-i
 
 - [x] V.0 — Install the `portfolio-strategist` agent
 - [x] V.1 — Research: benchmark of 16 sites, patterns and traps (plan section 11)
-- [x] V.2 — Strategy: personas, positioning, message hierarchy, proofs, objections, voice (plan section 6; four draft facts wait for approval)
-- [ ] V.3 — Page script and copy from facts; `fact-checker` pass
+- [x] V.2 — Strategy: personas, positioning, message hierarchy, proofs, objections, voice (plan section 6)
+- [x] V.3 — Page script and copy from facts; `fact-checker` pass (plan section 7 and `docs/copy/`)
 - [ ] V.4 — Visual identity: wordmark, palette with measured contrast, type, grid, motion, motif
 - [ ] V.5 — Three prototypes (Home + one case study each) in `docs/prototypes/visual-identity/`
 - [ ] V.6 — Review and choice: reviewers, `recruiter-persona` 10 s / 30 s / 2 min test, 3 real people, Safari, ADR-0006
