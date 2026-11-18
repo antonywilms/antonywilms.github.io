@@ -2,7 +2,7 @@
 
 > Requested by Antony on 2026-11-16: give the portfolio a visual identity and layout worthy of an
 > experienced engineer, at the level of candidates applying to the best US tech companies, using the
-> same process as nutriapp's welcome page (`nutriapp/docs/plano-pagina-boas-vindas.md`): research →
+> same process used for an earlier product's welcome page: research →
 > strategy → page script → three visual directions as HTML prototypes → measurement and review →
 > choice → build in Django.
 >
@@ -383,23 +383,48 @@ only composition, type emphasis within the scale, framing and density on top of 
 
 ## 9. Prototype setup (V.5)
 
-Same approach that worked in nutriapp (`nutriapp/docs/prototipos/landing/`):
+Built on 2026-11-17 in [`docs/prototypes/visual-identity/`](prototypes/visual-identity/) (not
+served by Django). Its `README.md` says how to view, rebuild and change text, and holds the
+measurements and the comparison of the three directions.
 
-- Folder `docs/prototypes/visual-identity/` with a `README.md` (how to view, how to change text,
-  measurements, comparison table), not served by Django.
-- `content.mjs` **generated from `content/facts.yaml`** by `build.mjs` (approved facts only; drafts
-  only with `--drafts`), so the prototypes can never say something the site cannot.
-- `parts/*.html` (sections without text), `base.css` (shared: demo panel, accessibility, motion),
-  `<direction>/template.html` + `style.css`, generated `<direction>/index.html` and `page.css`
-  (never edited by hand). Opens from disk with a double click, no server.
-- `demo.js`: the QuizLive panel with synthetic players (a question, a timer, answers arriving, the
-  leaderboard re-sorting), in plain JS, final state rendered without script.
-- `measure-contrast.mjs`: lists every text/background pair in both themes and fails under AA.
-- Each direction: Home and `/work/quizlive`, at 390 × 844 and 1440 × 900, light and dark.
-- Measured and recorded in the README: page weight, mobile LCP (median of 5, throttled), CLS,
-  contrast pairs, keyboard path, no horizontal scroll at 360 px, reduced motion, no-JS rendering.
-- A small prototype toolbar (direction, headline A/B/C, theme, draft labels) that is clearly not
-  part of the page.
+- **Generator in Python, through the site's own loader.** `build.py` (run as `uv run python
+  docs/prototypes/visual-identity/build.py [--drafts] [--check] [--date YYYY-MM-DD]`) reads
+  `content/facts.yaml` with `apps.core.facts.load_factbook`, so a sentence renders only under the
+  rule the site obeys: every fact it cites is approved, or `--drafts` is on and it carries a draft
+  badge. Drafts builds go to `drafts/`, which is git-ignored. `build.py` is covered by ruff, mypy
+  strict and bandit through `scripts/check.py`, and its guarantees by
+  `apps/core/tests/test_prototype_build.py` (pytest); it stays outside the measured coverage
+  source (`apps`, `config`). `build.py --check` runs in `scripts/check.py` and in CI after the
+  CSS build, and fails if a committed page or asset differs from what the sources produce.
+- **One copy file.** `copy.yaml` holds every sentence the pages render, each with the fact ids it
+  relies on (`ui` for interface text) or a `verbatim` fact id. The build fails on an unknown fact
+  id, on a sentence not found word for word (whitespace normalised) in `docs/copy/home.md` or
+  `docs/copy/work-quizlive.md` (headlines B and C: in section 7.4 of this plan; no other source is
+  accepted), on a whole number of two or more digits that is not a whole number of a cited fact, on availability hours that differ from
+  `profile.availability`, and on replay data (names, questions, points, log lines) not in
+  `home.md`. Interface labels that are not in the page scripts (table headers, state words, the
+  toolbar) sit in a separate `interface` list for the `fact-checker`; they may hold no digit.
+  Templates and parts are linted: they contain no words of their own, in text or in attributes.
+- **Placeholders.** The US hours are computed with `zoneinfo` for the build date from a strict
+  parse of `profile.availability`. Nothing links to `#`. `{deploy_date}` shows as its name in a
+  dashed box. Every destination the plan has not decided ("Email me" `{contact_email}`, "Book a
+  call" `{booking_url}`, "Download my résumé (PDF)", GitHub, About, Résumé, "More about me",
+  "How this site is built") is drawn like the control it will be, with a dashed edge or
+  underline, announced to screen readers as an unavailable link followed by "not set", and kept
+  out of the tab order. LinkedIn links to the profile URL that the approved career facts cite as
+  evidence. The build refuses a link to `#`.
+- **Files.** `parts/*.html` (Django template partials, section skeletons without text),
+  `base.css` (shared layout, replay, figure, accessibility, motion), `<direction>/template-*.html`
+  + `style.css`, generated `<direction>/index.html` and `work-quizlive.html` (committed, marked
+  "do not edit", open from disk), `assets/site.css` (a build copy of `static/dist/site.css` with
+  font URLs pointing at `static/fonts/`), `assets/replay-data.js` (the replay states),
+  `demo.js` (the scripted replay, no text of its own), `toolbar.js`/`toolbar.css` (prototype
+  controls: direction, headline A/B/C, theme, draft labels; excluded from every measurement).
+- **Measurement.** `measure-contrast.mjs` + `contrast-pairs.json` (token pairs per direction, both
+  themes, exits non-zero under AA); `measure.mjs` (system Chrome through playwright-core installed
+  outside the project) for weight, LCP and CLS, computed contrast, keyboard path, overflow,
+  reduced motion, no-JS and fold heights. Screenshots in `screenshots/`: each direction × page ×
+  390 × 844 and 1440 × 900 × light and dark, first screen and full page.
 
 ## 10. Review and choice (V.6)
 

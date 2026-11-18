@@ -1,0 +1,23 @@
+{% comment %} B - Product console, case study: a status strip, then framed panes on a grid. The replay
+   runs three columns (host, player, log); decisions are a grid of cards. {% endcomment %}
+{% include "parts/head.html" with title=meta.title description=meta.description %}
+<body class="dir-b page-case">
+{% include "parts/header.html" %}
+<main id="main" class="page">
+  {% include "parts/case.html#title" %}
+  <div class="console-grid">
+    {% include "parts/case.html#problem" %}
+    {% include "parts/case.html#role" %}
+    {% include "parts/case.html#replay" %}
+    {% include "parts/case.html#architecture" %}
+    {% include "parts/case.html#decisions" %}
+    {% include "parts/case.html#limits" %}
+    {% include "parts/case.html#built" %}
+    {% include "parts/case.html#next" %}
+  </div>
+  {% include "parts/case.html#links" %}
+</main>
+{% include "parts/footer.html" %}
+{% include "parts/toolbar.html" %}
+</body>
+</html>

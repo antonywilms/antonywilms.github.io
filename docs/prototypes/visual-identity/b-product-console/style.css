@@ -1,0 +1,352 @@
+/*
+ * B - Product console, reduced (D13). Layout only; tokens from site.css.
+ *
+ * The replay is the hero object: the full page width under a compact identity row, host,
+ * player and log as panes on inset wells. Everything else
+ * sits in framed panes on a grid, with headings at weight 500 and tighter spacing. The
+ * theme follows the system like the other directions (no dark-first skin, no command
+ * palette, no script beyond the replay).
+ */
+
+h1,
+h2,
+h3,
+.hero-name,
+.case-title {
+  font-weight: var(--font-weight-medium);
+}
+
+/* ---------------------------------------------------------------- hero */
+
+/*
+ * The identity is a compact header row; the replay is the hero object under it, across the
+ * page: host, player and log as three console panes on inset wells, controls under the host.
+ */
+.hero {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  padding-block: calc(var(--spacing) * 3) calc(var(--spacing) * 8);
+}
+
+.hero-proof {
+  margin-top: calc(var(--spacing) * 1);
+}
+
+/* Compact identity on a phone (the one-row actions are shared, base.css). */
+.hero-name {
+  font-size: var(--text-2xl);
+  line-height: var(--text-2xl--line-height);
+}
+
+.hero-headline {
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+}
+
+.ql-panel-home {
+  gap: calc(var(--spacing) * 3);
+  padding-bottom: calc(var(--spacing) * 3);
+}
+
+.ql-panel-home .ql-slot-host,
+.ql-panel-home .ql-slot-player,
+.ql-panel-home .ql-slot-log {
+  margin-inline: calc(var(--spacing) * 3);
+  border-top: 0;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-inset);
+  padding: calc(var(--spacing) * 3);
+}
+
+.ql-panel-home .ql-option,
+.ql-panel-home .ql-device {
+  background-color: var(--color-surface);
+}
+
+.ql-panel-home .ql-slot-foot {
+  border-top: 0;
+  padding-block: 0;
+}
+
+@media (min-width: 64rem) {
+  .hero {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: calc(var(--spacing) * 6);
+    row-gap: calc(var(--spacing) * 2);
+    align-items: start;
+    padding-block: calc(var(--spacing) * 5) calc(var(--spacing) * 10);
+  }
+
+  .hero-name {
+    grid-column: 1 / span 3;
+    grid-row: 1;
+    font-size: var(--text-3xl);
+    line-height: var(--text-3xl--line-height);
+  }
+
+  .hero-headline {
+    grid-column: 4 / span 5;
+    grid-row: 1;
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+  }
+
+  .hero-meta {
+    grid-column: 4 / span 5;
+    grid-row: 2;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+
+  .hero-actions {
+    grid-column: 9 / span 4;
+    grid-row: 1 / span 2;
+  }
+
+  .hero-proof {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    margin-top: calc(var(--spacing) * 3);
+  }
+
+  /* Host (with the controls under it) | player | log. */
+  .ql-panel-home {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 4fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: 0;
+  }
+
+  .ql-panel-home .ql-slot-head {
+    grid-column: 1 / -1;
+  }
+
+  .ql-panel-home .ql-slot-host {
+    grid-column: 1;
+    grid-row: 2;
+    margin-inline-end: calc(var(--spacing) * 1.5);
+  }
+
+  .ql-panel-home .ql-slot-foot {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  .ql-panel-home .ql-slot-player {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    align-self: start;
+    margin-inline: calc(var(--spacing) * 1.5);
+  }
+
+  .ql-panel-home .ql-slot-log {
+    grid-column: 3;
+    grid-row: 2 / span 2;
+    align-self: start;
+    margin-inline-start: calc(var(--spacing) * 1.5);
+  }
+
+  .ql-panel-home .ql-log-scroll {
+    height: calc(var(--spacing) * 136);
+  }
+}
+
+/* ---------------------------------------------------------------- panes */
+
+.console-grid {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+  padding-bottom: calc(var(--spacing) * 10);
+}
+
+@media (min-width: 64rem) {
+  /* Panes keep their own height: a short pane does not stretch beside a long one. */
+  .console-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: calc(var(--spacing) * 6);
+  }
+
+  /* Full-width panes; "What's next" too, so no card is left alone in half the grid. */
+  .page-case .sec-replay,
+  .page-case .sec-architecture,
+  .page-case .sec-decisions,
+  .page-case .sec-next {
+    grid-column: 1 / -1;
+  }
+}
+
+.sec {
+  display: grid;
+  align-content: start;
+  border: var(--rule) solid var(--color-line-strong);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+}
+
+.sec-heading {
+  border-bottom: var(--rule) solid var(--color-line);
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+  letter-spacing: 0;
+}
+
+.sec-body {
+  padding: calc(var(--spacing) * 4);
+  gap: calc(var(--spacing) * 3);
+}
+
+/* The replay pane holds its own panel: no second frame. */
+.sec-replay {
+  border: 0;
+  background-color: transparent;
+}
+
+.sec-replay > .sec-heading {
+  border-bottom: 0;
+  padding-inline: 0;
+}
+
+.sec-replay > .sec-body {
+  padding: 0;
+}
+
+.work-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 2);
+}
+
+.how-list,
+.bg-list,
+.limits-list {
+  gap: calc(var(--spacing) * 2);
+}
+
+.how-list > li,
+.bg-list > li,
+.limits-list > li {
+  border-left: var(--rule-strong) solid var(--color-line);
+  padding-left: calc(var(--spacing) * 3);
+}
+
+/* ---------------------------------------------------------------- case study */
+
+.case-head {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  padding-block: calc(var(--spacing) * 5) calc(var(--spacing) * 6);
+}
+
+.case-subtitle {
+  color: var(--color-muted);
+}
+
+.case-status {
+  justify-self: start;
+  border: var(--rule) solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-inset);
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  max-width: var(--container-measure);
+}
+
+/* Host, player and server log as three console columns. */
+.ql-case-grid {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+}
+
+@media (min-width: 48rem) {
+  .ql-case-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ql-case-grid .ql-log {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 72rem) {
+  .ql-case-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 4fr);
+  }
+
+  .ql-case-grid .ql-log {
+    grid-column: auto;
+  }
+}
+
+.ql-case-grid > .ql-pane {
+  border-radius: var(--radius-sm);
+  background-color: var(--color-inset);
+  padding: calc(var(--spacing) * 3);
+}
+
+.ql-case-grid .ql-device {
+  background-color: var(--color-surface);
+}
+
+.ql-case-grid .ql-option {
+  background-color: var(--color-surface);
+}
+
+.ql-panel-case .ql-log-scroll {
+  height: calc(var(--spacing) * 140);
+}
+
+@media (min-width: 64rem) {
+  .sec-architecture .fig {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: calc(var(--spacing) * 6);
+    align-items: center;
+  }
+
+  .sec-architecture .fig-frame {
+    grid-row: 1 / span 2;
+  }
+
+  .sec-architecture .figure-caption {
+    grid-column: 2;
+  }
+}
+
+/* Decisions as a grid of cards, the trade-off on an inset well in each. */
+@media (min-width: 64rem) {
+  .decisions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(var(--spacing) * 6);
+  }
+}
+
+.decision {
+  align-content: start;
+}
+
+.decision-title {
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+}
+
+.decision-cost {
+  border-radius: var(--radius-sm);
+  background-color: var(--color-inset);
+  padding: calc(var(--spacing) * 3);
+}
+
+.built-stack-label {
+  font-weight: var(--font-weight-medium);
+}
+
+.case-links {
+  padding-bottom: calc(var(--spacing) * 10);
+}
+
+/* ---------------------------------------------------------------- footer */
+
+.site-footer {
+  border-top: var(--rule) solid var(--color-line);
+  padding-block: calc(var(--spacing) * 2) calc(var(--spacing) * 8);
+}

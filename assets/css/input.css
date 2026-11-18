@@ -12,11 +12,14 @@
 /*
  * source(none): Tailwind scans only the folders named below, never the whole
  * repository, so class-like words in docs and agent prompts never become CSS.
+ * Tests are excluded for the same reason: words like "table" in a test's prose
+ * would otherwise ship as utility classes.
  */
 @import "tailwindcss" source(none);
 
 @source "../../templates";
 @source "../../apps";
+@source not "../../apps/*/tests";
 
 /* ------------------------------------------------------------------------
  * Fonts. Self-hosted subsets of IBM Plex Sans (variable, wght 400-600) and
@@ -63,15 +66,27 @@
  * swap moves nothing. Values computed from the real font tables (hhea, and
  * advance widths of static wght 400 and 600 instances weighted by the site's
  * own copy) and checked in Chrome; see docs/design-system.md, section 4.5.
- * Headings (600) get Arial Bold, because font-synthesis is off.
+ * Headings (600) get Arial Bold, because font-synthesis is off. Weight 500
+ * (buttons, the quiz question, medium headings) has its own face: Arial has
+ * no medium, so regular Arial is scaled to Plex 500's wider advance (V.5).
  */
 @font-face {
   font-family: "AW Sans Fallback";
   src: local("Arial"), local("ArialMT");
-  font-weight: 400 500;
+  font-weight: 400;
   size-adjust: 101.92%;
   ascent-override: 100.56%;
   descent-override: 26.98%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "AW Sans Fallback";
+  src: local("Arial"), local("ArialMT");
+  font-weight: 500;
+  size-adjust: 104.13%;
+  ascent-override: 98.44%;
+  descent-override: 26.41%;
   line-gap-override: 0%;
 }
 
@@ -171,6 +186,15 @@
   --container-*: initial;
   --container-measure: 42rem;
   --container-wide: 76rem;
+
+  /*
+   * Two small breakpoints under Tailwind's sm (40rem), for the header on narrow phones
+   * (V.5): below xs the name and links step down to text-sm; below 2xs the page margin
+   * narrows to 12 px. CSS media queries cannot read custom properties, so plain CSS writes
+   * the same values as (width < 25rem) and (width < 22.5rem).
+   */
+  --breakpoint-2xs: 22.5rem;
+  --breakpoint-xs: 25rem;
 
   /* Radii: a drawing has crisp corners. rounded-full is for circular markers only. */
   --radius-*: initial;
@@ -345,9 +369,12 @@
     transition-timing-function: var(--ease-out);
   }
 
-  /* A standalone link (navigation, footer) also gets the 44 px target: "link link-tap". */
+  /*
+   * A standalone link (navigation, footer) also gets the 44 x 44 px target: "link link-tap".
+   * Width too (V.5): a short word such as "Work" is narrower than 44 px.
+   */
   .link-tap {
-    @apply inline-flex min-h-tap items-center;
+    @apply inline-flex min-h-tap min-w-tap items-center justify-center;
   }
 
   /* State label: what the panel is, in words. Dashed = simulated; solid = live. */
@@ -396,6 +423,11 @@
 
   .outcome-pending {
     @apply text-pending;
+  }
+
+  /* No answer, or a state that is over: muted, with the em dash glyph and the words. */
+  .outcome-none {
+    @apply text-muted;
   }
 
   /* Numbers that change (timer, points, ranks) never shift their neighbours. */

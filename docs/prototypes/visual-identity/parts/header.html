@@ -1,0 +1,15 @@
+{# Skip link, wordmark and the four text links (plan 7.2, section 0). No toggle, no command palette. #}
+<a href="#main" class="skip-link">{{ c.shared.skip }}</a>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a href="{{ links.home }}" class="wordmark">{{ c.shared.wordmark }}</a>
+    <nav aria-label="{{ ui.page.nav }}">
+      <ul class="site-nav" role="list">
+        <li><a href="{{ links.home }}#work" class="link link-tap"{% if page == "work-quizlive" %} aria-current="true"{% endif %}>{{ c.shared.nav_work }}</a></li>
+        <li>{% include "parts/action.html" with target=targets.about text=c.shared.nav_about kind="link link-tap" %}</li>
+        <li>{% include "parts/action.html" with target=targets.resume text=c.shared.nav_resume kind="link link-tap" %}</li>
+        <li><a href="{{ links.home }}#work-with-me" class="link link-tap">{{ c.shared.nav_contact }}</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>

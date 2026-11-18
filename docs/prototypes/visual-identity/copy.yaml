@@ -1,0 +1,535 @@
+# Every word the V.5 prototypes render. build.py reads this file; no template,
+# part or script in this folder contains text of its own.
+#
+# entries: sentences from the fact-checked page scripts. Each one is
+#   {text, facts, source} or {verbatim: <fact id>}; a bare string is
+#   interface text ({text: ..., facts: [ui]}).
+#   - text must appear word for word (whitespace and line wraps normalised)
+#     in the named source, or in home.md or work-quizlive.md when no source
+#     is named. Placeholders in braces are part of the text.
+#   - facts lists every fact id the sentence relies on; `ui` marks interface
+#     text that makes no claim. A sentence renders only when every cited fact
+#     is approved (or `--drafts` is on, with a draft badge).
+#   - verbatim renders the fact's own text: profile.<field>,
+#     projects.<slug>.<name|status|stack>, or a fact id.
+#   - links turns words of the sentence into links: fact:<id> (the fact's
+#     evidence URL) or page:<home|work-quizlive>.
+#   - split: the template renders the sentence in pieces cut at this separator
+#     (each piece is checked as rendered).
+#   - long is the longer form of a conditional sentence; it renders only when
+#     the condition named in `when` is true in build.py (none is, yet).
+#
+# replay: the invented game from home.md, "Synthetic replay content". Names,
+#   questions, options, points and log lines are checked against home.md.
+#   The arrival times are invented here; they follow one scoring rule (checked).
+#
+# interface: labels that make no claim and are not in the page scripts (table
+#   headers, the replay's state words, the prototype toolbar). They may cite
+#   no fact, and the fact-checker reads this list in V.6.
+
+sources:
+  home: docs/copy/home.md
+  work_quizlive: docs/copy/work-quizlive.md
+  plan_headlines: docs/visual-identity-plan.md#7.4
+
+entries:
+  shared:
+    skip: Skip to content
+    wordmark: {verbatim: profile.name}
+    nav_work: Work
+    nav_about: About
+    nav_resume: Résumé
+    nav_contact: Contact
+    email_me: Email me
+    how_built: How this site is built
+    state_label: Simulated replay · synthetic players
+    pause: Pause replay
+    host_label: {text: Host screen, facts: [ui], source: work_quizlive}
+    player_label: {text: Player screen · Priya, facts: [ui], source: work_quizlive}
+    log_title: {text: What the server sent, facts: [ui], source: work_quizlive}
+    log_caption:
+      text: >-
+        A simplified log of the messages in this replay. The correct answer
+        appears only at the reveal.
+      facts: [quizlive-server-authority]
+    play: Play replay
+    step: {text: Step forward, facts: [ui], source: work_quizlive}
+    footer_copyright:
+      text: "© {current_year} Antony Wilms"
+      facts: [profile.name]
+      source: home
+    footer_deploy:
+      text: "Last deploy: {deploy_date}"
+      facts: [ui]
+      source: home
+      split: ": "
+    panel_summary:
+      text: >-
+        Replay of a three-question geography quiz with five invented players.
+        Final leaderboard: Priya first, Tomas second, Ines third.
+      facts: [ui]
+      source: home
+
+  home:
+    title:
+      text: Antony Wilms · Python/Django developer
+      facts: [profile.name, profile.headline]
+      source: home
+    description:
+      text: >-
+        Python/Django developer building real-time web apps. Remote contract
+        work, Monday to Friday, 18:00–00:00 Brasília time, up to 20 hours a
+        week.
+      facts: [profile.headline, profile.availability]
+      source: home
+    h1: {verbatim: profile.name}
+    headline_a: {verbatim: profile.headline}
+    headline_b:
+      text: >-
+        I build real-time web apps with Python and Django. I have worked in
+        mechanical product development since 2011.
+      facts: [profile.headline, career-product-development-since-2011]
+      source: plan_headlines
+    headline_c:
+      text: >-
+        Python/Django developer. I build real-time web apps with Django
+        Channels and WebSockets.
+      facts: [profile.headline, skills-backend, quizlive-what]
+      source: plan_headlines
+    location:
+      text: Curitiba, Brazil · Remote contract work
+      facts: [profile.location, profile.availability]
+      source: home
+    availability:
+      text: >-
+        Mon–Fri, 18:00–00:00 Brasília (UTC-3) · today {us_eastern_hours} ET /
+        {us_pacific_hours} PT · up to 20 h a week
+      facts: [profile.availability]
+      source: home
+      split: " · "
+    book_call: Book a call
+    github: GitHub
+    linkedin: LinkedIn
+    panel_heading:
+      text: QuizLive — a live quiz app
+      facts: [quizlive-what]
+      source: home
+    panel_scripted:
+      text: >-
+        A scripted replay of a QuizLive game. The players, questions and points
+        are invented.
+      facts: [ui]
+      source: home
+    panel_server:
+      text: >-
+        In QuizLive, the server runs the timer and scores each answer. It never
+        sends the correct answer to a player's browser before the reveal.
+      facts: [quizlive-server-authority]
+      source: home
+    panel_action: Read how it works
+    work_h2: Work
+    quizlive_name: {verbatim: projects.quizlive.name}
+    quizlive_status: {verbatim: projects.quizlive.status}
+    work_what:
+      text: >-
+        A live quiz app for sales-team training. Players join by PIN, with no
+        account. Questions, the remaining time and the leaderboard reach every
+        screen in real time.
+      facts: [quizlive-what]
+      source: home
+    work_decision:
+      text: >-
+        The 2023 prototype, built with a partner, polled the server every
+        second. The 2026 rebuild replaced polling with WebSockets.
+      facts: [quizlive-origin, quizlive-rebuild]
+      source: home
+    quizlive_stack: {verbatim: projects.quizlive.stack}
+    work_link: Read the case study
+    nutriapp_name: {verbatim: projects.nutriapp.name}
+    nutriapp_status: {verbatim: projects.nutriapp.status}
+    nutriapp_what: {verbatim: nutriapp-what}
+    how_h2: How I work
+    how_lifecycle:
+      text: At Electrolux Group, I manage the new-product development lifecycle.
+      facts: [career-electrolux-scope]
+      source: home
+    how_changes:
+      text: >-
+        I coordinate engineering changes across multiple plants with
+        Manufacturing, Quality, Purchasing and Design.
+      facts: [career-electrolux-scope]
+      source: home
+    how_teams:
+      text: At Volvo Group, I worked with teams in Sweden and Mexico.
+      facts: [career-volvo]
+      source: home
+    how_ai:
+      text: >-
+        I build this site with Claude Code, an AI coding assistant, and I
+        approve each plan before work starts.
+      facts: [skills-ai-assisted-workflow]
+      source: home
+    how_adrs:
+      text: Non-obvious decisions are recorded as ADRs.
+      facts: [skills-ai-assisted-workflow]
+      source: home
+    how_checks:
+      text: Automated checks run before every commit.
+      facts: [skills-ai-assisted-workflow]
+      source: home
+    how_prs:
+      text: >-
+        After the initial setup, changes to this site go through short-lived
+        branches and pull requests.
+      facts: [skills-pr-workflow]
+      source: home
+    how_ci:
+      text: >-
+        Every pull request runs a CI pipeline: lint, strict type checks,
+        security scans, and tests with a coverage gate.
+      facts: [skills-ci-pipeline]
+      source: home
+    bg_h2: Background
+    bg_career:
+      text: >-
+        Mechanical product development since 2011: X1 Tecnologias (2011–2012),
+        Volvo Group (2012–2014), Electrolux Group (since 2016).
+      facts:
+        - career-product-development-since-2011
+        - career-x1-internship
+        - career-volvo
+        - career-electrolux
+      source: home
+    bg_software:
+      text: >-
+        Software: CS50x (2022) → CS50P (2023) → CS50W (2023) → QuizLive
+        rebuilt (2026).
+      facts: [education-cs50x, education-cs50p, education-cs50w, quizlive-rebuild]
+      source: home
+      links:
+        CS50x: fact:education-cs50x
+        CS50P: fact:education-cs50p
+        CS50W: fact:education-cs50w
+        QuizLive rebuilt: page:work-quizlive
+    bg_more: More about me
+    wwm_h2: Work with me
+    wwm_intro:
+      text: I am available for remote contract work in Python and Django.
+      facts: [profile.availability, profile.headline]
+      source: home
+    wwm_send:
+      text: Tell me about the project, the stack, and the hours you need.
+      facts: [ui]
+      source: home
+    resume_pdf: Download my résumé (PDF)
+
+  case:
+    title:
+      text: QuizLive case study · Antony Wilms
+      facts: [profile.name]
+      source: work_quizlive
+    description:
+      text: >-
+        QuizLive is a live quiz app for sales-team training, rebuilt in 2026 on
+        Django Channels and WebSockets. In development.
+      facts: [quizlive-what, quizlive-rebuild, projects.quizlive.status]
+      source: work_quizlive
+    crumb_work: {text: Work, facts: [ui], source: work_quizlive}
+    h1: {verbatim: projects.quizlive.name}
+    subtitle:
+      text: A live quiz app for sales-team training.
+      facts: [quizlive-what]
+      source: work_quizlive
+    status_line:
+      text: >-
+        Status: in development. The first version (2023) was a prototype built
+        with a partner. It was never put into use.
+      facts: [projects.quizlive.status, quizlive-origin]
+      source: work_quizlive
+    problem_h2: {text: The problem, facts: [ui], source: work_quizlive}
+    problem_who:
+      text: Hosts build quizzes. Players join by PIN, without an account.
+      facts: [quizlive-what]
+      source: work_quizlive
+    problem_what:
+      text: >-
+        The questions, the remaining time and the leaderboard must reach every
+        screen in real time.
+      facts: [quizlive-what]
+      source: work_quizlive
+    role_h2: {text: My role, facts: [ui], source: work_quizlive}
+    role_2023:
+      text: >-
+        The first version, in 2023, was a prototype for a construction
+        company's sales team. I built it together with a partner, and we both
+        worked across the whole app.
+      facts: [quizlive-origin]
+      source: work_quizlive
+    role_2026:
+      text: >-
+        The 2026 rebuild is my own project, built without the 2023 partner. I
+        build it with Claude Code, an AI coding assistant, in small steps. The
+        project's planning file and commit messages record the steps and the
+        reasons for the main decisions.
+      facts: [quizlive-role]
+      source: work_quizlive
+    replay_h2: {text: "A game, step by step", facts: [ui], source: work_quizlive}
+    replay_caption:
+      text: >-
+        This replay is scripted. It does not connect to a QuizLive server. The
+        players, questions and points are invented.
+      facts: [ui]
+      source: work_quizlive
+    arch_h2: {text: Architecture, facts: [ui], source: work_quizlive}
+    callout_host:
+      text: Host browser — shows each question, the countdown and the leaderboard
+      facts: [quizlive-what]
+      source: work_quizlive
+    callout_players:
+      text: Player browsers — join by PIN, no account; send answers
+      facts: [quizlive-what]
+      source: work_quizlive
+    callout_websockets:
+      text: WebSockets — carry every update in real time
+      facts: [quizlive-what, quizlive-rebuild]
+      source: work_quizlive
+    callout_server:
+      text: >-
+        Django Channels server — runs the timer, scores each answer, holds the
+        correct answer until the reveal
+      facts: [quizlive-rebuild, quizlive-server-authority]
+      source: work_quizlive
+    callout_database:
+      text: PostgreSQL — the database
+      facts: [projects.quizlive.stack]
+      source: work_quizlive
+    figure_caption:
+      text: Figure 1. How a QuizLive game moves between the browsers and the server.
+      facts: [ui]
+      source: work_quizlive
+      split: ". "
+    figure_alt:
+      text: >-
+        Diagram with five numbered parts. 1, the host browser, and 2, the player
+        browsers, connect over 3, WebSockets, to 4, a Django Channels server.
+        The server runs the timer, scores each answer and holds the correct
+        answer until the reveal. 5, a PostgreSQL database, sits behind the
+        server.
+      facts:
+        - quizlive-what
+        - quizlive-rebuild
+        - quizlive-server-authority
+        - projects.quizlive.stack
+      source: work_quizlive
+    decisions_h2: {text: Decisions and trade-offs, facts: [ui], source: work_quizlive}
+    authority_h3:
+      text: The server owns the game
+      facts: [quizlive-server-authority]
+      source: work_quizlive
+    authority_what:
+      text: The server runs the timer and scores each answer.
+      facts: [quizlive-server-authority]
+      source: work_quizlive
+    authority_never:
+      text: It never sends the correct answer to players' browsers before the reveal.
+      facts: [quizlive-server-authority]
+      source: work_quizlive
+    authority_so:
+      text: So nothing a player's browser receives contains the answer before the reveal.
+      facts: [quizlive-server-authority]
+      source: work_quizlive
+    authority_cost:
+      text: >-
+        The cost: the countdown in the browser is display only. The server
+        measures each answer's time on its own clock. It sends the remaining
+        time with the question, so a reloaded page shows the right countdown.
+        It waits half a second after the limit before it closes the round.
+      facts: [quizlive-tradeoff-server-authority]
+      source: work_quizlive
+    websockets_h3:
+      text: WebSockets instead of polling
+      facts: [quizlive-origin, quizlive-rebuild]
+      source: work_quizlive
+    websockets_before:
+      text: In the 2023 prototype, every browser asked the server for news once a second.
+      facts: [quizlive-origin]
+      source: work_quizlive
+    websockets_after:
+      text: >-
+        The 2026 rebuild replaced polling with WebSockets on Django Channels.
+        The connection stays open, and the server sends each change when it
+        happens.
+      facts: [quizlive-rebuild, quizlive-what]
+      source: work_quizlive
+    websockets_cost:
+      text: >-
+        The cost: an ASGI server (Daphne), a channel layer between connections,
+        and reconnection code in the browser. Development uses the in-memory
+        channel layer. The Redis layer is configured for production and has
+        not yet run in a deployment.
+      facts: [quizlive-tradeoff-websockets]
+      source: work_quizlive
+    state_h3:
+      text: Game state in PostgreSQL, not Redis
+      facts: [quizlive-state-in-postgres]
+      source: work_quizlive
+    state_where:
+      text: >-
+        The state of a running game lives in PostgreSQL, not in Redis. With
+        WebSockets, database writes grow with the answers given, not with a
+        request every second from every browser. There is no second copy of
+        the state to keep in sync.
+      facts: [quizlive-state-in-postgres]
+      source: work_quizlive
+    state_redis:
+      text: >-
+        Redis is configured only as the production channel layer, which carries
+        messages between connections.
+      facts: [quizlive-state-in-postgres]
+      source: work_quizlive
+    react_h3: {text: No React, facts: [ui], source: work_quizlive}
+    react_quizlive:
+      text: QuizLive's front end is JavaScript, Tailwind CSS and DaisyUI on Django pages.
+      facts: [projects.quizlive.stack]
+      source: work_quizlive
+    react_site:
+      text: This site is server-rendered Django too.
+      long: This site is server-rendered Django too, with HTMX and Alpine.js.
+      when: site_ships_htmx_and_alpine
+      facts: [adr:0001]
+      source: work_quizlive
+    limits_h2: {text: Limits and status, facts: [ui], source: work_quizlive}
+    limits_status:
+      text: QuizLive is in development.
+      facts: [projects.quizlive.status]
+      source: work_quizlive
+    limits_2023:
+      text: The 2023 prototype was never put into use.
+      facts: [quizlive-origin]
+      source: work_quizlive
+    limits_deploy:
+      text: QuizLive is not deployed, and it has no automated test suite yet.
+      facts: [quizlive-how-built]
+      source: work_quizlive
+    limits_replay:
+      text: The replay on this page is scripted, with invented players. It is not a live demo.
+      facts: [ui]
+      source: work_quizlive
+    built_h2: {text: How it was built, facts: [ui], source: work_quizlive}
+    built_stack_label: {text: "Stack:", facts: [ui], source: work_quizlive}
+    quizlive_stack: {verbatim: projects.quizlive.stack}
+    built_rebuilt:
+      text: Rebuilt from scratch in 2026.
+      facts: [quizlive-rebuild]
+      source: work_quizlive
+    built_checks:
+      text: >-
+        Most steps record, in the planning file or the commit message, the
+        checks used to verify them. Those checks are not kept as a test suite.
+        The deployment configuration is written. It runs Django's deployment
+        check locally with no errors and two warnings left on purpose.
+      facts: [quizlive-how-built]
+      source: work_quizlive
+    next_h2: {text: What's next, facts: [ui], source: work_quizlive}
+    next_plan:
+      text: >-
+        Next in the plan: sign-in with a social account and email confirmation,
+        then the first deployment.
+      facts: [quizlive-next]
+      source: work_quizlive
+    back_work: {text: Back to Work, facts: [ui], source: work_quizlive}
+
+replay:
+  title: Geography warm-up (sample)
+  pin: PIN 000 000
+  seconds: 20
+  players: [Ines, Tomas, Priya, Kofi, Lena]
+  player_view: Priya
+  questions:
+    - text: What is the capital of Canada?
+      options: [Toronto, Ottawa, Vancouver, Montreal]
+      correct: Ottawa
+      # [player, seconds after the timer starts], in order. Invented; build.py checks one
+      # scoring rule for the whole game: the same time earns the same points, slower earns less.
+      arrivals: [[Priya, 2], [Tomas, 3], [Kofi, 6], [Ines, 8]]
+    - text: Which river is the longest in South America?
+      options: [Paraná, Orinoco, Amazon, São Francisco]
+      correct: Amazon
+      arrivals: [[Priya, 3], [Ines, 4], [Tomas, 5], [Lena, 7], [Kofi, 9]]
+    - text: Which ocean lies between Africa and Australia?
+      options: [Atlantic, Indian, Pacific, Arctic]
+      correct: Indian
+      arrivals: [[Priya, 3], [Tomas, 4], [Ines, 5], [Kofi, 6], [Lena, 11]]
+  # ✓ correct, ✗ wrong, — no answer (home.md, "Answers").
+  answers:
+    Priya: [✓, ✓, ✓]
+    Tomas: [✓, ✗, ✓]
+    Ines: [✗, ✓, ✓]
+    Kofi: [✓, ✗, ✗]
+    Lena: [—, ✓, ✗]
+  # home.md, "Leaderboard after each question".
+  leaderboards:
+    - [[Priya, "900"], [Tomas, "850"], [Kofi, "700"], [Ines, "0"], [Lena, "0"]]
+    - [[Priya, "1,750"], [Tomas, "850"], [Ines, "800"], [Kofi, "700"], [Lena, "650"]]
+    - [[Priya, "2,600"], [Tomas, "1,650"], [Ines, "1,550"], [Kofi, "700"], [Lena, "650"]]
+  # home.md, "What the server sent"; checked with question 1's values filled in.
+  log:
+    sent: "Question {n} sent to {players} players — {options} options, no correct answer"
+    timer: "Timer started on the server — {seconds} s"
+    answer: "Answer from {player} received — scored on the server"
+    time_up: Time is up
+    reveal: "Reveal sent — correct answer: {answer}"
+    board: Leaderboard sent
+
+interface:
+  replay:
+    question_of: "Question {n} of {total}"
+    question: Question
+    of_total: "{n} of {total}"
+    time_left: Time left
+    seconds: "{n} s"
+    waiting: Waiting
+    answered_of: "{answered} of {total} answered"
+    answered: Answered
+    correct: Correct
+    wrong: Wrong
+    no_answer: No answer
+    your_answer: Your answer
+    sent_waiting: Answer sent · waiting for the reveal
+    board_start: Leaderboard
+    board_after: "Leaderboard after question {n}"
+    col_rank: Rank
+    col_player: Player
+    col_result: This question
+    col_points: Points
+    points: Points
+    controls: Replay controls
+    step_name: Step forward one message
+    finished: Replay finished.
+  page:
+    nav: Main
+    breadcrumb: Breadcrumb
+    stack: Stack
+    site_cell: Site
+    built_cell: Colophon
+    placeholder: not set
+    draft: draft
+  toolbar:
+    title: Prototype controls
+    note: Not part of the page. Hidden in screenshots and excluded from the page weight.
+    direction: Direction
+    a: A · Drawing sheet
+    b: B · Product console
+    c: C · Editorial
+    headline: Headline
+    headline_a: A
+    headline_b: B
+    headline_c: C
+    theme: Theme
+    system: System
+    light: Light
+    dark: Dark
+    drafts: Draft labels
+    drafts_on: Show draft labels
+    drafts_off: This build renders approved facts only. Run build.py --drafts for the local preview.
+    hours: "US hours computed for {date}"

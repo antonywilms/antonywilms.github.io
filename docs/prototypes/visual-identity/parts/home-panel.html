@@ -1,0 +1,29 @@
+{% comment %} The proof panel on Home (plan 7.2, section 2). Its children are flat slots, in this
+   reading order: label, heading and the replay controls (so whoever sees the motion can stop
+   it at once), the host screen, the caption and the way to the case study, then the player
+   screen and the server log. Each direction places the slots with its own grid (style.css);
+   the order never changes. Plays when it comes into view. {% endcomment %}
+<section class="panel ql-panel ql-panel-home" aria-labelledby="panel-heading" data-ql-replay data-autoplay="visible">
+  <div class="panel-header ql-panel-header ql-slot-head">
+    {% include "parts/replay.html#state-label" %}
+    <h2 class="ql-panel-heading" id="panel-heading">{{ c.home.panel_heading }}</h2>
+    {% include "parts/replay.html#controls" %}
+  </div>
+  <div class="ql-slot ql-slot-host">
+    {% include "parts/replay.html#host-screen" %}
+  </div>
+  <div class="ql-panel-footer ql-slot-foot">
+    <div class="ql-caption">
+      <p>{{ c.home.panel_scripted }}</p>
+      <p>{{ c.home.panel_server }}</p>
+    </div>
+    <p class="ql-action"><a href="{{ links.work }}" class="link link-tap">{{ c.home.panel_action }}</a></p>
+  </div>
+  <div class="ql-slot ql-slot-player">
+    {% include "parts/replay.html#player-screen" %}
+  </div>
+  <div class="ql-slot ql-slot-log">
+    {% include "parts/replay.html#server-log" %}
+  </div>
+  {% include "parts/replay.html#live" %}
+</section>

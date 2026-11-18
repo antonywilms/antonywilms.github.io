@@ -1,0 +1,94 @@
+/*
+ * Prototype controls: a fixed strip in the bottom-right corner, drawn in inverted ink so it
+ * cannot be mistaken for the page. position: fixed takes it out of the flow, so it never
+ * moves the layout being judged; screenshots hide it and measurements block this file.
+ */
+
+.proto-toolbar {
+  position: fixed;
+  right: calc(var(--spacing) * 2);
+  bottom: calc(var(--spacing) * 2);
+  z-index: 60;
+  max-width: calc(100vw - var(--spacing) * 4);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-ink);
+  color: var(--color-canvas);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+}
+
+.proto-toolbar :focus-visible {
+  outline-color: var(--color-canvas);
+}
+
+.proto-summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--spacing-tap);
+  padding-inline: calc(var(--spacing) * 3);
+  cursor: pointer;
+  font-weight: var(--font-weight-medium);
+}
+
+.proto-body {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  width: min(calc(var(--spacing) * 80), calc(100vw - var(--spacing) * 4));
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 0 calc(var(--spacing) * 3) calc(var(--spacing) * 3);
+}
+
+.proto-group {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.proto-key {
+  font-weight: var(--font-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+}
+
+.proto-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 calc(var(--spacing) * 3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.proto-link,
+.proto-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  min-height: var(--spacing-tap);
+  color: var(--color-canvas);
+}
+
+.proto-link {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.proto-link[aria-current="page"] {
+  text-decoration-thickness: var(--rule-strong);
+}
+
+.proto-choice input {
+  accent-color: var(--color-accent);
+}
+
+.proto-note {
+  text-wrap: pretty;
+}
+
+.proto-hide-drafts .draft-badge {
+  display: none;
+}

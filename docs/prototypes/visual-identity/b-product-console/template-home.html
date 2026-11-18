@@ -1,0 +1,28 @@
+{% comment %} B - Product console (reduced): a compact identity row, then the replay as the hero
+   object at the full page width (host, player and log as console panes); the sections below
+   sit in a two-by-two grid of framed panes. No dark-first skin, no
+   command palette: the theme follows the system. {% endcomment %}
+{% include "parts/head.html" with title=meta.title description=meta.description %}
+<body class="dir-b page-home">
+{% include "parts/header.html" %}
+<main id="main" class="page">
+  <section class="hero" aria-labelledby="hero-name">
+    {% include "parts/home.html#hero-name" %}
+    {% include "parts/home.html#hero-headline" %}
+    {% include "parts/home.html#hero-meta" %}
+    {% include "parts/home.html#hero-actions" %}
+    <div class="hero-proof">
+      {% include "parts/home-panel.html" %}
+    </div>
+  </section>
+  <div class="console-grid">
+    {% include "parts/home.html#work" %}
+    {% include "parts/home.html#how" %}
+    {% include "parts/home.html#background" %}
+    {% include "parts/home.html#work-with-me" %}
+  </div>
+</main>
+{% include "parts/footer.html" %}
+{% include "parts/toolbar.html" %}
+</body>
+</html>

@@ -1,0 +1,118 @@
+{# Home sections (plan 7.2). Each partial is a skeleton; every word is a variable from copy.yaml. #}
+
+{% partialdef hero-name %}
+<h1 class="hero-name" id="hero-name">{{ c.home.h1 }}</h1>
+{% endpartialdef %}
+
+{% partialdef hero-headline %}
+<div class="hero-headline">
+  <p data-headline="a">{{ c.home.headline_a }}</p>
+  {% if c.home.headline_b %}<p data-headline="b" hidden>{{ c.home.headline_b }}</p>{% endif %}
+  {% if c.home.headline_c %}<p data-headline="c" hidden>{{ c.home.headline_c }}</p>{% endif %}
+</div>
+{% endpartialdef %}
+
+{% partialdef availability %}
+<ul class="kv avail" role="list">{% for part in c.home.availability_parts %}<li class="kv-item"><span class="kv-value">{{ part }}</span></li>{% endfor %}</ul>
+{% endpartialdef %}
+
+{% partialdef hero-meta %}
+<div class="hero-meta">
+  <p class="hero-location">{{ c.home.location }}</p>
+  {% partial availability %}
+</div>
+{% endpartialdef %}
+
+{% partialdef hero-actions %}
+<div class="hero-actions">
+  <ul class="action-row" role="list">
+    <li>{% include "parts/action.html" with target=targets.email text=c.shared.email_me kind="btn btn-primary" %}</li>
+    <li>{% include "parts/action.html" with target=targets.booking text=c.home.book_call kind="btn btn-secondary" %}</li>
+  </ul>
+  <ul class="hero-links" role="list">
+    <li>{% include "parts/action.html" with target=targets.github text=c.home.github kind="link link-tap" %}</li>
+    <li>{% include "parts/action.html" with target=targets.linkedin text=c.home.linkedin kind="link link-tap" %}</li>
+  </ul>
+</div>
+{% endpartialdef %}
+
+{% partialdef work %}
+<section class="sec sec-work" id="work" aria-labelledby="work-heading">
+  <h2 class="sec-heading" id="work-heading">{{ c.home.work_h2 }}</h2>
+  <div class="sec-body">
+    <article class="work-row" aria-labelledby="work-quizlive">
+      <div class="work-row-head">
+        <h3 class="work-name" id="work-quizlive">{{ c.home.quizlive_name }}</h3>
+        <p class="work-status{% if dir.status_chip %} chip{% endif %}">{{ c.home.quizlive_status }}</p>
+      </div>
+      <div class="work-row-body">
+        <p>{{ c.home.work_what }}</p>
+        <p>{{ c.home.work_decision }}</p>
+        <ul class="stack" role="list" aria-label="{{ ui.page.stack }}">
+          {% for item in c.home.quizlive_stack %}<li class="chip">{{ item }}</li>{% endfor %}
+        </ul>
+        <p class="work-link"><a href="{{ links.work }}" class="link link-tap">{{ c.home.work_link }}</a></p>
+      </div>
+    </article>
+    {% if c.home.nutriapp_name %}
+    <article class="work-row" aria-labelledby="work-nutriapp">
+      <div class="work-row-head">
+        <h3 class="work-name" id="work-nutriapp">{{ c.home.nutriapp_name }}</h3>
+        <p class="work-status{% if dir.status_chip %} chip{% endif %}">{{ c.home.nutriapp_status }}</p>
+      </div>
+      <div class="work-row-body">
+        <p>{{ c.home.nutriapp_what }}</p>
+      </div>
+    </article>
+    {% endif %}
+  </div>
+</section>
+{% endpartialdef %}
+
+{% partialdef how %}
+<section class="sec sec-how" id="how-i-work" aria-labelledby="how-heading">
+  <h2 class="sec-heading" id="how-heading">{{ c.home.how_h2 }}</h2>
+  <div class="sec-body">
+    <ul class="how-list" role="list">
+      {% if c.home.how_lifecycle %}<li>{{ c.home.how_lifecycle }}</li>{% endif %}
+      {% if c.home.how_changes %}<li>{{ c.home.how_changes }}</li>{% endif %}
+      {% if c.home.how_teams %}<li>{{ c.home.how_teams }}</li>{% endif %}
+      {% if c.home.how_ai %}<li>{{ c.home.how_ai }}</li>{% endif %}
+      {% if c.home.how_adrs %}<li>{{ c.home.how_adrs }}</li>{% endif %}
+      {% if c.home.how_checks %}<li>{{ c.home.how_checks }}</li>{% endif %}
+      {% if c.home.how_prs %}<li>{{ c.home.how_prs }}</li>{% endif %}
+      {% if c.home.how_ci %}<li>{{ c.home.how_ci }}</li>{% endif %}
+    </ul>
+    <p class="sec-link">{% include "parts/action.html" with target=targets.how_built text=c.shared.how_built kind="link link-tap" %}</p>
+  </div>
+</section>
+{% endpartialdef %}
+
+{% partialdef background %}
+<section class="sec sec-background" id="background" aria-labelledby="background-heading">
+  <h2 class="sec-heading" id="background-heading">{{ c.home.bg_h2 }}</h2>
+  <div class="sec-body">
+    <ul class="bg-list" role="list">
+      {% if c.home.bg_career %}<li>{{ c.home.bg_career }}</li>{% endif %}
+      {% if c.home.bg_software %}<li>{{ c.home.bg_software }}</li>{% endif %}
+    </ul>
+    <p class="sec-link">{% include "parts/action.html" with target=targets.more_about text=c.home.bg_more kind="link link-tap" %}</p>
+  </div>
+</section>
+{% endpartialdef %}
+
+{% partialdef work-with-me %}
+<section class="sec sec-wwm" id="work-with-me" aria-labelledby="wwm-heading">
+  <h2 class="sec-heading" id="wwm-heading">{{ c.home.wwm_h2 }}</h2>
+  <div class="sec-body">
+    <p class="wwm-intro">{{ c.home.wwm_intro }}</p>
+    {% partial availability %}
+    <p>{{ c.home.wwm_send }}</p>
+    <ul class="action-row" role="list">
+      <li>{% include "parts/action.html" with target=targets.email text=c.shared.email_me kind="btn btn-primary" %}</li>
+      <li>{% include "parts/action.html" with target=targets.booking text=c.home.book_call kind="btn btn-secondary" %}</li>
+      <li>{% include "parts/action.html" with target=targets.resume_pdf text=c.home.resume_pdf kind="link link-tap" %}</li>
+    </ul>
+  </div>
+</section>
+{% endpartialdef %}

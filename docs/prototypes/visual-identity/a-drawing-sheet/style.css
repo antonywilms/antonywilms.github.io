@@ -1,0 +1,328 @@
+/*
+ * A - Drawing sheet. Layout only; tokens from site.css.
+ *
+ * The page reads as one engineering sheet: zones separated by hairlines, each named by a
+ * mono label in a left gutter, a left-aligned reading column, every part of the demo
+ * labelled, and the footer drawn as a title block. The motif stays on software content:
+ * labels name parts of the replay, never headings or prose.
+ */
+
+/* ---------------------------------------------------------------- hero */
+
+/*
+ * The sheet starts at the top: the hero is two zones, ruled like every section below.
+ * Zone 1: the name stands in the gutter; headline, availability and actions in the text
+ * columns. Zone 2: the replay across the sheet. Its label, heading, controls and caption
+ * stand in the gutter as the zone's notes; the host screen and "What the server sent" stand
+ * side by side, the player screen under the host. Every pane is named.
+ */
+.hero {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  padding-block: calc(var(--spacing) * 5) calc(var(--spacing) * 10);
+}
+
+.hero-proof {
+  margin-top: calc(var(--spacing) * 2);
+  border-top: var(--rule) solid var(--color-line-strong);
+  padding-top: calc(var(--spacing) * 4);
+}
+
+/* Inside the replay, hairlines divide the panes; the frame stays the demo's edge. */
+.ql-panel-header {
+  border-bottom-color: var(--color-line-strong);
+}
+
+.ql-panel-home .ql-slot-foot {
+  border-top-color: var(--color-line);
+}
+
+@media (min-width: 64rem) {
+  .hero {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: calc(var(--spacing) * 6);
+    row-gap: calc(var(--spacing) * 3);
+    padding-block: calc(var(--spacing) * 6) calc(var(--spacing) * 14);
+  }
+
+  .hero-name {
+    grid-column: 1 / span 3;
+    grid-row: 1 / span 2;
+    font-size: var(--text-3xl);
+    line-height: var(--text-3xl--line-height);
+  }
+
+  .hero-headline {
+    grid-column: 4 / span 5;
+    grid-row: 1;
+  }
+
+  .hero-meta {
+    grid-column: 9 / span 4;
+    grid-row: 1;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+
+  .hero-actions {
+    grid-column: 4 / span 9;
+    grid-row: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: calc(var(--spacing) * 8);
+  }
+
+  /* Zone 2: the panel takes the sheet's twelve columns through a subgrid. */
+  .hero-proof {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    display: grid;
+    grid-template-columns: subgrid;
+    margin-top: calc(var(--spacing) * 3);
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .ql-panel-home {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    grid-template-rows: auto auto 1fr;
+    column-gap: 0;
+  }
+
+  .ql-panel-home .ql-slot-head {
+    grid-column: 1 / span 3;
+    grid-row: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    border-bottom: 0;
+    padding: calc(var(--spacing) * 4);
+  }
+
+  .ql-panel-home .ql-slot-foot {
+    grid-column: 1 / span 3;
+    grid-row: 2 / span 2;
+    align-content: start;
+    border-top: 0;
+    padding: 0 calc(var(--spacing) * 4) calc(var(--spacing) * 4);
+  }
+
+  .ql-panel-home .ql-slot-host {
+    grid-column: 4 / span 5;
+    grid-row: 1 / span 2;
+    border-left: var(--rule) solid var(--color-line-strong);
+  }
+
+  .ql-panel-home .ql-slot-player {
+    grid-column: 4 / span 5;
+    grid-row: 3;
+    border-left: var(--rule) solid var(--color-line-strong);
+  }
+
+  .ql-panel-home .ql-slot-log {
+    grid-column: 9 / span 4;
+    grid-row: 1 / span 3;
+    border-top: 0;
+    border-left: var(--rule) solid var(--color-line);
+  }
+
+  .ql-panel-home .ql-log-scroll {
+    height: calc(var(--spacing) * 132);
+  }
+}
+
+/* ---------------------------------------------------------------- zones */
+
+.sec,
+.case-head + .sec {
+  border-top: var(--rule) solid var(--color-line-strong);
+}
+
+.sec {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+  padding-block: calc(var(--spacing) * 8) calc(var(--spacing) * 12);
+}
+
+.sec + .sec {
+  border-top-color: var(--color-line);
+}
+
+/* Section labels in the annotation voice: a name, no numbers. */
+.sec-heading {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0;
+}
+
+.sec-body {
+  max-width: var(--container-measure);
+}
+
+@media (min-width: 64rem) {
+  .sec {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: calc(var(--spacing) * 6);
+  }
+
+  .sec-heading {
+    grid-column: 1 / span 3;
+    padding-top: calc(var(--spacing) * 1);
+  }
+
+  .sec-body {
+    grid-column: 4 / span 8;
+  }
+
+  .sec-replay .sec-body,
+  .sec-architecture .sec-body {
+    grid-column: 1 / -1;
+    max-width: none;
+  }
+}
+
+.work-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+}
+
+.work-name {
+  font-size: var(--text-xl);
+  line-height: var(--text-xl--line-height);
+  letter-spacing: var(--tracking-heading);
+}
+
+.work-status {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+}
+
+.work-row + .work-row {
+  border-top: var(--rule) solid var(--color-line);
+  padding-top: calc(var(--spacing) * 6);
+}
+
+/* One habit per row, ruled like a parts list but without numbers. */
+.how-list,
+.bg-list,
+.limits-list {
+  gap: 0;
+  border-top: var(--rule) solid var(--color-line);
+}
+
+.how-list > li,
+.bg-list > li,
+.limits-list > li {
+  border-bottom: var(--rule) solid var(--color-line);
+  padding-block: calc(var(--spacing) * 3);
+}
+
+/* ---------------------------------------------------------------- case study */
+
+.case-head {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  padding-block: calc(var(--spacing) * 6) calc(var(--spacing) * 10);
+  max-width: var(--container-measure);
+}
+
+.case-subtitle {
+  color: var(--color-muted);
+}
+
+.case-status {
+  border-left: var(--rule-strong) solid var(--color-ink);
+  padding-left: calc(var(--spacing) * 4);
+}
+
+/* Host and player on the left, the server log standing beside them. */
+.ql-case-grid {
+  display: grid;
+  gap: calc(var(--spacing) * 8);
+}
+
+@media (min-width: 48rem) {
+  .ql-case-grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-areas: "host log" "player log";
+    column-gap: calc(var(--spacing) * 8);
+  }
+
+  .ql-case-grid .ql-host {
+    grid-area: host;
+  }
+
+  .ql-case-grid .ql-player {
+    grid-area: player;
+  }
+
+  .ql-case-grid .ql-log {
+    grid-area: log;
+    border-left: var(--rule) solid var(--color-line);
+    padding-left: calc(var(--spacing) * 8);
+  }
+}
+
+.ql-case-grid .ql-player {
+  max-width: calc(var(--spacing) * 96);
+}
+
+.ql-panel-case .ql-log-scroll {
+  height: calc(var(--spacing) * 160);
+}
+
+/* Figure 1 with its parts list beside it on wide sheets. */
+@media (min-width: 64rem) {
+  .sec-architecture .fig {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: calc(var(--spacing) * 8);
+    align-items: start;
+  }
+
+  .sec-architecture .fig-frame {
+    grid-row: 1 / span 2;
+  }
+
+  .sec-architecture .figure-caption {
+    grid-column: 2;
+  }
+}
+
+.decisions {
+  gap: calc(var(--spacing) * 10);
+}
+
+.decision-cost {
+  border-left: var(--rule) solid var(--color-line-strong);
+  padding-left: calc(var(--spacing) * 4);
+  color: var(--color-ink);
+}
+
+.built-stack-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  color: var(--color-muted);
+}
+
+.case-links {
+  border-top: var(--rule) solid var(--color-line);
+  padding-block: calc(var(--spacing) * 8) calc(var(--spacing) * 12);
+}
+
+/* ---------------------------------------------------------------- title block */
+
+.site-footer {
+  padding-block: 0 calc(var(--spacing) * 10);
+}
+
+.site-footer .title-block {
+  max-width: none;
+}

@@ -1,0 +1,23 @@
+{% comment %} C - Editorial, case study: a long read in one centred column; the replay and Figure 1
+   break out wider; decision titles become italic margin notes on wide screens. {% endcomment %}
+{% include "parts/head.html" with title=meta.title description=meta.description %}
+<body class="dir-c page-case">
+{% include "parts/header.html" %}
+<main id="main" class="page">
+  <div class="column">
+    {% include "parts/case.html#title" %}
+    {% include "parts/case.html#problem" %}
+    {% include "parts/case.html#role" %}
+    {% include "parts/case.html#replay" %}
+    {% include "parts/case.html#architecture" %}
+    {% include "parts/case.html#decisions" %}
+    {% include "parts/case.html#limits" %}
+    {% include "parts/case.html#built" %}
+    {% include "parts/case.html#next" %}
+    {% include "parts/case.html#links" %}
+  </div>
+</main>
+{% include "parts/footer.html" %}
+{% include "parts/toolbar.html" %}
+</body>
+</html>

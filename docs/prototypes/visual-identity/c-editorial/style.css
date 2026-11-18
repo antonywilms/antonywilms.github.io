@@ -1,0 +1,265 @@
+/*
+ * C - Editorial. Layout only; tokens from site.css.
+ *
+ * Type leads: the name at the largest display step across the page, the panel still in
+ * the first screen, then one centred reading column with wide spacing and almost no rules.
+ * The numbered figure is the only motif. On wide screens short italic notes (a status, a
+ * decision's title) move into the margin beside the column.
+ */
+
+/* ---------------------------------------------------------------- hero */
+
+/*
+ * Type leads. The name and the headline at the largest display steps span the reading
+ * column; then the replay, set like a figure inside the same column: narrower, no inner
+ * rules, one pane after another (host, controls and caption, player, log). No boxed
+ * two-column hero.
+ */
+.hero {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  margin-inline: auto;
+  max-width: var(--container-measure);
+  padding-block: calc(var(--spacing) * 4) calc(var(--spacing) * 12);
+}
+
+.hero-name {
+  font-size: var(--text-4xl);
+  line-height: var(--text-4xl--line-height);
+}
+
+.hero-proof {
+  margin-top: calc(var(--spacing) * 4);
+}
+
+@media (min-width: 40rem) {
+  .hero {
+    gap: calc(var(--spacing) * 5);
+    padding-block: calc(var(--spacing) * 10) calc(var(--spacing) * 20);
+  }
+
+  .hero-name {
+    font-size: var(--text-5xl);
+    line-height: var(--text-5xl--line-height);
+  }
+
+  .hero-headline {
+    font-size: var(--text-xl);
+    line-height: var(--text-xl--line-height);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: calc(var(--spacing) * 8);
+  }
+
+  .hero-proof {
+    margin-top: calc(var(--spacing) * 6);
+  }
+}
+
+/* The figure: the frame stays (it marks the demo); the inner rules go; the host stays one column. */
+.ql-panel-home .panel-header,
+.ql-panel-home .ql-panel-footer,
+.ql-panel-home .ql-slot-player,
+.ql-panel-home .ql-slot-log {
+  border-color: transparent;
+}
+
+.ql-panel-home .ql-slot-host .ql-host {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ql-panel-home .ql-slot-host .ql-host > .ql-board {
+  grid-column: auto;
+  grid-row: auto;
+}
+
+.ql-panel .ql-pane-label {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+}
+
+/* ---------------------------------------------------------------- column */
+
+.column {
+  display: grid;
+}
+
+/* One centred reading column; only the replay and the figure go wider. */
+.column > *,
+.sec-replay > .sec-heading,
+.sec-architecture > .sec-heading {
+  width: 100%;
+  max-width: var(--container-measure);
+  margin-inline: auto;
+}
+
+.column > .sec-replay,
+.column > .sec-architecture {
+  max-width: none;
+}
+
+.sec {
+  display: grid;
+  gap: calc(var(--spacing) * 6);
+  padding-block: calc(var(--spacing) * 12);
+}
+
+@media (min-width: 64rem) {
+  .sec {
+    padding-block: calc(var(--spacing) * 16);
+  }
+}
+
+.sec-heading {
+  font-size: var(--text-2xl);
+  line-height: var(--text-2xl--line-height);
+}
+
+.sec-body {
+  gap: calc(var(--spacing) * 5);
+}
+
+.work-row {
+  position: relative;
+}
+
+.work-name {
+  font-size: var(--text-xl);
+  line-height: var(--text-xl--line-height);
+  letter-spacing: var(--tracking-heading);
+}
+
+.work-status {
+  font-style: italic;
+}
+
+.how-list,
+.bg-list,
+.limits-list {
+  gap: calc(var(--spacing) * 4);
+}
+
+/* Margin notes on wide screens: the status moves beside the column, in italic. */
+@media (min-width: 80rem) {
+  .work-status {
+    position: absolute;
+    top: calc(var(--spacing) * 1);
+    right: calc(100% + var(--spacing) * 10);
+    width: calc(var(--spacing) * 48);
+    text-align: end;
+  }
+}
+
+/* ---------------------------------------------------------------- case study */
+
+.case-head {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+  padding-block: calc(var(--spacing) * 6) calc(var(--spacing) * 4);
+}
+
+.case-title {
+  font-size: var(--text-4xl);
+  line-height: var(--text-4xl--line-height);
+}
+
+@media (min-width: 40rem) {
+  .case-title {
+    font-size: var(--text-5xl);
+    line-height: var(--text-5xl--line-height);
+  }
+}
+
+.case-subtitle {
+  font-size: var(--text-xl);
+  line-height: var(--text-xl--line-height);
+}
+
+.case-status {
+  color: var(--color-muted);
+}
+
+.ql-case-grid {
+  display: grid;
+  gap: calc(var(--spacing) * 8);
+}
+
+@media (min-width: 48rem) {
+  .ql-case-grid {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .ql-case-grid .ql-log {
+    grid-column: 1 / -1;
+  }
+}
+
+.ql-panel-case .ql-log-scroll {
+  height: calc(var(--spacing) * 80);
+}
+
+@media (min-width: 64rem) {
+  .sec-architecture .fig {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: calc(var(--spacing) * 12);
+    align-items: center;
+  }
+
+  .sec-architecture .fig-frame {
+    grid-row: 1 / span 2;
+    border-color: transparent;
+    background-color: transparent;
+  }
+
+  .sec-architecture .figure-caption {
+    grid-column: 2;
+  }
+}
+
+.decisions {
+  gap: calc(var(--spacing) * 12);
+}
+
+.decision-title {
+  font-style: italic;
+  font-weight: var(--font-weight-medium);
+  font-size: var(--text-xl);
+  line-height: var(--text-xl--line-height);
+}
+
+/* Decision titles become margin notes beside the column on wide screens. */
+@media (min-width: 80rem) {
+  .decision {
+    position: relative;
+  }
+
+  .decision-title {
+    position: absolute;
+    top: 0;
+    right: calc(100% + var(--spacing) * 10);
+    width: calc(var(--spacing) * 56);
+    text-align: end;
+    font-size: var(--text-lg);
+    line-height: var(--text-lg--line-height);
+  }
+}
+
+.case-links {
+  padding-block: calc(var(--spacing) * 6) calc(var(--spacing) * 16);
+}
+
+/* ---------------------------------------------------------------- footer */
+
+.site-footer {
+  border-top: var(--rule) solid var(--color-line);
+}
+
+.footer-line {
+  justify-content: center;
+  padding-block: calc(var(--spacing) * 4) calc(var(--spacing) * 10);
+}

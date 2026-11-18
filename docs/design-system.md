@@ -223,9 +223,15 @@ width of the site's own copy (each character weighted by how often it appears in
 
 | Fallback face | Weights | Local font | `size-adjust` | `ascent-override` | `descent-override` | `line-gap-override` |
 | --- | --- | --- | --- | --- | --- | --- |
-| `AW Sans Fallback` | 400–500 | Arial (Windows, macOS, iOS) | 101.92% | 100.56% | 26.98% | 0% |
+| `AW Sans Fallback` | 400 | Arial (Windows, macOS, iOS) | 101.92% | 100.56% | 26.98% | 0% |
+| `AW Sans Fallback` | 500 (V.5) | Arial | 104.13% | 98.44% | 26.41% | 0% |
 | `AW Sans Fallback` | 600 | Arial Bold | 98.04% | 104.55% | 28.05% | 0% |
 | `AW Mono Fallback` | all | Courier New (Windows, macOS, iOS) | 99.98% | 102.52% | 27.5% | 0% |
+
+The 500 face was added in V.5 (carried-forward item in 13.1): Arial has no medium, so regular
+Arial is scaled to the wider advance of a static Plex instance at `wght` 500, measured with the
+same copy-weighted method (direction B sets its headings at 500, and every direction sets the
+quiz question at 500).
 
 The bold face matters: `font-synthesis` is off, so without it every 600 heading fell back to
 Arial *regular*. The first V.4 value (102.12%) was read from the variable font's default master and
@@ -264,7 +270,7 @@ step above 16 px.
 | `text-xl` | 24 / 32 px | 600 | −0.01em | `<h2>` |
 | `text-lg` | 20 / 30 px | 400; 500 for the quiz question; 600 for `<h3>` | 0 | Headline, lead, the quiz question, `<h3>` |
 | `text-base` | 17 / 28 px | 400; 500 for buttons and labels | 0 | Body |
-| `text-sm` | 14 / 22 px | 400 | 0 | Captions, callout list; mono: the log |
+| `text-sm` | 14 / 22 px | 400 | 0 | Captions, callout list; mono: the log; the header (wordmark and navigation) below 400 px |
 | `text-xs` | 12 / 16 px | 400 or 500 (mono only) | `tracking-label` 0.04em when uppercase | Mono labels: state label, annotation, title-block labels, keys |
 
 One rule for the `<h1>`: `text-3xl tracking-display sm:text-4xl`. Headings `h1`–`h4` get weight
@@ -282,7 +288,15 @@ Rules: text below 14 px is mono only; uppercase only for title-block labels and 
   diagrams go wider. These two are the only `max-w-*` tokens; Tailwind's `max-w-3xl` and the rest
   are cleared.
 - **Page:** `--container-wide` 76 rem (1216 px), utility `max-w-wide`; side margins 16 px below
-  640 px, 24 px from 640 px. Breakpoints are Tailwind's (`sm` 640, `md` 768, `lg` 1024, `xl` 1280).
+  640 px, 24 px from 640 px, **12 px below 360 px** (V.5). Breakpoints are Tailwind's (`sm` 640,
+  `md` 768, `lg` 1024, `xl` 1280) plus two named tokens added in V.5 for narrow phones:
+  `--breakpoint-xs` 25 rem (400 px) and `--breakpoint-2xs` 22.5 rem (360 px). Plain CSS cannot
+  read a custom property in a media query, so the prototypes write `(width < 25rem)` and
+  `(width < 22.5rem)`; Tailwind templates use the `max-xs:` and `max-2xs:` variants.
+- **Header below 400 px:** one row in every direction. Below `xs` the wordmark and the
+  navigation step down to `text-sm`, the links lose their gaps and keep 4 px of inner space
+  (each still a 44 × 44 px target); below `2xs` the inner space is 2 px and the page margin
+  12 px. Measured at 320 px: wordmark 88 px + 8 px + four links 196 px = 292 px of 296 px.
 - **1440 px:** twelve columns, 24 px gutters inside 1216 px. Hero: text in five columns, the demo
   panel in seven, state label level with the headline.
 - **390 px (and 360):** one column. Name, headline, availability line and "Email me", then the
@@ -334,7 +348,7 @@ hairlines are backgrounds, so forced-colours mode switches them to `CanvasText` 
 ## 8. Wordmark and monogram
 
 **Wordmark.** The name set in AW Sans, no drawn logo: weight 600, tracking −0.01em at header size
-(`.wordmark`, 17 px, `leading-none`, inside a 44 px target), −0.02em at display sizes (`<h1>`,
+(`.wordmark`, 17 px, `leading-none`, inside a 44 px target; 14 px below 400 px, section 5), −0.02em at display sizes (`<h1>`,
 `text-3xl`/`text-4xl`). Always `ink`; never uppercase, never mono, never in the accent, never with
 the monogram beside it in the header.
 
@@ -363,16 +377,16 @@ twice, and rasterising needs a tool decision that should not add a dependency in
 | `skip-link` | Visually hidden until focused; then a 44 px bordered link at the top left |
 | `wordmark` | The name as the home link |
 | `btn` + `btn-primary` / `btn-secondary` | 44 × 44 px minimum; primary is the accent fill, secondary an ink label with a `line-strong` edge |
-| `link`, `link link-tap` | Ink text with a `line-strong` underline that turns to a 2 px accent underline on hover; `link-tap` adds the 44 px target for standalone links |
+| `link`, `link link-tap` | Ink text with a `line-strong` underline that turns to a 2 px accent underline on hover; `link-tap` adds the 44 × 44 px target for standalone links (minimum width added in V.5: "Work" measured 40 px wide) |
 | `state-label`, `state-label-live` | What the panel is, in words (section 3.2) |
 | `panel`, `panel-header`, `panel-body` | The demo frame: `surface`, a `line-strong` edge, 4 px corners |
-| `outcome` + `outcome-correct` / `-incorrect` / `-pending` | Colour, glyph and word |
+| `outcome` + `outcome-correct` / `-incorrect` / `-pending` / `-none` | Colour, glyph and word; `outcome-none` (V.5) is `muted`, for "No answer" and states that are over (contrast: the `muted/*` rows) |
 | `readout` | Semibold tabular numbers (timer, points) |
 | `annotation` | Mono label with a short leader naming a real part |
 | `figure`, `figure-frame`, `callout-marker`, `callout-list`, `figure-caption`, `figure-number` | Numbered figure with balloons, parts list and caption |
 | `log`, `log-entry`, `log-seq`, `log-entry-key` | "What the server sent" |
 | `title-block`, `title-block-cell`, `title-block-label`, `title-block-value` | Footer title block |
-| `kv`, `kv-item`, `kv-key`, `kv-value` | Key-value line (availability); a `<dl>` whose segments wrap whole |
+| `kv`, `kv-item`, `kv-key`, `kv-value` | Key-value line (availability, question meta, timer, points); a `<dl>`, or a `<ul>` when the segments are not key and value pairs (the availability line), whose segments wrap whole |
 | `chip`, `draft-badge` | Existing: plain stack list item (2 px corners, no pill) and the local-preview draft marker |
 
 Rules for every component:
@@ -481,6 +495,11 @@ many hairlines separate sections; how much `surface` and `inset` framing is used
 reading column is left-aligned or centred; spacing density; which motif components appear beyond
 the case study's figure and log.
 
+**The same in every direction (V.5):** the header (one row, a `line` hairline under it, 56 px
+minimum height, the narrow-phone rule of section 5), the footer's content, the replay's markup
+and controls (in the panel header, next to the state label), and undecided destinations drawn
+as unavailable placeholders (a dashed edge or underline, out of the tab order).
+
 | Direction | Recommended variation on this base |
 | --- | --- |
 | **A — Drawing sheet** (annotation layer only) | The full motif set: balloons on the figure, annotation labels around the demo panes, the log beside the replay, the title block as the footer. Hairline rules between sections, mono section labels (names, not invented numbers), left-aligned reading column. Light and dark as tokens; no grid backgrounds |
@@ -521,11 +540,11 @@ near 110–125 KB, with 75–90 KB of headroom.
 
 Found by the reviewer agents and not part of V.4:
 
-- **V.5:** weight 500 reuses the weight-400 fallback face, so long medium-weight text can
-  re-wrap when the font arrives. Add a 500 fallback face or keep 500 to short labels. The
+- **V.5 (done: a 500 fallback face, section 4.5):** weight 500 reused the weight-400 fallback face, so long medium-weight text could
+  re-wrap when the font arrives. The
   specimen page itself still shifts when its fonts arrive (30 px at 768 and 1440 px, 74 px at
   320 px); the home page shifts 0 px.
-- **V.5:** inline links in running text are exempt from the 44 px target (WCAG 2.5.8); every
+- **V.5 (done: `link-tap` now sets a 44 px minimum width too):** inline links in running text are exempt from the 44 px target (WCAG 2.5.8); every
   standalone link and button meets it.
 - **V.5 and F4:** the parts of the demo that change need a live region, the leaderboard is
   better as a table with headers, and the hero must be re-tested above the fold at 390 px

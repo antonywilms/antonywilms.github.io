@@ -1,0 +1,4 @@
+# Local preview built with --drafts: may show draft facts (nutriapp). Never commit it.
+drafts/
+# Output of measure.mjs; the README carries the numbers.
+measure-results.json

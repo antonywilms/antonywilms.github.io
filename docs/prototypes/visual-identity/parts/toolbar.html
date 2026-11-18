@@ -1,0 +1,43 @@
+{% comment %} Prototype controls: not part of any page. The markers let the measurements strip it, and
+   screenshots hide it. Direction links work without script; the rest needs toolbar.js. {% endcomment %}
+<!-- prototype-toolbar:start -->
+<aside class="proto-toolbar" aria-label="{{ ui.toolbar.title }}">
+  <details class="proto-details">
+    <summary class="proto-summary">{{ ui.toolbar.title }}</summary>
+    <div class="proto-body">
+      <p class="proto-note">{{ ui.toolbar.note }}</p>
+      <nav class="proto-group" aria-labelledby="proto-direction">
+        <p class="proto-key" id="proto-direction">{{ ui.toolbar.direction }}</p>
+        <ul class="proto-options" role="list">
+          {% for d in directions %}<li><a class="proto-link" href="{{ d.href }}"{% if d.current %} aria-current="page"{% endif %}>{{ d.label }}</a></li>{% endfor %}
+        </ul>
+      </nav>
+      <fieldset class="proto-group" data-proto="headline" hidden>
+        <legend class="proto-key">{{ ui.toolbar.headline }}</legend>
+        <div class="proto-options">
+          <label class="proto-choice"><input type="radio" name="proto-headline" value="a" checked> {{ ui.toolbar.headline_a }}</label>
+          <label class="proto-choice"><input type="radio" name="proto-headline" value="b"> {{ ui.toolbar.headline_b }}</label>
+          <label class="proto-choice"><input type="radio" name="proto-headline" value="c"> {{ ui.toolbar.headline_c }}</label>
+        </div>
+      </fieldset>
+      <fieldset class="proto-group" data-proto="theme" hidden>
+        <legend class="proto-key">{{ ui.toolbar.theme }}</legend>
+        <div class="proto-options">
+          <label class="proto-choice"><input type="radio" name="proto-theme" value="system" checked> {{ ui.toolbar.system }}</label>
+          <label class="proto-choice"><input type="radio" name="proto-theme" value="light"> {{ ui.toolbar.light }}</label>
+          <label class="proto-choice"><input type="radio" name="proto-theme" value="dark"> {{ ui.toolbar.dark }}</label>
+        </div>
+      </fieldset>
+      <div class="proto-group">
+        <p class="proto-key">{{ ui.toolbar.drafts }}</p>
+        {% if drafts %}
+        <label class="proto-choice" data-proto="drafts" hidden><input type="checkbox" checked> {{ ui.toolbar.drafts_on }}</label>
+        {% else %}
+        <p class="proto-note">{{ ui.toolbar.drafts_off }}</p>
+        {% endif %}
+      </div>
+      <p class="proto-note">{{ hours_note }}</p>
+    </div>
+  </details>
+</aside>
+<!-- prototype-toolbar:end -->

@@ -1,0 +1,4 @@
+{% comment %} One action or navigation link. With a decided destination it is a link; with an
+   undecided one (build.py TARGETS) it is drawn like the control it will be, with a dashed edge
+   ("not real yet"), announced as an unavailable link and kept out of the tab order, never a
+   link to "#". Parameters: target, text, kind (component classes). {% endcomment %}{% if target.href %}<a href="{{ target.href }}" class="{{ kind }}">{{ text }}</a>{% else %}<span class="{{ kind }} proto-unset" role="link" aria-disabled="true" data-placeholder="{{ target.placeholder }}">{{ text }}<span class="proto-sr"> {{ ui.page.placeholder }}</span></span>{% endif %}

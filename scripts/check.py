@@ -34,6 +34,16 @@ def steps(fast: bool) -> list[tuple[str, list[str], dict[str, str]]]:
     result: list[tuple[str, list[str], dict[str, str]]] = []
     if not fast:
         result.append(("Build CSS", [npm, "run", "build:css"], {}))
+    # The committed V.5 prototypes must match their sources (copy, facts, templates, CSS).
+    # --fast skips it only when the CSS has never been built here.
+    if not fast or (ROOT / "static" / "dist" / "site.css").exists():
+        result.append(
+            (
+                "Prototypes up to date (build.py --check)",
+                [*py, "docs/prototypes/visual-identity/build.py", "--check"],
+                {},
+            )
+        )
     result += [
         ("Lint (ruff)", [*py, "-m", "ruff", "check", "."], {}),
         ("Formatting (ruff format)", [*py, "-m", "ruff", "format", "--check", "."], {}),

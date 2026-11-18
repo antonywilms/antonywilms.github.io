@@ -1,0 +1,21 @@
+{% comment %} A - Drawing sheet, case study: the same zones; the replay and Figure 1 take the full sheet
+   width with every part labelled; the log stands beside the two clients. {% endcomment %}
+{% include "parts/head.html" with title=meta.title description=meta.description %}
+<body class="dir-a page-case">
+{% include "parts/header.html" %}
+<main id="main" class="page sheet">
+  {% include "parts/case.html#title" %}
+  {% include "parts/case.html#problem" %}
+  {% include "parts/case.html#role" %}
+  {% include "parts/case.html#replay" %}
+  {% include "parts/case.html#architecture" %}
+  {% include "parts/case.html#decisions" %}
+  {% include "parts/case.html#limits" %}
+  {% include "parts/case.html#built" %}
+  {% include "parts/case.html#next" %}
+  {% include "parts/case.html#links" %}
+</main>
+{% include "parts/footer.html" %}
+{% include "parts/toolbar.html" %}
+</body>
+</html>

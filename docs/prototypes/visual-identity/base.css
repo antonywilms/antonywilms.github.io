@@ -1,0 +1,739 @@
+/*
+ * base.css: shared by the three V.5 directions. The page frame, the replay panel, the
+ * figure, accessibility and motion. Every colour, size, radius and duration is a token
+ * from assets/css/input.css, read through assets/site.css (a build copy of
+ * static/dist/site.css); lengths are multiples of --spacing. No colour, font, radius or
+ * shadow of its own. Each direction adds layout in <direction>/style.css.
+ *
+ * Tailwind does not scan docs/, so these pages use the component classes of site.css
+ * plus the rules below instead of utilities.
+ */
+
+/* ---------------------------------------------------------------- accessibility */
+
+.proto-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  scroll-padding-top: calc(var(--spacing) * 4);
+}
+
+/* ---------------------------------------------------------------- page frame */
+
+.site-header-inner,
+.page,
+.site-footer-inner {
+  margin-inline: auto;
+  max-width: var(--container-wide);
+  padding-inline: calc(var(--spacing) * 4);
+}
+
+@media (min-width: 40rem) {
+  .site-header-inner,
+  .page,
+  .site-footer-inner {
+    padding-inline: calc(var(--spacing) * 6);
+  }
+}
+
+/* The header is the same in every direction: one row, a hairline under it. */
+.site-header {
+  border-bottom: var(--rule) solid var(--color-line);
+}
+
+.site-header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: calc(var(--spacing) * 3);
+  min-height: calc(var(--spacing) * 14);
+}
+
+.site-nav,
+.action-row,
+.hero-links,
+.stack,
+.how-list,
+.bg-list,
+.limits-list,
+.footer-line,
+.ql-options,
+.crumbs ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Each link is at least 44 px wide (link-tap), so the gap stays small on a phone. */
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: calc(var(--spacing) * 1.5);
+}
+
+@media (min-width: 40rem) {
+  .site-nav {
+    column-gap: calc(var(--spacing) * 6);
+  }
+}
+
+/*
+ * Below the xs breakpoint (--breakpoint-xs, 25rem = 400 px) the header keeps one row: name
+ * and links at text-sm, links without gaps but with 4 px of inner space, each still a
+ * 44 x 44 px target. Below 2xs (--breakpoint-2xs, 22.5rem = 360 px) the page margin narrows
+ * to 12 px and the inner space to 2 px. Documented in docs/design-system.md, section 5.
+ */
+@media (width < 25rem) {
+  .site-header-inner {
+    column-gap: calc(var(--spacing) * 2);
+  }
+
+  .site-header .wordmark,
+  .site-nav {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+
+  .site-nav {
+    column-gap: 0;
+  }
+
+  .site-nav .link {
+    padding-inline: calc(var(--spacing) * 1);
+  }
+}
+
+@media (width < 22.5rem) {
+  .site-header-inner,
+  .page,
+  .site-footer-inner {
+    padding-inline: calc(var(--spacing) * 3);
+  }
+
+  .site-nav .link {
+    padding-inline: calc(var(--spacing) * 0.5);
+  }
+}
+
+/* ---------------------------------------------------------------- hero */
+
+.hero-name {
+  font-size: var(--text-3xl);
+  line-height: var(--text-3xl--line-height);
+  letter-spacing: var(--tracking-display);
+}
+
+@media (min-width: 40rem) {
+  .hero-name {
+    font-size: var(--text-4xl);
+    line-height: var(--text-4xl--line-height);
+  }
+}
+
+.hero-headline {
+  font-size: var(--text-lg);
+  line-height: var(--text-lg--line-height);
+  max-width: var(--container-measure);
+}
+
+.hero-meta {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+}
+
+.hero-location {
+  color: var(--color-muted);
+}
+
+/* Availability: the kv component; each piece wraps whole, the gap is the separator. */
+.avail {
+  padding: 0;
+  list-style: none;
+}
+
+.hero-actions {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+}
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+}
+
+.hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: calc(var(--spacing) * 6);
+}
+
+/* On a phone the actions and the two text links share one row, so the panel follows. */
+@media (width < 40rem) {
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: calc(var(--spacing) * 2);
+  }
+
+  .hero-actions .action-row {
+    gap: calc(var(--spacing) * 2);
+  }
+
+  .hero-links {
+    column-gap: calc(var(--spacing) * 1);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+}
+
+/* Hyphenated words and number-unit pairs are kept whole by build.py. */
+.nobr {
+  white-space: nowrap;
+}
+
+/*
+ * A destination the plan has not decided (build.py TARGETS): drawn like the control it will
+ * be, with a dashed edge or underline (dashed means "not real yet", design system 3.2),
+ * not focusable, announced as an unavailable link with "not set".
+ */
+.proto-unset {
+  cursor: not-allowed;
+}
+
+.btn.proto-unset,
+.btn.proto-unset:hover {
+  border-style: dashed;
+  border-color: var(--color-ink);
+}
+
+.btn-primary.proto-unset:hover {
+  background-color: var(--color-accent);
+}
+
+.btn-secondary.proto-unset:hover {
+  background-color: transparent;
+}
+
+.link.proto-unset,
+.link.proto-unset:hover {
+  text-decoration-style: dashed;
+  text-decoration-color: var(--color-line-strong);
+  text-decoration-thickness: var(--rule);
+}
+
+/* ---------------------------------------------------------------- sections */
+
+.sec-heading {
+  font-size: var(--text-xl);
+  line-height: var(--text-xl--line-height);
+  letter-spacing: var(--tracking-heading);
+}
+
+.sec-body {
+  display: grid;
+  align-content: start;
+  gap: calc(var(--spacing) * 4);
+  min-width: 0;
+}
+
+.stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+}
+
+.work-row {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+}
+
+.work-row-body {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+}
+
+.work-name {
+  font-size: var(--text-lg);
+  line-height: var(--text-lg--line-height);
+}
+
+.work-status {
+  color: var(--color-muted);
+}
+
+.how-list,
+.bg-list,
+.limits-list {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+}
+
+.footer-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: calc(var(--spacing) * 6);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+}
+
+/* A value the plan leaves undecided. Dashed means "not real yet" (design system 3.2). */
+.proto-placeholder {
+  border: var(--rule) dashed var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  padding-inline: calc(var(--spacing) * 1);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  color: var(--color-ink);
+}
+
+/* ---------------------------------------------------------------- case study */
+
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: calc(var(--spacing) * 2);
+  color: var(--color-muted);
+}
+
+.crumbs li + li::before {
+  content: "\2192" / "";
+  margin-inline-end: calc(var(--spacing) * 2);
+}
+
+.case-title {
+  font-size: var(--text-3xl);
+  line-height: var(--text-3xl--line-height);
+  letter-spacing: var(--tracking-display);
+}
+
+@media (min-width: 40rem) {
+  .case-title {
+    font-size: var(--text-4xl);
+    line-height: var(--text-4xl--line-height);
+  }
+}
+
+.case-subtitle {
+  font-size: var(--text-lg);
+  line-height: var(--text-lg--line-height);
+}
+
+.decision {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+}
+
+.decision-title {
+  font-size: var(--text-lg);
+  line-height: var(--text-lg--line-height);
+}
+
+.decision-body {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+}
+
+.built-stack {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}
+
+/* ---------------------------------------------------------------- replay panel */
+
+.ql-panel {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+/* The label may wrap inside a 320 px screen rather than overflow it. */
+.ql-panel-header .state-label {
+  max-width: 100%;
+}
+
+.ql-panel-heading {
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+}
+
+.ql-pane {
+  display: grid;
+  align-content: start;
+  gap: calc(var(--spacing) * 3);
+  min-width: 0;
+}
+
+.ql-pane-label,
+.ql-title,
+.ql-board-caption {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  color: var(--color-muted);
+}
+
+/* Question and PIN, time left, points: the kv component (mono key, value in the text face). */
+.ql-meta {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+}
+
+.ql-kv .kv-value {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+}
+
+.ql-kv .kv-item,
+.ql-timer .kv-item,
+.ql-points .kv-item {
+  margin: 0;
+}
+
+.ql-pin {
+  font-variant-numeric: slashed-zero;
+}
+
+/* Two lines are reserved so a longer question never moves what is under it. */
+.ql-question {
+  min-height: calc(var(--text-lg--line-height) * 2);
+  font-size: var(--text-lg);
+  line-height: var(--text-lg--line-height);
+  font-weight: var(--font-weight-medium);
+}
+
+.ql-question-sm {
+  min-height: calc(var(--text-base--line-height) * 2);
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+}
+
+.ql-clock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: calc(var(--spacing) * 4);
+}
+
+.ql-timer-value {
+  min-width: 4ch;
+  font-size: var(--text-3xl);
+  line-height: var(--text-3xl--line-height);
+}
+
+/* States use the outcome components (outcome-correct, -incorrect, -pending, -none). */
+.ql-status {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+}
+
+.ql-options {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}
+
+.ql-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 2);
+  min-height: calc(var(--spacing) * 10);
+  border: var(--rule) solid var(--color-line);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-canvas);
+  padding-inline: calc(var(--spacing) * 3);
+}
+
+.ql-option.is-mine {
+  border-color: var(--color-ink);
+}
+
+.ql-option.is-correct {
+  border-color: var(--color-correct);
+}
+
+/* A mark exists only on the option it describes (build.py and demo.js add and remove it). */
+.ql-mark {
+  flex-shrink: 0;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+}
+
+.ql-mark-mine {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.ql-board {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+}
+
+.ql-board-caption {
+  caption-side: top;
+  padding-bottom: calc(var(--spacing) * 2);
+  text-align: start;
+}
+
+.ql-board th,
+.ql-board td {
+  border-bottom: var(--rule) solid var(--color-line);
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
+  text-align: start;
+  font-weight: var(--font-weight-normal);
+}
+
+.ql-board th:first-child,
+.ql-board td:first-child {
+  padding-inline-start: 0;
+}
+
+.ql-board th:last-child,
+.ql-board td:last-child {
+  padding-inline-end: 0;
+}
+
+.ql-board thead th {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  color: var(--color-muted);
+  font-weight: var(--font-weight-medium);
+}
+
+.ql-board .ql-name {
+  font-weight: var(--font-weight-medium);
+}
+
+.ql-board .ql-rank {
+  width: 1%;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ql-board .ql-num {
+  text-align: end;
+}
+
+/* A row moving rank travels from its old place (demo.js sets the start offset). */
+.ql-board tbody tr {
+  transition: transform var(--duration-slow) var(--ease-in-out);
+}
+
+.ql-device {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-inset);
+  padding: calc(var(--spacing) * 3);
+}
+
+.ql-device .ql-option {
+  background-color: var(--color-surface);
+}
+
+.ql-log-title {
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+}
+
+.ql-log-title.annotation {
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  font-weight: var(--font-weight-normal);
+}
+
+/*
+ * The log pane has a fixed height, so it never grows while the replay plays. Its top edge
+ * falls on an entry boundary: scroll snapping for the reader, demo.js for the newest entry.
+ */
+.ql-log-scroll {
+  position: relative;
+  height: calc(var(--spacing) * 100);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y proximity;
+}
+
+.ql-log-scroll .log-entry {
+  scroll-snap-align: start;
+}
+
+/* Room for one tall entry under the last, so the top edge can sit on a boundary at the end. */
+.ql-log-scroll .log {
+  padding-bottom: calc(var(--spacing) * 22);
+}
+
+.ql-panel-footer {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  border-top: var(--rule) solid var(--color-line);
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+}
+
+.ql-caption {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  max-width: var(--container-measure);
+}
+
+.ql-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+}
+
+/*
+ * Home panel: flat slots (head, host, foot, player, log), stacked by default in that order.
+ * Each direction re-composes them with its own grid; none changes the order.
+ */
+.ql-panel-home {
+  display: grid;
+  align-content: start;
+}
+
+.ql-slot {
+  min-width: 0;
+  padding: calc(var(--spacing) * 4);
+}
+
+@media (width < 40rem) {
+  .ql-slot {
+    padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  }
+}
+
+.ql-slot-player,
+.ql-slot-log {
+  border-top: var(--rule) solid var(--color-line);
+}
+
+.ql-panel-home .ql-log-scroll {
+  height: calc(var(--spacing) * 72);
+}
+
+/* The host screen splits (options | leaderboard) when its own slot is wide enough. */
+.ql-slot-host {
+  container-type: inline-size;
+}
+
+@container (min-width: 36rem) {
+  .ql-slot-host .ql-host {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: calc(var(--spacing) * 6);
+    align-items: start;
+  }
+
+  .ql-slot-host .ql-host > * {
+    grid-column: 1;
+  }
+
+  .ql-slot-host .ql-host > .ql-board {
+    grid-column: 2;
+    grid-row: 1 / span 5;
+  }
+}
+
+/* ---------------------------------------------------------------- figure */
+
+/*
+ * SVG lengths are user units of the 290-wide view box. The SVG scales between about 0.88x
+ * (a 320 px screen) and 1.43x (its 26 rem cap), so 14-unit labels stay at or above 12 px.
+ */
+.fig-svg {
+  display: block;
+  width: 100%;
+  max-width: calc(var(--spacing) * 104);
+  height: auto;
+  margin-inline: auto;
+}
+
+.fig-box {
+  fill: var(--color-canvas);
+  stroke: var(--color-line-strong);
+  stroke-width: var(--rule);
+}
+
+.fig-box-key {
+  stroke: var(--color-ink);
+}
+
+.fig-line {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: var(--rule);
+}
+
+.fig-leader {
+  fill: none;
+  stroke: var(--color-muted);
+  stroke-width: var(--rule);
+}
+
+.fig-dot {
+  fill: var(--color-muted);
+}
+
+.fig-text {
+  fill: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.fig-balloon {
+  fill: var(--color-surface);
+  stroke: var(--color-ink);
+  stroke-width: var(--rule);
+}
+
+.fig-number {
+  fill: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+@media (forced-colors: active) {
+  .fig-box,
+  .fig-line,
+  .fig-leader,
+  .fig-balloon {
+    stroke: CanvasText;
+  }
+
+  .fig-text,
+  .fig-number,
+  .fig-dot {
+    fill: CanvasText;
+  }
+}
+
+/* An empty glyph slot (a state with no symbol) takes no space. */
+[data-ql="glyph"]:empty {
+  display: none;
+}

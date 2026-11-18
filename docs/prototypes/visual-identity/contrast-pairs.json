@@ -1,0 +1,56 @@
+{
+  "about": "Text/background and UI/background pairs each direction really uses, as [foreground token, background token, kind, where]. kind: text (4.5:1) or ui (3:1: control edges, focus ring, graphics that identify a state). measure-contrast.mjs computes them from assets/css/input.css in both themes.",
+  "shared": [
+    ["ink", "canvas", "text", "body text, headings, links"],
+    ["muted", "canvas", "text", "location line, footer line, breadcrumb"],
+    ["ink", "surface", "text", "panel text, question, leaderboard"],
+    ["muted", "surface", "text", "panel labels, caption, table headers"],
+    ["correct", "surface", "text", "Correct (leaderboard, options)"],
+    ["incorrect", "surface", "text", "Wrong (leaderboard)"],
+    ["pending", "surface", "text", "Waiting (status, leaderboard)"],
+    ["ink", "canvas", "text", "options on canvas inside the host screen"],
+    ["correct", "canvas", "text", "Correct mark on an option (canvas fill)"],
+    ["accent-on", "accent", "text", "Email me"],
+    ["accent-on", "accent-strong", "text", "Email me, hover"],
+    ["ink", "selection", "text", "selected text"],
+    ["line-strong", "canvas", "ui", "secondary button edge, link underline, placeholder box"],
+    ["line-strong", "surface", "ui", "panel edge, state label, Step forward / Pause edge"],
+    ["accent", "canvas", "ui", "primary button fill"],
+    ["focus", "canvas", "ui", "focus ring on the page"],
+    ["focus", "surface", "ui", "focus ring inside the panel"],
+    ["ink", "surface", "ui", "figure lines and balloons"]
+  ],
+  "case": [
+    ["ink", "inset", "text", "player screen (device well)"],
+    ["muted", "inset", "text", "player screen key labels"],
+    ["correct", "inset", "text", "player result: Correct"],
+    ["pending", "inset", "text", "player status: waiting for the reveal"],
+    ["ink", "surface", "text", "player options (surface on inset)"],
+    ["accent", "surface", "ui", "key log entry rule (the reveal)"],
+    ["focus", "inset", "ui", "focus ring around the player well"]
+  ],
+  "directions": {
+    "a-drawing-sheet": [
+      ["muted", "canvas", "text", "title-block labels"],
+      ["ink", "canvas", "text", "title-block values, mono section labels"],
+      ["line-strong", "canvas", "ui", "title-block border"]
+    ],
+    "b-product-console": [
+      ["ink", "inset", "text", "question well, case panes, trade-off well, status strip"],
+      ["muted", "inset", "text", "log sequence numbers and labels on inset panes"],
+      ["correct", "inset", "text", "Correct on inset panes"],
+      ["incorrect", "inset", "text", "Wrong on inset panes"],
+      ["pending", "inset", "text", "Waiting on inset panes"],
+      ["line-strong", "inset", "ui", "status strip edge"],
+      ["accent", "inset", "ui", "key log entry rule on the inset log pane"],
+      ["focus", "inset", "ui", "focus ring on the scrollable log pane"]
+    ],
+    "c-editorial": [
+      ["muted", "canvas", "text", "italic margin notes, status line"]
+    ]
+  },
+  "prototype_only": [
+    ["canvas", "ink", "text", "prototype toolbar text"],
+    ["canvas", "ink", "ui", "prototype toolbar focus ring"]
+  ]
+}

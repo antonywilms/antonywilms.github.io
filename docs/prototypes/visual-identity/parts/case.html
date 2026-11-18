@@ -1,0 +1,161 @@
+{# QuizLive case-study blocks (plan 7.3). Skeletons only; every word is a variable. #}
+
+{% partialdef title %}
+<header class="case-head">
+  <nav class="crumbs" aria-label="{{ ui.page.breadcrumb }}">
+    <ol role="list">
+      <li><a href="{{ links.home }}#work" class="link link-tap">{{ c.case.crumb_work }}</a></li>
+      <li aria-current="page">{{ c.case.h1 }}</li>
+    </ol>
+  </nav>
+  <h1 class="case-title">{{ c.case.h1 }}</h1>
+  <p class="case-subtitle">{{ c.case.subtitle }}</p>
+  <p class="case-status">{{ c.case.status_line }}</p>
+</header>
+{% endpartialdef %}
+
+{% partialdef problem %}
+<section class="sec sec-problem" id="problem" aria-labelledby="problem-heading">
+  <h2 class="sec-heading" id="problem-heading">{{ c.case.problem_h2 }}</h2>
+  <div class="sec-body">
+    <p>{{ c.case.problem_who }}</p>
+    <p>{{ c.case.problem_what }}</p>
+  </div>
+</section>
+{% endpartialdef %}
+
+{% partialdef role %}
+<section class="sec sec-role" id="role" aria-labelledby="role-heading">
+  <h2 class="sec-heading" id="role-heading">{{ c.case.role_h2 }}</h2>
+  <div class="sec-body">
+    <p>{{ c.case.role_2023 }}</p>
+    {% if c.case.role_2026 %}<p>{{ c.case.role_2026 }}</p>{% endif %}
+  </div>
+</section>
+{% endpartialdef %}
+
+{% partialdef replay %}
+<section class="sec sec-replay" id="replay" aria-labelledby="replay-heading">
+  <h2 class="sec-heading" id="replay-heading">{{ c.case.replay_h2 }}</h2>
+  <div class="sec-body">
+    <div class="panel ql-panel ql-panel-case" data-ql-replay data-autoplay="visible">
+      <div class="panel-header ql-panel-header">
+        {% include "parts/replay.html#state-label" %}
+        {% include "parts/replay.html#controls" %}
+      </div>
+      <div class="panel-body ql-case-grid">
+        {% include "parts/replay.html#host-screen" %}
+        {% include "parts/replay.html#player-screen" %}
+        {% include "parts/replay.html#server-log" %}
+      </div>
+      <div class="ql-panel-footer">
+        <p class="ql-caption">{{ c.case.replay_caption }}</p>
+      </div>
+      {% include "parts/replay.html#live" %}
+    </div>
+  </div>
+</section>
+{% endpartialdef %}
+
+{% partialdef architecture %}
+<section class="sec sec-architecture" id="architecture" aria-labelledby="architecture-heading">
+  <h2 class="sec-heading" id="architecture-heading">{{ c.case.arch_h2 }}</h2>
+  <div class="sec-body">
+    {% include "parts/figure.html" %}
+  </div>
+</section>
+{% endpartialdef %}
+
+{% partialdef decisions %}
+<section class="sec sec-decisions" id="decisions" aria-labelledby="decisions-heading">
+  <h2 class="sec-heading" id="decisions-heading">{{ c.case.decisions_h2 }}</h2>
+  <div class="sec-body decisions">
+    {% if c.case.authority_h3 %}
+    <article class="decision" aria-labelledby="decision-authority">
+      <h3 class="decision-title" id="decision-authority">{{ c.case.authority_h3 }}</h3>
+      <div class="decision-body">
+        <p>{{ c.case.authority_what }}</p>
+        <p>{{ c.case.authority_never }}</p>
+        <p>{{ c.case.authority_so }}</p>
+        {% if c.case.authority_cost %}<p class="decision-cost">{{ c.case.authority_cost }}</p>{% endif %}
+      </div>
+    </article>
+    {% endif %}
+    {% if c.case.websockets_h3 %}
+    <article class="decision" aria-labelledby="decision-websockets">
+      <h3 class="decision-title" id="decision-websockets">{{ c.case.websockets_h3 }}</h3>
+      <div class="decision-body">
+        <p>{{ c.case.websockets_before }}</p>
+        <p>{{ c.case.websockets_after }}</p>
+        {% if c.case.websockets_cost %}<p class="decision-cost">{{ c.case.websockets_cost }}</p>{% endif %}
+      </div>
+    </article>
+    {% endif %}
+    {% if c.case.state_h3 %}
+    <article class="decision" aria-labelledby="decision-state">
+      <h3 class="decision-title" id="decision-state">{{ c.case.state_h3 }}</h3>
+      <div class="decision-body">
+        <p>{{ c.case.state_where }}</p>
+        <p>{{ c.case.state_redis }}</p>
+      </div>
+    </article>
+    {% endif %}
+    <article class="decision" aria-labelledby="decision-react">
+      <h3 class="decision-title" id="decision-react">{{ c.case.react_h3 }}</h3>
+      <div class="decision-body">
+        {% if c.case.react_quizlive %}<p>{{ c.case.react_quizlive }}</p>{% endif %}
+        {% if c.case.react_site %}<p>{{ c.case.react_site }}</p>{% endif %}
+      </div>
+    </article>
+  </div>
+</section>
+{% endpartialdef %}
+
+{% partialdef limits %}
+<section class="sec sec-limits" id="limits" aria-labelledby="limits-heading">
+  <h2 class="sec-heading" id="limits-heading">{{ c.case.limits_h2 }}</h2>
+  <div class="sec-body">
+    <ul class="limits-list" role="list">
+      <li>{{ c.case.limits_status }}</li>
+      <li>{{ c.case.limits_2023 }}</li>
+      {% if c.case.limits_deploy %}<li>{{ c.case.limits_deploy }}</li>{% endif %}
+      <li>{{ c.case.limits_replay }}</li>
+    </ul>
+  </div>
+</section>
+{% endpartialdef %}
+
+{% partialdef built %}
+<section class="sec sec-built" id="how-it-was-built" aria-labelledby="built-heading">
+  <h2 class="sec-heading" id="built-heading">{{ c.case.built_h2 }}</h2>
+  <div class="sec-body">
+    <div class="built-stack">
+      <p class="built-stack-label" id="built-stack-label">{{ c.case.built_stack_label }}</p>
+      <ul class="stack" role="list" aria-labelledby="built-stack-label">
+        {% for item in c.case.quizlive_stack %}<li class="chip">{{ item }}</li>{% endfor %}
+      </ul>
+    </div>
+    <p>{{ c.case.built_rebuilt }}</p>
+    {% if c.case.built_checks %}<p>{{ c.case.built_checks }}</p>{% endif %}
+    <p class="sec-link">{% include "parts/action.html" with target=targets.how_built text=c.shared.how_built kind="link link-tap" %}</p>
+  </div>
+</section>
+{% endpartialdef %}
+
+{% partialdef next %}
+<section class="sec sec-next" id="next" aria-labelledby="next-heading">
+  <h2 class="sec-heading" id="next-heading">{{ c.case.next_h2 }}</h2>
+  <div class="sec-body">
+    <p>{{ c.case.next_plan }}</p>
+  </div>
+</section>
+{% endpartialdef %}
+
+{% partialdef links %}
+<div class="case-links">
+  <ul class="action-row" role="list">
+    <li>{% include "parts/action.html" with target=targets.email text=c.shared.email_me kind="btn btn-primary" %}</li>
+    <li><a href="{{ links.home }}#work" class="link link-tap">{{ c.case.back_work }}</a></li>
+  </ul>
+</div>
+{% endpartialdef %}

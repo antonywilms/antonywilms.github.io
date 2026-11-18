@@ -1,0 +1,27 @@
+{% comment %} C - Editorial: the name at the largest display step across the page, the panel still in
+   the first screen, then one centred reading column with wide spacing and few rules.
+   Short italic notes sit in the margin on wide screens. {% endcomment %}
+{% include "parts/head.html" with title=meta.title description=meta.description %}
+<body class="dir-c page-home">
+{% include "parts/header.html" %}
+<main id="main" class="page">
+  <section class="hero" aria-labelledby="hero-name">
+    {% include "parts/home.html#hero-name" %}
+    {% include "parts/home.html#hero-headline" %}
+    {% include "parts/home.html#hero-meta" %}
+    {% include "parts/home.html#hero-actions" %}
+    <div class="hero-proof">
+      {% include "parts/home-panel.html" %}
+    </div>
+  </section>
+  <div class="column">
+    {% include "parts/home.html#work" %}
+    {% include "parts/home.html#how" %}
+    {% include "parts/home.html#background" %}
+    {% include "parts/home.html#work-with-me" %}
+  </div>
+</main>
+{% include "parts/footer.html" %}
+{% include "parts/toolbar.html" %}
+</body>
+</html>
