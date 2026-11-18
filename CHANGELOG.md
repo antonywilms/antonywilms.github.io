@@ -26,6 +26,7 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ### Changed
 
+- The npm audit gate runs through `scripts/npm_audit.py` in CI and `scripts/check.py`. It still fails on any advisory, except those listed in `scripts/npm-audit-allowlist.toml`, each with a reason and a review date at most 30 days ahead. It also fails once that date passes and when a listed advisory is no longer reported. The first entry is GHSA-fc5q-39xc-vjpf (picomatch ReDoS, build-time only, no patched release), which was failing every pull request.
 - The QuizLive stack no longer names HTMX and Alpine.js, which it does not use, and gains DaisyUI. `skills-frontend` drops HTMX until a repository uses it and cites a private repository for Alpine.js. The copy describes this site as using HTMX and Alpine.js only once it ships an interaction built with them.
 - `quizlive-what` now says the questions, the remaining time and the leaderboard reach every screen over WebSockets; the countdown itself is drawn by the browser.
 - Headlines B and C approved as prototype variants; the Domain Manager title is limited to About and the résumé.

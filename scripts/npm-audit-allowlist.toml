@@ -1,0 +1,22 @@
+# Advisories that `npm audit` reports and this project accepts for a limited time.
+# Read by scripts/npm_audit.py, which runs in CI and in scripts/check.py.
+#
+# Every entry needs: the GHSA id, the vulnerable package as npm audit names it, the severity it
+# was accepted at, a reason that says why the advisory cannot harm this project, and a review
+# date at most 30 days ahead. The check fails after the review date, when the advisory changes
+# severity, and when it is no longer reported (then delete the entry).
+# Adding or extending an entry goes through the dependency-auditor and security-reviewer.
+
+[[advisory]]
+id = "GHSA-fc5q-39xc-vjpf"
+package = "picomatch"
+severity = "high"
+reason = """
+ReDoS through repeated extglobs. picomatch is a build-time dependency only: the Tailwind CLI
+file watcher (@tailwindcss/cli -> @parcel/watcher, through micromatch in 4.3.3, directly from
+4.3.5) uses it with glob patterns written in this repository. No visitor input reaches it and
+nothing from it ships to the site. On 2026-11-17 every published version is affected
+(range <= 4.0.7, latest 4.0.7) and no patched release exists. npm suggests
+@tailwindcss/cli 4.3.5 as a fix; it was checked and still resolves to picomatch 4.0.7.
+"""
+review_by = 2026-12-17

@@ -2,7 +2,7 @@
 
 Usage:
     uv run python scripts/check.py           # everything
-    uv run python scripts/check.py --fast    # skip the CSS build and the dependency audit
+    uv run python scripts/check.py --fast    # skip the CSS build and the dependency audits
 """
 
 from __future__ import annotations
@@ -41,7 +41,10 @@ def steps(fast: bool) -> list[tuple[str, list[str], dict[str, str]]]:
         ("Security (bandit)", [*py, "-m", "bandit", "-q", "-c", "pyproject.toml", "-r", "."], {}),
     ]
     if not fast:
-        result.append(("Dependencies (pip-audit)", [*py, "-m", "pip_audit"], {}))
+        result += [
+            ("Dependencies (pip-audit)", [*py, "-m", "pip_audit"], {}),
+            ("Dependencies (npm audit, allowlist)", [*py, "scripts/npm_audit.py"], {}),
+        ]
     result += [
         (
             "Migrations up to date",
@@ -60,7 +63,9 @@ def steps(fast: bool) -> list[tuple[str, list[str], dict[str, str]]]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--fast", action="store_true", help="skip CSS build and pip-audit")
+    parser.add_argument(
+        "--fast", action="store_true", help="skip CSS build and the dependency audits"
+    )
     args = parser.parse_args()
 
     for title, command, extra_env in steps(args.fast):

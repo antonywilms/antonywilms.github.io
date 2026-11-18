@@ -55,10 +55,10 @@ jobs:
       - name: Static security analysis (bandit)
         run: uv run bandit -q -c pyproject.toml -r .
 
-      - name: Dependency vulnerabilities (pip-audit, npm audit)
+      - name: Dependency vulnerabilities (pip-audit, npm audit with allowlist)
         run: |
           uv run pip-audit
-          npm audit
+          uv run python scripts/npm_audit.py
 
       - name: Migrations are up to date
         run: uv run python manage.py makemigrations --check --dry-run

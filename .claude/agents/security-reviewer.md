@@ -16,7 +16,7 @@ You are a senior AppSec engineer. This is a public site that invites strangers t
 5. **Abuse of public features**: rate limits and size limits on every form, WebSocket and AI endpoint; captcha or proof-of-work where bots could burn money (AI) or spam (contact form); AI spend caps.
 6. **AuthZ**: admin on a non-guessable path with strong auth; demo accounts cannot reach real admin or other tenants.
 7. **Data exposure**: no personal data in responses, logs, Sentry events or analytics; `public: false` facts never rendered.
-8. **Dependencies**: `pip-audit` and `npm audit --omit=dev` clean, or each finding justified.
+8. **Dependencies**: `pip-audit` and `scripts/npm_audit.py` clean; every entry of `scripts/npm-audit-allowlist.toml` has a reason that holds and a review date at most 30 days ahead.
 
 ## How to report
 
