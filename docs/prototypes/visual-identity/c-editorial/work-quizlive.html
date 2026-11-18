@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>QuizLive case study · Antony Wilms</title>
-  <meta name="description" content="QuizLive is a live quiz app for sales-team training, rebuilt in 2026 on Django Channels and WebSockets. In development.">
+  <meta name="description" content="QuizLive is a real-time quiz app for sales-team training, rebuilt in 2026 on Django Channels and WebSockets. In development.">
   <link rel="preload" href="../../../../static/fonts/aw-sans-roman.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/site.css">
   <link rel="stylesheet" href="../base.css">
@@ -51,7 +51,7 @@
     </ol>
   </nav>
   <h1 class="case-title">QuizLive</h1>
-  <p class="case-subtitle">A live quiz app for <span class="nobr">sales-team</span> training.</p>
+  <p class="case-subtitle">A <span class="nobr">real-time</span> quiz app for <span class="nobr">sales-team</span> training.</p>
   <p class="case-status">Status: in development. The first version (2023) was a prototype built with a partner. It was never put into use.</p>
 </header>
 
@@ -88,15 +88,14 @@
       <div class="panel-body ql-case-grid">
 
 <div class="ql-pane ql-host">
-  <p class="ql-pane-label">Host screen</p>
+  <p class="ql-pane-label">Host · laptop</p>
   <div class="ql-meta">
-    <p class="ql-title">Geography warm-up (sample)</p>
     <dl class="kv ql-kv">
       <div class="kv-item"><dt class="kv-key">Question</dt><dd class="kv-value" data-ql="label">3 of 3</dd></div>
       <div class="kv-item"><dt class="kv-key">PIN</dt><dd class="kv-value ql-pin">000 000</dd></div>
     </dl>
   </div>
-  <p class="ql-question" data-ql="question">Which ocean lies between Africa and Australia?</p>
+  <p class="ql-question" data-ql="question">Which of these is a database?</p>
   <div class="ql-clock">
     <dl class="kv ql-timer">
       <div class="kv-item"><dt class="kv-key">Time left</dt><dd class="kv-value readout ql-timer-value" data-ql="timer">0 s</dd></div>
@@ -104,7 +103,7 @@
     <p class="outcome ql-status outcome-none" data-ql="status"><span aria-hidden="true" data-ql="glyph"></span> <span data-ql="text">Time is up · 5 of 5 answered</span></p>
   </div>
   <ol class="ql-options" role="list" data-ql-options="host">
-    <li class="ql-option"><span data-ql="option-text">Atlantic</span></li><li class="ql-option is-correct"><span data-ql="option-text">Indian</span><span class="outcome outcome-correct ql-mark" data-ql="mark-correct"><span aria-hidden="true">✓</span> Correct</span></li><li class="ql-option"><span data-ql="option-text">Pacific</span></li><li class="ql-option"><span data-ql="option-text">Arctic</span></li>
+    <li class="ql-option"><span data-ql="option-text">Tailwind CSS</span></li><li class="ql-option is-correct"><span data-ql="option-text">PostgreSQL</span><span class="outcome outcome-correct ql-mark" data-ql="mark-correct"><span aria-hidden="true">✓</span> Correct</span></li><li class="ql-option"><span data-ql="option-text">GitHub</span></li><li class="ql-option"><span data-ql="option-text">Linux</span></li>
   </ol>
   <table class="ql-board">
     <caption class="ql-board-caption" data-ql="caption">Leaderboard after question 3</caption>
@@ -118,14 +117,14 @@
 </div>
 
 <div class="ql-pane ql-player">
-  <p class="ql-pane-label">Player screen · Priya</p>
+  <p class="ql-pane-label">Player · Priya’s phone</p>
   <dl class="kv ql-kv">
     <div class="kv-item"><dt class="kv-key">Question</dt><dd class="kv-value" data-ql="label">3 of 3</dd></div>
   </dl>
   <div class="ql-device">
-    <p class="ql-question ql-question-sm" data-ql="question">Which ocean lies between Africa and Australia?</p>
+    <p class="ql-question ql-question-sm" data-ql="question">Which of these is a database?</p>
     <ol class="ql-options ql-options-player" role="list" data-ql-options="player">
-      <li class="ql-option"><span data-ql="option-text">Atlantic</span></li><li class="ql-option is-correct is-mine"><span data-ql="option-text">Indian</span><span class="outcome outcome-correct ql-mark" data-ql="mark-correct"><span aria-hidden="true">✓</span> Correct</span></li><li class="ql-option"><span data-ql="option-text">Pacific</span></li><li class="ql-option"><span data-ql="option-text">Arctic</span></li>
+      <li class="ql-option"><span data-ql="option-text">Tailwind CSS</span></li><li class="ql-option is-correct is-mine"><span data-ql="option-text">PostgreSQL</span><span class="outcome outcome-correct ql-mark" data-ql="mark-correct"><span aria-hidden="true">✓</span> Correct</span></li><li class="ql-option"><span data-ql="option-text">GitHub</span></li><li class="ql-option"><span data-ql="option-text">Linux</span></li>
     </ol>
     <p class="outcome ql-status outcome-correct" data-ql="player-status"><span aria-hidden="true" data-ql="glyph">✓</span> <span data-ql="text">Correct</span></p>
     <dl class="kv ql-points">
@@ -138,18 +137,15 @@
   <h3 class="ql-log-title" id="log-heading">What the server sent</h3>
   <div class="ql-log-scroll" tabindex="0" role="region" aria-labelledby="log-heading" data-ql="log-scroll">
     <ol class="log" role="list" data-ql="log">
-      <li class="log-entry"><span class="log-seq">1</span><span>Question 1 sent to 5 players — 4 options, no correct answer</span></li><li class="log-entry"><span class="log-seq">2</span><span>Timer started on the server — 20 s</span></li><li class="log-entry"><span class="log-seq">3</span><span>Answer from Priya received — scored on the server</span></li><li class="log-entry"><span class="log-seq">4</span><span>Answer from Tomas received — scored on the server</span></li><li class="log-entry"><span class="log-seq">5</span><span>Answer from Kofi received — scored on the server</span></li><li class="log-entry"><span class="log-seq">6</span><span>Answer from Ines received — scored on the server</span></li><li class="log-entry"><span class="log-seq">7</span><span>Time is up</span></li><li class="log-entry"><span class="log-seq">8</span><span>Reveal sent — correct answer: Ottawa</span></li><li class="log-entry"><span class="log-seq">9</span><span>Leaderboard sent</span></li><li class="log-entry"><span class="log-seq">10</span><span>Question 2 sent to 5 players — 4 options, no correct answer</span></li><li class="log-entry"><span class="log-seq">11</span><span>Timer started on the server — 20 s</span></li><li class="log-entry"><span class="log-seq">12</span><span>Answer from Priya received — scored on the server</span></li><li class="log-entry"><span class="log-seq">13</span><span>Answer from Ines received — scored on the server</span></li><li class="log-entry"><span class="log-seq">14</span><span>Answer from Tomas received — scored on the server</span></li><li class="log-entry"><span class="log-seq">15</span><span>Answer from Lena received — scored on the server</span></li><li class="log-entry"><span class="log-seq">16</span><span>Answer from Kofi received — scored on the server</span></li><li class="log-entry"><span class="log-seq">17</span><span>Time is up</span></li><li class="log-entry"><span class="log-seq">18</span><span>Reveal sent — correct answer: Amazon</span></li><li class="log-entry"><span class="log-seq">19</span><span>Leaderboard sent</span></li><li class="log-entry"><span class="log-seq">20</span><span>Question 3 sent to 5 players — 4 options, no correct answer</span></li><li class="log-entry"><span class="log-seq">21</span><span>Timer started on the server — 20 s</span></li><li class="log-entry"><span class="log-seq">22</span><span>Answer from Priya received — scored on the server</span></li><li class="log-entry"><span class="log-seq">23</span><span>Answer from Tomas received — scored on the server</span></li><li class="log-entry"><span class="log-seq">24</span><span>Answer from Ines received — scored on the server</span></li><li class="log-entry"><span class="log-seq">25</span><span>Answer from Kofi received — scored on the server</span></li><li class="log-entry"><span class="log-seq">26</span><span>Answer from Lena received — scored on the server</span></li><li class="log-entry"><span class="log-seq">27</span><span>Time is up</span></li><li class="log-entry log-entry-key"><span class="log-seq">28</span><span>Reveal sent — correct answer: Indian</span></li><li class="log-entry"><span class="log-seq">29</span><span>Leaderboard sent</span></li>
+      <li class="log-entry"><span class="log-seq">1</span><span>Question 1 sent to 5 players — 4 options, no correct answer</span></li><li class="log-entry"><span class="log-seq">2</span><span>Timer started on the server — 20 s</span></li><li class="log-entry"><span class="log-seq">3</span><span>Answer from Priya received — scored on the server</span></li><li class="log-entry"><span class="log-seq">4</span><span>Answer from Tomas received — scored on the server</span></li><li class="log-entry"><span class="log-seq">5</span><span>Answer from Kofi received — scored on the server</span></li><li class="log-entry"><span class="log-seq">6</span><span>Answer from Ines received — scored on the server</span></li><li class="log-entry"><span class="log-seq">7</span><span>Time is up</span></li><li class="log-entry"><span class="log-seq">8</span><span>Reveal sent — correct answer: Django</span></li><li class="log-entry"><span class="log-seq">9</span><span>Leaderboard sent</span></li><li class="log-entry"><span class="log-seq">10</span><span>Question 2 sent to 5 players — 4 options, no correct answer</span></li><li class="log-entry"><span class="log-seq">11</span><span>Timer started on the server — 20 s</span></li><li class="log-entry"><span class="log-seq">12</span><span>Answer from Priya received — scored on the server</span></li><li class="log-entry"><span class="log-seq">13</span><span>Answer from Ines received — scored on the server</span></li><li class="log-entry"><span class="log-seq">14</span><span>Answer from Tomas received — scored on the server</span></li><li class="log-entry"><span class="log-seq">15</span><span>Answer from Lena received — scored on the server</span></li><li class="log-entry"><span class="log-seq">16</span><span>Answer from Kofi received — scored on the server</span></li><li class="log-entry"><span class="log-seq">17</span><span>Time is up</span></li><li class="log-entry"><span class="log-seq">18</span><span>Reveal sent — correct answer: JavaScript</span></li><li class="log-entry"><span class="log-seq">19</span><span>Leaderboard sent</span></li><li class="log-entry"><span class="log-seq">20</span><span>Question 3 sent to 5 players — 4 options, no correct answer</span></li><li class="log-entry"><span class="log-seq">21</span><span>Timer started on the server — 20 s</span></li><li class="log-entry"><span class="log-seq">22</span><span>Answer from Priya received — scored on the server</span></li><li class="log-entry"><span class="log-seq">23</span><span>Answer from Tomas received — scored on the server</span></li><li class="log-entry"><span class="log-seq">24</span><span>Answer from Ines received — scored on the server</span></li><li class="log-entry"><span class="log-seq">25</span><span>Answer from Kofi received — scored on the server</span></li><li class="log-entry"><span class="log-seq">26</span><span>Answer from Lena received — scored on the server</span></li><li class="log-entry"><span class="log-seq">27</span><span>Time is up</span></li><li class="log-entry log-entry-key"><span class="log-seq">28</span><span>Reveal sent — correct answer: PostgreSQL</span></li><li class="log-entry"><span class="log-seq">29</span><span>Leaderboard sent</span></li>
     </ol>
   </div>
-  <p class="figure-caption ql-log-caption">A simplified log of the messages in this replay. The correct answer appears only at the reveal.</p>
+  <p class="figure-caption ql-log-caption">A simplified log of the messages in this replay.</p>
 </div>
 
       </div>
-      <div class="ql-panel-footer">
-        <p class="ql-caption">This replay is scripted. It does not connect to a QuizLive server. The players, questions and points are invented.</p>
-      </div>
 
-<p class="proto-sr">Replay of a <span class="nobr">three-question</span> geography quiz with five invented players. Final leaderboard: Priya first, Tomas second, Ines third.</p>
+<p class="proto-sr">Simulated replay of a <span class="nobr">three-question</span> quiz about web development, with five invented players. Final leaderboard: Priya first, Tomas second, Ines third.</p>
 <p class="proto-sr" role="status" data-ql="live"></p>
 
     </div>
@@ -205,7 +201,6 @@
       <div class="decision-body">
         <p>The server runs the timer and scores each answer.</p>
         <p>It never sends the correct answer to players’ browsers before the reveal.</p>
-        <p>So nothing a player’s browser receives contains the answer before the reveal.</p>
         <p class="decision-cost">The cost: the countdown in the browser is display only. The server measures each answer’s time on its own clock. It sends the remaining time with the question, so a reloaded page shows the right countdown. It waits half a second after the limit before it closes the round.</p>
       </div>
     </article>
@@ -222,7 +217,7 @@
     <article class="decision" aria-labelledby="decision-state">
       <h3 class="decision-title" id="decision-state">Game state in PostgreSQL, not Redis</h3>
       <div class="decision-body">
-        <p>The state of a running game lives in PostgreSQL, not in Redis. With WebSockets, database writes grow with the answers given, not with a request every second from every browser. There is no second copy of the state to keep in sync.</p>
+        <p>The state of a running game lives in PostgreSQL, not in Redis. In the 2023 prototype, every browser polled the server once a second and each poll read the database, even when nothing had changed. With WebSockets, the server uses the database when something happens, mostly when an answer arrives, and there is no second copy of the state to keep in sync.</p>
         <p>Redis is configured only as the production channel layer, which carries messages between connections.</p>
       </div>
     </article>
@@ -232,6 +227,7 @@
       <div class="decision-body">
         <p>QuizLive’s front end is JavaScript, Tailwind CSS and DaisyUI on Django pages.</p>
         <p>This site is <span class="nobr">server-rendered</span> Django too.</p>
+        <p class="decision-cost">The cost, recorded in <span class="nobr">ADR-0001</span>: the quality of each interaction on this site depends on careful <span class="nobr">front-end</span> work — progressive enhancement, keyboard support and designed states.</p>
       </div>
     </article>
   </div>
@@ -241,10 +237,8 @@
   <h2 class="sec-heading" id="limits-heading">Limits and status</h2>
   <div class="sec-body">
     <ul class="limits-list" role="list">
-      <li>QuizLive is in development.</li>
-      <li>The 2023 prototype was never put into use.</li>
       <li>QuizLive is not deployed, and it has no automated test suite yet.</li>
-      <li>The replay on this page is scripted, with invented players. It is not a live demo.</li>
+      <li>The replay on this page is scripted, with invented players, and it does not connect to a QuizLive server. It is not a live demo.</li>
     </ul>
   </div>
 </section>
@@ -330,7 +324,7 @@
         <p class="proto-note">This build renders approved facts only. Run build.py --drafts for the local preview.</p>
 
       </div>
-      <p class="proto-note">US hours computed for 2026-11-17</p>
+      <p class="proto-note">US hours computed for 2026-11-18</p>
     </div>
   </details>
 </aside>

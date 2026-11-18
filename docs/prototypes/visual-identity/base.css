@@ -150,6 +150,11 @@ html {
   max-width: var(--container-measure);
 }
 
+/* The bridge to the replay: one line under the headline, whichever variant shows. */
+.hero-bridge {
+  margin-top: calc(var(--spacing) * 2);
+}
+
 .hero-meta {
   display: grid;
   gap: calc(var(--spacing) * 1);
@@ -384,7 +389,6 @@ html {
 }
 
 .ql-pane-label,
-.ql-title,
 .ql-board-caption {
   font-family: var(--font-mono);
   font-size: var(--text-xs);

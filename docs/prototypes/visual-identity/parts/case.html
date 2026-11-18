@@ -48,9 +48,6 @@
         {% include "parts/replay.html#player-screen" %}
         {% include "parts/replay.html#server-log" %}
       </div>
-      <div class="ql-panel-footer">
-        <p class="ql-caption">{{ c.case.replay_caption }}</p>
-      </div>
       {% include "parts/replay.html#live" %}
     </div>
   </div>
@@ -76,7 +73,6 @@
       <div class="decision-body">
         <p>{{ c.case.authority_what }}</p>
         <p>{{ c.case.authority_never }}</p>
-        <p>{{ c.case.authority_so }}</p>
         {% if c.case.authority_cost %}<p class="decision-cost">{{ c.case.authority_cost }}</p>{% endif %}
       </div>
     </article>
@@ -105,6 +101,7 @@
       <div class="decision-body">
         {% if c.case.react_quizlive %}<p>{{ c.case.react_quizlive }}</p>{% endif %}
         {% if c.case.react_site %}<p>{{ c.case.react_site }}</p>{% endif %}
+        {% if c.case.react_cost %}<p class="decision-cost">{{ c.case.react_cost }}</p>{% endif %}
       </div>
     </article>
   </div>
@@ -116,8 +113,6 @@
   <h2 class="sec-heading" id="limits-heading">{{ c.case.limits_h2 }}</h2>
   <div class="sec-body">
     <ul class="limits-list" role="list">
-      <li>{{ c.case.limits_status }}</li>
-      <li>{{ c.case.limits_2023 }}</li>
       {% if c.case.limits_deploy %}<li>{{ c.case.limits_deploy }}</li>{% endif %}
       <li>{{ c.case.limits_replay }}</li>
     </ul>

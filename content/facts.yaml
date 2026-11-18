@@ -152,9 +152,10 @@ facts:
   - id: education-cs50-final-projects
     section: education
     claim: >-
-      CS50 final projects: a car marketplace in Flask, a Python command-line
-      tool with tests and PDF export, and a Django chatbot on the OpenAI API.
-    evidence: {type: repo, ref: "https://github.com/antonywilms/cs50-final-projects (public at launch)"}
+      CS50 final projects: a car marketplace in Flask (CS50x), a Python
+      command-line tool with tests and PDF export (CS50P), and a Django
+      chatbot on the OpenAI API (CS50W).
+    evidence: {type: repo, ref: "https://github.com/antonywilms/cs50-final-projects (public at launch; folders cs50x-carstore, cs50p-motorcycle-service-list, cs50w-ai-chat)"}
     public: true
     status: approved
 
@@ -345,17 +346,21 @@ facts:
     public: true
     status: approved
 
+  # Reworded and re-approved on 2026-11-18 (V.6 copy round 2): the earlier
+  # text said WebSockets reduced database writes; polling multiplied reads.
   - id: quizlive-state-in-postgres
     section: projects
     claim: >-
-      The state of a running game lives in PostgreSQL, not in Redis: with
-      WebSockets, database writes grow with the answers given, not with a
-      request every second from every browser, and there is no second copy
-      of the state to keep in sync. Redis is configured only as the
-      production channel layer, which carries messages between connections.
+      The state of a running game lives in PostgreSQL, not in Redis. In the
+      2023 prototype, every browser polled the server once a second and each
+      poll read the database, even when nothing had changed. With WebSockets,
+      the server uses the database when something happens, mostly when an
+      answer arrives, and there is no second copy of the state to keep in
+      sync. Redis is configured only as the production channel layer, which
+      carries messages between connections.
     evidence:
       type: repo
-      ref: "QuizLive CLAUDE.md (architecture), planning.md step 11 and config/settings/production.py"
+      ref: "QuizLive CLAUDE.md (architecture: the old project queried the database once a second per player), planning.md step 11, games/models.py (GameSession.registrar_resposta), games/consumers.py and config/settings/production.py"
     public: true
     status: approved
 

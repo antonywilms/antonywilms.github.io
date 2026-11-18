@@ -6,14 +6,14 @@ brackets, `[ui]` for interface text, "render verbatim" means the page reads the 
 ## Head
 
 - `<title>`: "About · Antony Wilms" [profile.name]
-- Meta description: "Python/Django developer with mechanical product development experience since
-  2011. Career, software studies, how this site is built, education and languages." [profile.headline,
-  career-product-development-since-2011]
+- Meta description: "Python/Django developer. Career in mechanical product development since 2011,
+  software courses and projects, how this site is built, education and languages."
+  [profile.headline, career-product-development-since-2011]
 
 ## 0. Intro
 
 - `<h1>`: "About" [ui]
-- Photo (optional, D3; About only): alt text "Antony Wilms" [profile.name]
+- Portrait photo (the same photo as at the top of Home): alt text "Antony Wilms" [profile.name]
 - "I am a Python/Django developer, and I build real-time web apps." [profile.headline]
 - "I have worked in mechanical product development since 2011." [career-product-development-since-2011]
 - "I live in Curitiba, Brazil, and I am available for remote contract work." [profile.location, profile.availability]

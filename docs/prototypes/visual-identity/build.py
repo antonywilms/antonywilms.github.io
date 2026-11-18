@@ -123,7 +123,6 @@ ENTRY_KEYS = frozenset({"text", "facts", "source", "verbatim", "links", "long", 
 COPY_KEYS = frozenset({"sources", "entries", "replay", "interface"})
 REPLAY_KEYS = frozenset(
     {
-        "title",
         "pin",
         "seconds",
         "players",
@@ -614,7 +613,6 @@ class Question:
 
 @dataclass(frozen=True)
 class Replay:
-    title: str
     pin: str
     seconds: int
     players: tuple[str, ...]
@@ -636,12 +634,11 @@ def load_replay(raw: Any, home: str) -> Replay:
         if normalise(text) not in home:
             raise BuildError(f"replay {what}: not in home.md: {text!r}")
 
-    title, pin = plain_text(data.get("title"), "replay.title"), plain_text(data.get("pin"), "pin")
+    pin = plain_text(data.get("pin"), "pin")
     seconds = data.get("seconds")
     if not isinstance(seconds, int) or isinstance(seconds, bool):
         raise BuildError("replay.seconds: expected a whole number")
     players = tuple(text_list(data.get("players"), "replay.players"))
-    found(f'"{title}"', "title")
     found(f'"{pin}"', "pin")
     found(f"Timer per question: {seconds} s", "seconds")
     found("Players: " + ", ".join(players), "players")
@@ -696,7 +693,6 @@ def load_replay(raw: Any, home: str) -> Replay:
     for k in log:
         found(f'"{label(log, k, **example)}"', f"log line {k}")
     replay = Replay(
-        title,
         pin,
         seconds,
         players,
@@ -1204,7 +1200,6 @@ def render_all(args: argparse.Namespace) -> dict[Path, str]:
                 },
                 "hours_note": label(toolbar, "hours", date=day.isoformat()),
                 "replay": {
-                    "title": replay.title,
                     "pin_key": pin_key,
                     "pin_value": pin_value,
                     "final": final,

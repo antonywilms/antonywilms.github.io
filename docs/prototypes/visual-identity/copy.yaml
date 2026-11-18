@@ -44,14 +44,12 @@ entries:
     how_built: How this site is built
     state_label: Simulated replay · synthetic players
     pause: Pause replay
-    host_label: {text: Host screen, facts: [ui], source: work_quizlive}
-    player_label: {text: Player screen · Priya, facts: [ui], source: work_quizlive}
+    host_label: {text: "Host · laptop", facts: [ui], source: work_quizlive}
+    player_label: {text: "Player · Priya's phone", facts: [ui], source: work_quizlive}
     log_title: {text: What the server sent, facts: [ui], source: work_quizlive}
     log_caption:
-      text: >-
-        A simplified log of the messages in this replay. The correct answer
-        appears only at the reveal.
-      facts: [quizlive-server-authority]
+      text: A simplified log of the messages in this replay.
+      facts: [ui]
     play: Play replay
     step: {text: Step forward, facts: [ui], source: work_quizlive}
     footer_copyright:
@@ -65,8 +63,9 @@ entries:
       split: ": "
     panel_summary:
       text: >-
-        Replay of a three-question geography quiz with five invented players.
-        Final leaderboard: Priya first, Tomas second, Ines third.
+        Simulated replay of a three-question quiz about web development, with
+        five invented players. Final leaderboard: Priya first, Tomas second, Ines
+        third.
       facts: [ui]
       source: home
 
@@ -96,9 +95,13 @@ entries:
         Channels and WebSockets.
       facts: [profile.headline, skills-backend, quizlive-what]
       source: plan_headlines
+    bridge:
+      text: Watch a simulated game below.
+      facts: [ui]
+      source: home
     location:
-      text: Curitiba, Brazil · Remote contract work
-      facts: [profile.location, profile.availability]
+      text: "Curitiba, Brazil · Remote contract work · English: full professional proficiency"
+      facts: [profile.location, profile.availability, skills-language-english]
       source: home
     availability:
       text: >-
@@ -111,14 +114,8 @@ entries:
     github: GitHub
     linkedin: LinkedIn
     panel_heading:
-      text: QuizLive — a live quiz app
+      text: QuizLive — a real-time quiz app
       facts: [quizlive-what]
-      source: home
-    panel_scripted:
-      text: >-
-        A scripted replay of a QuizLive game. The players, questions and points
-        are invented.
-      facts: [ui]
       source: home
     panel_server:
       text: >-
@@ -132,7 +129,7 @@ entries:
     quizlive_status: {verbatim: projects.quizlive.status}
     work_what:
       text: >-
-        A live quiz app for sales-team training. Players join by PIN, with no
+        A quiz app for sales-team training. Players join by PIN, with no
         account. Questions, the remaining time and the leaderboard reach every
         screen in real time.
       facts: [quizlive-what]
@@ -149,28 +146,12 @@ entries:
     nutriapp_status: {verbatim: projects.nutriapp.status}
     nutriapp_what: {verbatim: nutriapp-what}
     how_h2: How I work
-    how_lifecycle:
-      text: At Electrolux Group, I manage the new-product development lifecycle.
-      facts: [career-electrolux-scope]
-      source: home
-    how_changes:
-      text: >-
-        I coordinate engineering changes across multiple plants with
-        Manufacturing, Quality, Purchasing and Design.
-      facts: [career-electrolux-scope]
-      source: home
-    how_teams:
-      text: At Volvo Group, I worked with teams in Sweden and Mexico.
-      facts: [career-volvo]
-      source: home
+    # The process first (plan, checks, pull requests, CI, recorded decisions), then the
+    # career; parts/home.html renders them in this order.
     how_ai:
       text: >-
         I build this site with Claude Code, an AI coding assistant, and I
         approve each plan before work starts.
-      facts: [skills-ai-assisted-workflow]
-      source: home
-    how_adrs:
-      text: Non-obvious decisions are recorded as ADRs.
       facts: [skills-ai-assisted-workflow]
       source: home
     how_checks:
@@ -188,6 +169,24 @@ entries:
         Every pull request runs a CI pipeline: lint, strict type checks,
         security scans, and tests with a coverage gate.
       facts: [skills-ci-pipeline]
+      source: home
+    how_adrs:
+      text: Non-obvious decisions are recorded as ADRs.
+      facts: [skills-ai-assisted-workflow]
+      source: home
+    how_lifecycle:
+      text: At Electrolux Group, I manage the new-product development lifecycle.
+      facts: [career-electrolux-scope]
+      source: home
+    how_changes:
+      text: >-
+        I coordinate engineering changes across multiple plants with
+        Manufacturing, Quality, Purchasing and Design.
+      facts: [career-electrolux-scope]
+      source: home
+    how_teams:
+      text: At Volvo Group, I worked with teams in Sweden and Mexico.
+      facts: [career-volvo]
       source: home
     bg_h2: Background
     bg_career:
@@ -230,14 +229,14 @@ entries:
       source: work_quizlive
     description:
       text: >-
-        QuizLive is a live quiz app for sales-team training, rebuilt in 2026 on
-        Django Channels and WebSockets. In development.
+        QuizLive is a real-time quiz app for sales-team training, rebuilt in
+        2026 on Django Channels and WebSockets. In development.
       facts: [quizlive-what, quizlive-rebuild, projects.quizlive.status]
       source: work_quizlive
     crumb_work: {text: Work, facts: [ui], source: work_quizlive}
     h1: {verbatim: projects.quizlive.name}
     subtitle:
-      text: A live quiz app for sales-team training.
+      text: A real-time quiz app for sales-team training.
       facts: [quizlive-what]
       source: work_quizlive
     status_line:
@@ -274,12 +273,6 @@ entries:
       facts: [quizlive-role]
       source: work_quizlive
     replay_h2: {text: "A game, step by step", facts: [ui], source: work_quizlive}
-    replay_caption:
-      text: >-
-        This replay is scripted. It does not connect to a QuizLive server. The
-        players, questions and points are invented.
-      facts: [ui]
-      source: work_quizlive
     arch_h2: {text: Architecture, facts: [ui], source: work_quizlive}
     callout_host:
       text: Host browser — shows each question, the countdown and the leaderboard
@@ -334,10 +327,6 @@ entries:
       text: It never sends the correct answer to players' browsers before the reveal.
       facts: [quizlive-server-authority]
       source: work_quizlive
-    authority_so:
-      text: So nothing a player's browser receives contains the answer before the reveal.
-      facts: [quizlive-server-authority]
-      source: work_quizlive
     authority_cost:
       text: >-
         The cost: the countdown in the browser is display only. The server
@@ -375,10 +364,12 @@ entries:
       source: work_quizlive
     state_where:
       text: >-
-        The state of a running game lives in PostgreSQL, not in Redis. With
-        WebSockets, database writes grow with the answers given, not with a
-        request every second from every browser. There is no second copy of
-        the state to keep in sync.
+        The state of a running game lives in PostgreSQL, not in Redis. In the
+        2023 prototype, every browser polled the server once a second and each
+        poll read the database, even when nothing had changed. With WebSockets,
+        the server uses the database when something happens, mostly when an
+        answer arrives, and there is no second copy of the state to keep in
+        sync.
       facts: [quizlive-state-in-postgres]
       source: work_quizlive
     state_redis:
@@ -398,21 +389,22 @@ entries:
       when: site_ships_htmx_and_alpine
       facts: [adr:0001]
       source: work_quizlive
+    react_cost:
+      text: >-
+        The cost, recorded in ADR-0001: the quality of each interaction on this
+        site depends on careful front-end work — progressive enhancement,
+        keyboard support and designed states.
+      facts: [adr:0001]
+      source: work_quizlive
     limits_h2: {text: Limits and status, facts: [ui], source: work_quizlive}
-    limits_status:
-      text: QuizLive is in development.
-      facts: [projects.quizlive.status]
-      source: work_quizlive
-    limits_2023:
-      text: The 2023 prototype was never put into use.
-      facts: [quizlive-origin]
-      source: work_quizlive
     limits_deploy:
       text: QuizLive is not deployed, and it has no automated test suite yet.
       facts: [quizlive-how-built]
       source: work_quizlive
     limits_replay:
-      text: The replay on this page is scripted, with invented players. It is not a live demo.
+      text: >-
+        The replay on this page is scripted, with invented players, and it does
+        not connect to a QuizLive server. It is not a live demo.
       facts: [ui]
       source: work_quizlive
     built_h2: {text: How it was built, facts: [ui], source: work_quizlive}
@@ -440,25 +432,24 @@ entries:
     back_work: {text: Back to Work, facts: [ui], source: work_quizlive}
 
 replay:
-  title: Geography warm-up (sample)
   pin: PIN 000 000
   seconds: 20
   players: [Ines, Tomas, Priya, Kofi, Lena]
   player_view: Priya
   questions:
-    - text: What is the capital of Canada?
-      options: [Toronto, Ottawa, Vancouver, Montreal]
-      correct: Ottawa
+    - text: Which of these is a Python web framework?
+      options: [React, Django, Rails, Laravel]
+      correct: Django
       # [player, seconds after the timer starts], in order. Invented; build.py checks one
       # scoring rule for the whole game: the same time earns the same points, slower earns less.
       arrivals: [[Priya, 2], [Tomas, 3], [Kofi, 6], [Ines, 8]]
-    - text: Which river is the longest in South America?
-      options: [Paraná, Orinoco, Amazon, São Francisco]
-      correct: Amazon
+    - text: Which language do web browsers run natively?
+      options: [Python, Java, JavaScript, Go]
+      correct: JavaScript
       arrivals: [[Priya, 3], [Ines, 4], [Tomas, 5], [Lena, 7], [Kofi, 9]]
-    - text: Which ocean lies between Africa and Australia?
-      options: [Atlantic, Indian, Pacific, Arctic]
-      correct: Indian
+    - text: Which of these is a database?
+      options: [Tailwind CSS, PostgreSQL, GitHub, Linux]
+      correct: PostgreSQL
       arrivals: [[Priya, 3], [Tomas, 4], [Ines, 5], [Kofi, 6], [Lena, 11]]
   # ✓ correct, ✗ wrong, — no answer (home.md, "Answers").
   answers:

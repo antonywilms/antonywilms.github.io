@@ -27,6 +27,15 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ### Changed
 
+- V.6 copy round 2 (`docs/copy/`, prototype `copy.yaml`):
+  - English level next to availability; a one-line bridge to the replay.
+  - Device labels on the replay panes; the replay quiz now asks about Python and the web instead of geography, with the same scoring; the quiz title and redundant captions are removed.
+  - "How I work" opens with the process; the hours appear once.
+  - "No React" states its cost from ADR-0001; one repeated sentence is removed.
+  - QuizLive is called a real-time quiz app, never "live", next to the simulated replay.
+  - New `docs/copy/work-cs50.md` and a CS50 row for the Home Work section.
+  - `quizlive-state-in-postgres` is reworded (polling multiplied database reads, not writes) and approved again by Antony.
+  - `education-cs50-final-projects` names the course of each final project, approved by Antony; the CS50 page lists them by course.
 - Tailwind no longer scans test files (`@source not "../../apps/*/tests"`): words in test prose such as "table" or "hidden" had been shipping as utility classes that no template uses.
 - The npm audit gate runs through `scripts/npm_audit.py` in CI and `scripts/check.py`. It still fails on any advisory, except those listed in `scripts/npm-audit-allowlist.toml`, each with a reason and a review date at most 30 days ahead. It also fails once that date passes and when a listed advisory is no longer reported. The first entry is GHSA-fc5q-39xc-vjpf (picomatch ReDoS, build-time only, no patched release), which was failing every pull request.
 - The QuizLive stack no longer names HTMX and Alpine.js, which it does not use, and gains DaisyUI. `skills-frontend` drops HTMX until a repository uses it and cites a private repository for Alpine.js. The copy describes this site as using HTMX and Alpine.js only once it ships an interaction built with them.
