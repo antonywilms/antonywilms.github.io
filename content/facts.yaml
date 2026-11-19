@@ -233,6 +233,18 @@ facts:
     public: true
     status: approved
 
+  # Approved by Antony on 2026-11-18. It does not say he reviews every change:
+  # merges after green CI and passing reviewer agents do not wait for him.
+  - id: skills-code-ownership
+    section: skills
+    claim: >-
+      Owns this portfolio's code and decides its architecture.
+    evidence:
+      type: repo
+      ref: "GitHub repository owner (antonywilms/portfolio); CLAUDE.md workflow rules (a written plan and Antony's explicit approval before each multi-step task); docs/visual-identity-plan.md section 14 (decisions for Antony); PLANNING.md (decisions assigned to Antony)"
+    public: true
+    status: approved
+
   # Languages live under `skills` until the site has a languages section.
   - id: skills-language-english
     section: skills

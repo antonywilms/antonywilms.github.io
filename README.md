@@ -53,4 +53,4 @@ assets/css/       Tailwind entry point and design tokens
 
 ## How it is built
 
-Development is AI-assisted with Claude Code: Antony approves each plan before work starts, non-obvious decisions are recorded as ADRs, and automated checks run before every commit. The agent setup in `.claude/` is part of how quality is enforced.
+Development is AI-assisted with Claude Code. Antony owns the code and decides the architecture: he approves each plan before work starts, non-obvious decisions are recorded as ADRs, and automated checks run before every commit. The agent setup in `.claude/` is part of how quality is enforced.
