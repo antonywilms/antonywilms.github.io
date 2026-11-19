@@ -2,14 +2,14 @@
 
 Source code of Antony's developer portfolio — a Django 6.1 site where every claim is backed by evidence and every page is built to the same standards as a production product.
 
-> **Status:** foundation phase (F0). The public site launches in December 2026. See [PLANNING.md](PLANNING.md).
+> **Status:** design phase (F2): the visual direction is in review. The public site launches in December 2026. See [PLANNING.md](PLANNING.md).
 
 ## What makes this codebase different
 
 - **A single source of truth for every claim.** Everything the site says about its author lives in [`content/facts.yaml`](content/facts.yaml), with evidence for each entry. The loader rejects claims without evidence and result numbers without a verifiable source, and the site refuses to start with an invalid file ([ADR-0002](docs/adr/0002-facts-single-source-of-truth.md)).
 - **Server-rendered, no SPA.** Django templates, with HTMX and Alpine.js planned for the interactive layer on top of Django 6 template partials ([ADR-0001](docs/adr/0001-django-htmx-monolith.md)).
 - **Strict by default.** Built-in Content Security Policy with no third-party origins, mypy in strict mode, ≥ 90% test coverage enforced in CI, `check --deploy` with zero warnings.
-- **Reviewed by a team of agents.** Builder and reviewer agents for Claude Code (security, accessibility, performance, responsive QA, fact-checking and more) gate every change — see [CLAUDE.md](CLAUDE.md#agent-team).
+- **Reviewed by a team of agents.** Builder agents for Claude Code write the changes, and reviewer agents (security, accessibility, performance, responsive QA, fact-checking and more) check each pull request before it merges — see [CLAUDE.md](CLAUDE.md#agent-team).
 
 ## Stack
 
@@ -32,11 +32,12 @@ Open http://127.0.0.1:8000. In development, facts that are still drafts are show
 ## Quality checks
 
 ```bash
-uv run python scripts/check.py   # everything CI runs: CSS build, ruff, mypy, bandit,
-                                 # pip-audit, migrations, pytest (>= 90%), check --deploy
+uv run python scripts/check.py   # the CI quality gates: CSS build, prototypes check, ruff,
+                                 # mypy, bandit, pip-audit, npm audit, migrations,
+                                 # pytest (>= 90%), check --deploy
 ```
 
-`make check` is a shortcut for the same command where `make` is available.
+The secrets scan (gitleaks) runs in CI and in the pre-commit hook. `make check` is a shortcut for the same command where `make` is available.
 
 ## Project layout
 
@@ -52,4 +53,4 @@ assets/css/       Tailwind entry point and design tokens
 
 ## How it is built
 
-Development is AI-assisted with Claude Code. Antony defines the architecture, reviews every change and owns the code; the agent setup in `.claude/` is part of how quality is enforced.
+Development is AI-assisted with Claude Code: Antony approves each plan before work starts, non-obvious decisions are recorded as ADRs, and automated checks run before every commit. The agent setup in `.claude/` is part of how quality is enforced.

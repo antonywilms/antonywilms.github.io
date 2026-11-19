@@ -27,6 +27,7 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ### Changed
 
+- README: the status is the design phase (F2), not F0; the AI-assisted workflow is described in the words of the approved `skills-ai-assisted-workflow` fact, replacing a sentence no fact backed; builder and reviewer agents are told apart; the quality-check list matches `scripts/check.py`.
 - V.6 copy round 2 (`docs/copy/`, prototype `copy.yaml`):
   - English level next to availability; a one-line bridge to the replay.
   - Device labels on the replay panes; the replay quiz now asks about Python and the web instead of geography, with the same scoring; the quiz title and redundant captions are removed.
