@@ -9,8 +9,10 @@ constants are pointed at them with ``monkeypatch``, so no tracked file is touche
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import datetime as dt
 import importlib.util
+import json
 import sys
 from collections.abc import Iterator
 from pathlib import Path
@@ -287,10 +289,173 @@ def test_rendered_pages_have_no_dead_links_and_honest_marks(build: ModuleType) -
         # Undecided destinations are unavailable placeholders, not links.
         assert 'data-placeholder="contact_email"' in html
         assert 'aria-disabled="true"' in html
-        # Final state: one right option per options list, and Priya's answer is that option.
+        # Final state (question 3): one right option per list; Kofi's own answer (GitHub) is
+        # wrong, so his phone marks two different options.
         host = html.split('data-ql-options="host"', 1)[1].split("</ol>", 1)[0]
         assert host.count('data-ql="mark-correct"') == 1
-        assert 'data-ql="mark-mine"' not in html
+        assert 'data-ql="mark-mine"' not in host
+        player = html.split('data-ql-options="player"', 1)[1].split("</ol>", 1)[0]
+        options = player.split("</li>")
+        assert next(o for o in options if 'data-ql="mark-correct"' in o).count("PostgreSQL") == 1
+        assert next(o for o in options if 'data-ql="mark-mine"' in o).count("GitHub") == 1
+
+
+def test_round_two_copy_renders_only_in_the_combined_direction(build: ModuleType) -> None:
+    pages = render(build)
+    combined = pages["combined/index.html"]
+    # The portrait (explicit size, empty alt: the name is the <h1> beside it), the CS50 row
+    # with its placeholder link.
+    assert 'class="hero-photo"' in combined
+    assert 'width="192" height="192" alt="" decoding="async"' in combined
+    assert "CS50 final projects" in combined
+    assert 'data-placeholder="cs50_page"' in combined
+    # The A, B and C pages stay the round-1 record.
+    for slug in ("a-drawing-sheet", "b-product-console", "c-editorial"):
+        for page in ("index.html", "work-quizlive.html"):
+            html = pages[f"{slug}/{page}"]
+            assert "hero-photo" not in html
+            assert "CS50 final projects" not in html
+            assert "device-laptop" not in html
+        assert '<p data-headline="a">' in pages[f"{slug}/index.html"]
+
+
+def test_a_direction_names_its_default_headline_and_device_frames(
+    build: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pages = render(build)
+    assert '<p data-headline="a">' in pages["combined/index.html"]
+    combined_b = dataclasses.replace(build.DIRECTIONS[0], headline="b")
+    monkeypatch.setattr(build, "DIRECTIONS", (combined_b,))
+    variant_b = render(build)["combined/index.html"]
+    assert '<p data-headline="a" hidden>' in variant_b
+    assert '<p data-headline="b">' in variant_b
+    for page in ("index.html", "work-quizlive.html"):
+        html = pages[f"combined/{page}"]
+        assert html.count('class="device device-laptop"') == 1
+        assert html.count('class="device device-phone"') == 1
+
+
+def test_an_unknown_default_headline_is_refused(build: ModuleType) -> None:
+    with pytest.raises(build.BuildError, match="unknown headline variant 'd'"):
+        build.Direction(
+            "odd", "O", "a", annotate=False, title_block=False, status_chip=False, headline="d"
+        )
+
+
+def test_a_round_two_entry_must_render_where_its_group_is_required(build: ModuleType) -> None:
+    copy = build.Copy(required={"shared": [], "home": [], "home_round2": ["CS50 final projects"]})
+    build.check_output("<p>home</p>", "page", copy, "home", False, "")
+    with pytest.raises(build.BuildError, match="copy entry not rendered"):
+        build.check_output(
+            "<p>home</p>", "page", copy, "home", False, "", extra_groups=("home_round2",)
+        )
+
+
+def test_round_two_copy_is_required_from_round_two_directions_only(
+    build: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A round-2 sentence that no template renders: the build must refuse the combined
+    # direction, which must render its round-2 group in full, and accept A, B and C, which
+    # must not be held to it.
+    copy = mutated_copy(
+        tmp_path,
+        "  home_round2:\n",
+        "  home_round2:\n"
+        "    unrendered:\n"
+        "      text: The course names and years are not repeated here\n"
+        "      facts: [ui]\n"
+        "      source: home\n",
+    )
+    monkeypatch.setattr(build, "COPY_FILE", copy)
+    with pytest.raises(build.BuildError, match=r"combined/index\.html: copy entry not rendered"):
+        render(build)
+    round_one = tuple(d for d in build.DIRECTIONS if not d.round2)
+    assert len(round_one) == 3
+    monkeypatch.setattr(build, "DIRECTIONS", round_one)
+    pages = render(build)
+    assert "a-drawing-sheet/index.html" in pages
+    assert "combined/index.html" not in pages
+
+
+def test_the_phone_follows_a_player_whose_choices_match_the_answers(build: ModuleType) -> None:
+    raw, home = replay_data()
+    replay = build.load_replay(raw, home)
+    assert replay.player_view == "Kofi"
+    assert replay.choices == ("Django", "Python", "GitHub")
+    for choices, message in [
+        (["Django", "Python", "Ruby"], "not an option of question 3"),
+        (["React", "Python", "GitHub"], "question 1 is marked"),
+        (["Django", "JavaScript", "GitHub"], "question 2 is marked"),
+        (["Django", "Python"], "one choice per question"),
+    ]:
+        raw, home = replay_data()
+        raw["choices"] = choices
+        # Bypass the home.md lookup to reach the consistency check.
+        home = home.replace('choices: Q1 "Django", Q2 "Python", Q3 "GitHub".', "")
+        home += " choices: " + ", ".join(f'Q{n} "{c}"' for n, c in enumerate(choices, 1)) + "."
+        with pytest.raises(build.BuildError, match=message):
+            build.load_replay(raw, home)
+    raw, home = replay_data()
+    raw["choices"] = ["Django", "Java", "GitHub"]
+    with pytest.raises(build.BuildError, match=r"replay choices: not in home\.md"):
+        build.load_replay(raw, home)
+
+
+def replay_states(pages: dict[str, str]) -> list[dict[str, Any]]:
+    script = pages["assets/replay-data.js"]
+    body = script.split("window.QL_REPLAY = ", 1)[1].rstrip().removesuffix(";")
+    states: list[dict[str, Any]] = json.loads(body)["snapshots"]
+    return states
+
+
+def revealed(states: list[dict[str, Any]], question: int) -> dict[str, Any]:
+    return next(s for s in states if s["q"] == question and any(o["correct"] for o in s["options"]))
+
+
+def test_the_players_choice_and_the_right_answer_are_marked_apart(
+    build: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    states = replay_states(render(build))
+    # Question 1: Kofi chose the right answer, so one option carries both marks.
+    q1 = revealed(states, 0)
+    both = [o["text"] for o in q1["options"] if o["correct"] and o["mine"]]
+    assert both == ["Django"]
+    assert "outcome-correct" in q1["player"]["status"]["cls"]
+    # Question 2: his choice and the right answer are different options.
+    q2 = revealed(states, 1)
+    assert [o["text"] for o in q2["options"] if o["mine"]] == ["Python"]
+    assert [o["text"] for o in q2["options"] if o["correct"]] == ["JavaScript"]
+    assert "outcome-incorrect" in q2["player"]["status"]["cls"]
+    # Before the reveal no option is marked correct, on any screen.
+    for state in states:
+        if state["status"]["cls"] == build.OUTCOME["pending"]:
+            assert not any(o["correct"] for o in state["options"])
+    # The server-rendered state shows both marks on one option when both apply.
+    real = build.snapshots
+
+    def ending_on_question_one(*a: Any) -> list[dict[str, Any]]:
+        out: list[dict[str, Any]] = real(*a)
+        return [*out, revealed(out, 0)]
+
+    monkeypatch.setattr(build, "snapshots", ending_on_question_one)
+    html = render(build)["combined/index.html"]
+    player = html.split('data-ql-options="player"', 1)[1].split("</ol>", 1)[0]
+    django = next(o for o in player.split("</li>") if "Django" in o)
+    assert 'data-ql="mark-correct"' in django
+    assert 'data-ql="mark-mine"' in django
+
+
+def test_direction_flags_are_keyword_only(build: ModuleType) -> None:
+    with pytest.raises(TypeError):
+        build.Direction("odd", "O", "a", False, False, False)
+
+
+def test_a_placeholder_name_may_hold_digits_after_a_letter(build: ModuleType) -> None:
+    assert build.PLACEHOLDER.findall("Read {cs50_page} or {current_year}") == [
+        "cs50_page",
+        "current_year",
+    ]
+    assert build.PLACEHOLDER.findall("in {2023}") == []
 
 
 # --------------------------------------------------------------------- staleness

@@ -1,4 +1,4 @@
-"""Generate the V.5 visual-identity prototypes through the site's own facts loader.
+"""Generate the V.5/V.6 visual-identity prototypes through the site's own facts loader.
 
 Every sentence comes from ``copy.yaml``, which quotes the fact-checked page scripts in
 ``docs/copy/``; every claim is gated by ``apps.core.facts``, the loader the site uses.
@@ -19,7 +19,7 @@ import itertools
 import json
 import re
 import sys
-from dataclasses import dataclass, field
+from dataclasses import KW_ONLY, dataclass, field
 from pathlib import Path
 from typing import Any, cast
 from zoneinfo import ZoneInfo
@@ -77,6 +77,7 @@ UNDECIDED = frozenset(
         "github_url",
         "about_page",
         "resume_page",
+        "cs50_page",
     }
 )
 
@@ -94,6 +95,7 @@ TARGETS: dict[str, str] = {
     "resume": "{resume_page}",
     "how_built": "{about_page}",
     "more_about": "{about_page}",
+    "cs50": "{cs50_page}",
 }
 
 # Entries rendered as plain text in the document head.
@@ -101,6 +103,17 @@ PLAIN_KEYS = frozenset({"title", "description"})
 
 PAGES: dict[str, str] = {"home": "index.html", "work-quizlive": "work-quizlive.html"}
 PAGE_GROUP: dict[str, str] = {"home": "home", "work-quizlive": "case"}
+# Copy that only round-2 directions render (V.6): the A, B and C pages stay the round-1 record,
+# so these entries are required on a page only when its direction renders round-2 copy.
+ROUND2_GROUP: dict[str, str] = {"home": "home_round2"}
+# The headline variants of plan 7.4. The same letters are the copy keys headline_a/_b/_c in
+# copy.yaml, the data-headline values in parts/home.html and the radio values in
+# parts/toolbar.html, which toolbar.js reads.
+HEADLINES = frozenset({"a", "b", "c"})
+
+
+class BuildError(Exception):
+    """The prototypes would say something the copy or the facts do not back."""
 
 
 @dataclass(frozen=True)
@@ -108,16 +121,49 @@ class Direction:
     slug: str
     letter: str
     toolbar_key: str
+    _: KW_ONLY
     annotate: bool
     title_block: bool
     status_chip: bool
+    # The headline variant rendered visible by default (plan 7.4); the toolbar can switch it.
+    headline: str = "a"
+    # Host and player panes drawn as a laptop and a phone (CSS frames, no images).
+    devices: bool = False
+    # Renders the round-2 copy group of each page (ROUND2_GROUP): the portrait alt is empty,
+    # so today that is the CS50 row; the caption follows the phone and the log.
+    round2: bool = False
+
+    def __post_init__(self) -> None:
+        if self.headline not in HEADLINES:
+            raise BuildError(f"{self.slug}: unknown headline variant {self.headline!r}")
 
 
 DIRECTIONS: tuple[Direction, ...] = (
+    # V.6 round 2: B's hero and proof panel, lighter, over A's sections. Listed first, so the
+    # toolbar names it first.
+    Direction(
+        "combined",
+        "R2",
+        "combined",
+        annotate=False,
+        title_block=True,
+        status_chip=False,
+        devices=True,
+        round2=True,
+    ),
     Direction("a-drawing-sheet", "A", "a", annotate=True, title_block=True, status_chip=False),
     Direction("b-product-console", "B", "b", annotate=False, title_block=False, status_chip=True),
     Direction("c-editorial", "C", "c", annotate=False, title_block=False, status_chip=False),
 )
+
+
+def extra_groups(direction: Direction, page: str) -> tuple[str, ...]:
+    """The copy groups a page must render beyond "shared" and its own: the round-2 group of a
+    round-2 direction, nothing for the others."""
+    if direction.round2 and page in ROUND2_GROUP:
+        return (ROUND2_GROUP[page],)
+    return ()
+
 
 ENTRY_KEYS = frozenset({"text", "facts", "source", "verbatim", "links", "long", "when", "split"})
 COPY_KEYS = frozenset({"sources", "entries", "replay", "interface"})
@@ -127,6 +173,7 @@ REPLAY_KEYS = frozenset(
         "seconds",
         "players",
         "player_view",
+        "choices",
         "questions",
         "answers",
         "leaderboards",
@@ -135,7 +182,8 @@ REPLAY_KEYS = frozenset(
 )
 QUESTION_KEYS = frozenset({"text", "options", "correct", "arrivals"})
 LOG_KEYS = frozenset({"sent", "timer", "answer", "time_up", "reveal", "board"})
-PLACEHOLDER = re.compile(r"\{([a-z_]+)\}")
+# A placeholder name starts with a letter; digits may follow ("{cs50_page}").
+PLACEHOLDER = re.compile(r"\{([a-z][a-z0-9_]*)\}")
 # A whole number of two or more digits (not part of a longer number).
 NUMBER = re.compile(r"(?<!\d)\d{2,}(?!\d)")
 AVAILABILITY = re.compile(
@@ -159,10 +207,6 @@ OUTCOME = {
     "none": "outcome-none",
     "answered": "",
 }
-
-
-class BuildError(Exception):
-    """The prototypes would say something the copy or the facts do not back."""
 
 
 # --------------------------------------------------------------------------- facts
@@ -617,6 +661,8 @@ class Replay:
     seconds: int
     players: tuple[str, ...]
     player_view: str
+    # The option the player shown on the phone picks in each question (home.md).
+    choices: tuple[str, ...]
     questions: tuple[Question, ...]
     answers: dict[str, tuple[str, ...]]
     boards: tuple[tuple[tuple[str, str], ...], ...]
@@ -682,6 +728,11 @@ def load_replay(raw: Any, home: str) -> Replay:
     if set(log_raw) != LOG_KEYS:
         raise BuildError(f"replay.log: keys must be {sorted(LOG_KEYS)}")
     log = {k: plain_text(v, f"replay.log.{k}") for k, v in log_raw.items()}
+    player_view = plain_text(data.get("player_view"), "replay.player_view")
+    found(f"The player pane follows {player_view}", "player_view")
+    choices = tuple(text_list(data.get("choices"), "replay.choices"))
+    picked = ", ".join(f'Q{n} "{choice}"' for n, choice in enumerate(choices, start=1))
+    found(f"choices: {picked}.", "choices")
     example = {
         "n": "1",
         "players": str(len(players)),
@@ -696,7 +747,8 @@ def load_replay(raw: Any, home: str) -> Replay:
         pin,
         seconds,
         players,
-        plain_text(data.get("player_view"), "replay.player_view"),
+        player_view,
+        choices,
         tuple(questions),
         answers,
         tuple(boards),
@@ -710,15 +762,34 @@ def points(value: str) -> int:
     return int(value.replace(",", ""))
 
 
+def check_choices(replay: Replay) -> None:
+    """The player on the phone answers every question; a right answer picks the correct
+    option and a wrong one picks another option of the same question."""
+    marks = replay.answers[replay.player_view]
+    if len(replay.choices) != len(replay.questions):
+        raise BuildError("replay.choices: one choice per question")
+    for n, (question, choice, mark) in enumerate(
+        zip(replay.questions, replay.choices, marks, strict=True), start=1
+    ):
+        if mark == NO_ANSWER:
+            raise BuildError(f"replay.player_view: the player shown must answer question {n}")
+        if choice not in question.options:
+            raise BuildError(f"replay.choices: {choice!r} is not an option of question {n}")
+        if (mark == CORRECT) != (choice == question.correct):
+            raise BuildError(
+                f"replay.choices: question {n} is marked {mark} but {choice!r} "
+                + ("is not" if mark == CORRECT else "is")
+                + " the correct option"
+            )
+
+
 def check_replay(replay: Replay) -> None:
     """The invented game must be consistent with itself."""
     if len(replay.boards) != len(replay.questions):
         raise BuildError("replay: one leaderboard per question")
     if replay.player_view not in replay.players:
         raise BuildError("replay.player_view: not a player")
-    if any(mark != CORRECT for mark in replay.answers[replay.player_view]):
-        # home.md does not say which wrong option a player picked.
-        raise BuildError("replay.player_view: the player shown must answer every question right")
+    check_choices(replay)
     before = dict.fromkeys(replay.players, 0)
     # Across the whole game, one scoring rule: the same answer time earns the same points, a
     # slower right answer never earns more.
@@ -806,14 +877,11 @@ def state(
     }
     revealed = m.phase in ("reveal", "board")
     me = replay.player_view
-    mine = q.correct if me in m.answered else None
+    mine = replay.choices[n] if me in m.answered else None
     question_of = label(labels, "question_of", n=n + 1, total=total)
-    if revealed:
-        player_status = {
-            "cls": OUTCOME["correct"],
-            "glyph": GLYPH["correct"],
-            "text": label(labels, "correct"),
-        }
+    if revealed and mine is not None:
+        kind, word = ("correct", "correct") if mine == q.correct else ("wrong", "wrong")
+        player_status = outcome_of(kind, labels, word)
     elif mine:
         player_status = {
             "cls": OUTCOME["pending"],
@@ -957,8 +1025,17 @@ FETCHED = re.compile(r'<(?:script|img|source|iframe)[^>]+src="https?:|<link[^>]+
 
 
 def check_output(
-    html: str, name: str, copy: Copy, group: str, drafts: bool, script_data: str
+    html: str,
+    name: str,
+    copy: Copy,
+    group: str,
+    drafts: bool,
+    script_data: str,
+    *,
+    extra_groups: tuple[str, ...] = (),
 ) -> None:
+    """Refuse unsafe or unbacked output. ``extra_groups`` names further copy groups this page
+    must render in full (the round-2 group of a round-2 direction)."""
     if INVALID in html:
         raise BuildError(
             f"{name}: a template variable does not exist (a typo, or an entry hidden because "
@@ -977,7 +1054,8 @@ def check_output(
     if "{{" in html or "{%" in html or "{#" in html:
         raise BuildError(f"{name}: unrendered template syntax")
     # An entry counts as rendered when the page or the replay data it loads carries it.
-    for needed in [*copy.required.get("shared", []), *copy.required.get(group, [])]:
+    groups = ["shared", group, *extra_groups]
+    for needed in [entry for name in groups for entry in copy.required.get(name, [])]:
         in_script = json.dumps(needed, ensure_ascii=False)[1:-1] in script_data
         if needed not in html and not in_script:
             raise BuildError(f"{name}: copy entry not rendered: {needed[:60]!r}")
@@ -1224,7 +1302,15 @@ def render_all(args: argparse.Namespace) -> dict[Path, str]:
                 "<!doctype html>", "<!doctype html>\n" + generated_note(template_name), 1
             )
             html = tidy(html)
-            check_output(html, f"{direction.slug}/{filename}", copy, group, args.drafts, replay_js)
+            check_output(
+                html,
+                f"{direction.slug}/{filename}",
+                copy,
+                group,
+                args.drafts,
+                replay_js,
+                extra_groups=extra_groups(direction, page),
+            )
             files[out_root / direction.slug / filename] = html
     info = out_root / "build-info.json" if args.drafts else BUILD_INFO
     files[info] = json.dumps({"date": day.isoformat(), "drafts": args.drafts}, indent=2) + "\n"

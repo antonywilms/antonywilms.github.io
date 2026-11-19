@@ -251,7 +251,8 @@ before V.4 uses them. Rules that apply to every page:
 - "Global & Regional Domain Manager" appears on About and the résumé only (approved by Antony on
   2026-11-16), never in the headline or the first screen.
 - No theme toggle (D5) and no ⌘K (D13) in v1. Spanish and German appear on the résumé only (D9). A
-  photo is optional and appears on About only (D3).
+  small portrait sits beside the name in the Home hero and a larger one on About (D3). No
+  technology or language icons anywhere: the stack is a plain text list (D15).
 
 ### 7.1 Pages
 
@@ -259,7 +260,7 @@ before V.4 uses them. Rules that apply to every page:
 | --- | --- | --- | --- |
 | `/` Home | The 10-second answer (role, stack, hours, contact) and the 2-minute path (replay → case study → code) | `home.md` | v1 |
 | `/work/quizlive` | Flagship case study: status, replay with two clients and a server log, numbered architecture figure, decisions, limits, how it was built | `work-quizlive.md` | v1 |
-| `/about` | Career story, software timeline with certificates, how this site is built, education, languages; optional photo | `about.md` | v1 |
+| `/about` | Career story, software timeline with certificates, how this site is built, education, languages; the 640 px portrait (D3) | `about.md` | v1 |
 | `/contact` | Email, booking link, availability with today's US hours, what to send in a first email | `contact.md` | v1 |
 | `/resume` | HTML résumé and a PDF from the same facts; the PDF prints both US seasons | `resume.md` | v1 |
 | `/work/nutriapp` | Case study, after the nutriapp facts are approved and the partner agrees (D7) | — | v2 |
@@ -273,12 +274,12 @@ Until `/engineering` exists, "How this site is built" links to a section of `/ab
 | # | Section | Content (source) |
 | --- | --- | --- |
 | 0 | Header | Name as wordmark (`profile.name`) · Work · About · Résumé · Contact. Text links only; no toggle, no ⌘K |
-| 1 | Hero | Name; headline (`profile.headline`; B and C only in the prototype toolbar); location and "remote contract work" (`profile.location`, `profile.availability`); the availability line with today's US hours rendered by the server; **"Email me"** (primary, text label) and "Book a call"; GitHub and LinkedIn as text links |
-| 2 | Proof panel | The QuizLive replay: question, timer, answers arriving, leaderboard. State label **"Simulated replay · synthetic players"** level with the headline; caption saying the game is scripted and how the server keeps the answer (`quizlive-server-authority`); action "Read how it works" → `/work/quizlive`. Pause control; final state rendered on the server without script; no "Try it" until F4 |
-| 3 | Work | **One feature row** for QuizLive, not a card grid: name, status "In development", one line on what it is (`quizlive-what`), one line on the decision with the authorship of the 2023 prototype (`quizlive-origin`, `quizlive-rebuild`), the stack from `projects.quizlive.stack`, "Read the case study" |
-| 4 | How I work | **One habit per sentence**, each from one approved fact, in this one place: product lifecycle and cross-plant changes (`career-electrolux-scope`), teams in Sweden and Mexico (`career-volvo`), the AI-assisted workflow (`skills-ai-assisted-workflow`), pull requests (`skills-pr-workflow`), CI (`skills-ci-pipeline`). Link "How this site is built" |
+| 1 | Hero | Line 1: a small portrait (192 px WebP), the name and the headline (`profile.headline`; B and C only in the prototype toolbar), then the one-line bridge to the replay. Line 2: "Remote contract work" and the availability line with today's US hours rendered by the server (`profile.availability`); **"Email me"** (primary, text label) and "Book a call"; GitHub and LinkedIn as text links; then the location and the English level (`profile.location`, `skills-language-english`). The portrait has empty alt text, because the name is beside it |
+| 2 | Proof panel | The QuizLive replay: question, timer, answers arriving, leaderboard. The host pane is drawn as a laptop and the player pane as a phone, labelled "Host · laptop" and "Player · Kofi's phone" (Kofi answers one right and two wrong, so the phone shows both outcomes). State label **"Simulated replay · synthetic players"** first in the panel header (level with the headline in the V.5 directions); caption on how the server keeps the answer (`quizlive-server-authority`); action "Read how it works" → `/work/quizlive`. The correct answer has a green fill and a ✓; the player's choice has its own border. Pause control; final state rendered on the server without script; no "Try it" until F4 |
+| 3 | Work | **Feature rows**, not a card grid. First, QuizLive: name, status "In development", one line on what it is (`quizlive-what`), one line on the decision with the authorship of the 2023 prototype (`quizlive-origin`, `quizlive-rebuild`), the stack from `projects.quizlive.stack`, "Read the case study". Second, shorter: "CS50 final projects", status "Coursework", one line from `education-cs50-final-projects`, "Read about the courses" → `/work/cs50` |
+| 4 | How I work | **One habit per sentence**, each from one approved fact, in this one place. The process first: the AI-assisted workflow (`skills-ai-assisted-workflow`), pull requests (`skills-pr-workflow`), CI (`skills-ci-pipeline`); then the career: product lifecycle and cross-plant changes (`career-electrolux-scope`), teams in Sweden and Mexico (`career-volvo`). Link "How this site is built" |
 | 5 | Background | Two dated lines: mechanical product development since 2011 (X1 → Volvo → Electrolux, years from facts), then the software line CS50x → CS50P → CS50W → QuizLive rebuilt, each year from its fact, each course with its certificate link. Never years per skill |
-| 6 | Work with me | The availability line again, **"Email me"** again, "Book a call", "Download my résumé (PDF)", one line on what to send |
+| 6 | Work with me | One line on the availability for Python and Django work (the hours appear once, in the hero), **"Email me"** again, "Book a call", "Download my résumé (PDF)", one line on what to send |
 | 7 | Footer | Name and year; "How this site is built"; "Source code" (only when the repository is public, D8); last deploy date from the build artifact |
 
 ### 7.3 Case-study template
@@ -288,7 +289,7 @@ Until `/engineering` exists, "How this site is built" links to a section of `/ab
 | 0 | Status line | First thing under the title: the project's `status` in words ("In development") and its history in one sentence (for QuizLive: the 2023 prototype, built with a partner, was never put into use) |
 | 1 | The problem | Who it is for and what must happen, from the project's "what" fact |
 | 2 | My role | Only from an approved role fact. QuizLive has a fact for the 2023 prototype (`quizlive-origin`) but none for the 2026 rebuild: the block shows the 2023 role only until a `quizlive-role` fact is approved |
-| 3 | The replay | Two clients side by side, **host and player**, labelled by name; the state label "Simulated replay · synthetic players"; beside them a **"What the server sent"** log in plain words, which shows the correct answer arriving only at the reveal (`quizlive-server-authority`). Pause control; final state without script |
+| 3 | The replay | Two clients side by side, **host and player**, drawn as a laptop and a phone and labelled "Host · laptop" and "Player · Kofi's phone"; the state label "Simulated replay · synthetic players"; beside them a **"What the server sent"** log in plain words, which shows the correct answer arriving only at the reveal (`quizlive-server-authority`). No caption under the replay: "Limits and status" says once what the replay is and is not. Pause control; final state without script |
 | 4 | Architecture | **A static, captioned, numbered figure first** (Figure 1), with alt text. The interactive version is an enhancement: one text alternative per state, readable without script |
 | 5 | Decisions and trade-offs | One block per decision: what was decided (fact), why it matters, the trade-off. A trade-off renders only from an approved fact; ADR links when the ADRs are public |
 | 6 | Limits and status | Exact status words; what the replay is and is not; no usage numbers |
@@ -358,10 +359,13 @@ rules and alignment, never from shadows, gradients, glass or animation.
 7. **Social card** (1200 × 630) and **PNG/ICO favicon fallbacks: deferred** until V.6 chooses a
    direction, because the card's composition depends on it. The SVG favicon ships now.
 
-**Demo position.** At 1440 px: two columns in one screen — name, headline, availability and
-actions on the left, the panel on the right with its state label level with the headline. At
-390 px: name, headline, availability and the primary action, then the panel in a compact state
-with its label, question and timer visible before scrolling. V.5 measures the exact heights.
+**Demo position.** At 1440 px in V.5: two columns in one screen — name, headline, availability
+and actions on the left, the panel on the right with its state label level with the headline.
+In the combined direction (round 2, D16) the hero takes two short rows and the panel spans the
+page below them, with the laptop, the phone and the log side by side, all within the first
+900 px. At 390 px: name, headline, availability and the primary action, then the panel in a
+compact state with its label, question and timer visible before scrolling. V.5 and round 2
+measure the exact heights.
 
 **Budget (rule 7).** The home page stays under 200 KB compressed, fonts included. Today, with
 production settings (drafts hidden), the home page downloads one font file (the roman) and the
@@ -425,6 +429,15 @@ measurements and the comparison of the three directions.
   outside the project) for weight, LCP and CLS, computed contrast, keyboard path, overflow,
   reduced motion, no-JS and fold heights. Screenshots in `screenshots/`: each direction × page ×
   390 × 844 and 1440 × 900 × light and dark, first screen and full page.
+- **Round 2 (V.6, 2026-11-18).** After the V.5 review, Antony chose one combined direction (D16)
+  in `combined/`: B's hero, lighter, with the portrait, name and headline on the first line and
+  the offer, hours, contact actions, location and English level on the second; B's panel with the host
+  drawn as a laptop and the player as a phone, a green fill for the correct answer (its own
+  token, measured in both themes) and a separate border and the words "Your answer" for the
+  player's choice, which follows Kofi so that both outcomes show; A's sections
+  below, with more space between lines, and the CS50 row in Work. No icons (D15). A, B and C stay
+  in the folder as the round-1 record and are not reworked. The same measurements and
+  screenshots apply, and the timer must be above the fold at 390 × 844.
 
 ## 10. Review and choice (V.6)
 
@@ -652,13 +665,13 @@ fact first.
 
 ## 14. Decisions for Antony
 
-Decided on 2026-11-16 unless marked open.
+Decided on 2026-11-16 unless marked open or dated.
 
 | # | Decision | Recommended | Decided |
 | --- | --- | --- | --- |
 | D1 | Launch v1 date: keep Dec 7 or move to Dec 14 | Dec 14 — V.3 to V.6 need about three weeks of evenings | **Dec 14** |
 | D2 | Headline A, B or C (7.4) | Test all three in the prototypes; pick after the 10-second tests | Open — after V.5 |
-| D3 | Portrait photo on the site | Optional; if used, one recent, natural photo in About, not the hero | **Optional, About only** |
+| D3 | Portrait photo on the site | Optional; if used, one recent, natural photo in About, not the hero | **Home hero (192 px) and About (640 px)**, WebP without metadata; the original stays out of the repository (changed on 2026-11-18, after the V.5 prototypes) |
 | D4 | Default theme | Follow the system setting | **Follows the system** |
 | D5 | Theme toggle | Only if the chosen direction needs it | **No toggle in v1** |
 | D6 | Contact: email + booking link, or also a form | Email + booking link; no form in v1 | **Email + booking link, no form** |
@@ -670,6 +683,8 @@ Decided on 2026-11-16 unless marked open.
 | D12 | First reader of the site | The direct buyer; vetted marketplaces after a first paid contract | **Direct buyer** |
 | D13 | Direction B in V.5 | Reduced: no dark-first full skin, no ⌘K | **Reduced** |
 | D14 | A fact for the CI and pull-request workflow that already exists | Yes, as a draft for Antony to approve | **Yes** |
+| D15 | Technology and language icons | None: a plain text list reads faster and needs no third-party artwork | **No icons** (2026-11-18) |
+| D16 | Direction after V.5 | One combined direction: B's header and panel, A's sections below | **Combined** (2026-11-18); recorded in ADR-0006 after the tests with real people |
 
 ## 15. Sources
 

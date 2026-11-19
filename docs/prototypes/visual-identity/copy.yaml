@@ -45,7 +45,7 @@ entries:
     state_label: Simulated replay · synthetic players
     pause: Pause replay
     host_label: {text: "Host · laptop", facts: [ui], source: work_quizlive}
-    player_label: {text: "Player · Priya's phone", facts: [ui], source: work_quizlive}
+    player_label: {text: "Player · Kofi's phone", facts: [ui], source: work_quizlive}
     log_title: {text: What the server sent, facts: [ui], source: work_quizlive}
     log_caption:
       text: A simplified log of the messages in this replay.
@@ -99,9 +99,14 @@ entries:
       text: Watch a simulated game below.
       facts: [ui]
       source: home
+    # The offer is the first item of the availability line (home.md, section 1).
+    offer:
+      text: Remote contract work
+      facts: [profile.availability]
+      source: home
     location:
-      text: "Curitiba, Brazil · Remote contract work · English: full professional proficiency"
-      facts: [profile.location, profile.availability, skills-language-english]
+      text: "Curitiba, Brazil · English: full professional proficiency"
+      facts: [profile.location, skills-language-english]
       source: home
     availability:
       text: >-
@@ -155,7 +160,7 @@ entries:
       facts: [skills-ai-assisted-workflow]
       source: home
     how_checks:
-      text: Automated checks run before every commit.
+      text: On this site, automated checks run before every commit.
       facts: [skills-ai-assisted-workflow]
       source: home
     how_prs:
@@ -166,12 +171,12 @@ entries:
       source: home
     how_ci:
       text: >-
-        Every pull request runs a CI pipeline: lint, strict type checks,
-        security scans, and tests with a coverage gate.
+        Every pull request on this site runs a CI pipeline: lint, strict type
+        checks, security scans, and tests with a coverage gate.
       facts: [skills-ci-pipeline]
       source: home
     how_adrs:
-      text: Non-obvious decisions are recorded as ADRs.
+      text: This site's non-obvious decisions are recorded as ADRs.
       facts: [skills-ai-assisted-workflow]
       source: home
     how_lifecycle:
@@ -221,6 +226,34 @@ entries:
       facts: [ui]
       source: home
     resume_pdf: Download my résumé (PDF)
+
+  # V.6 round 2 (home.md, section 3): rendered only by round-2 directions (build.py
+  # ROUND2_GROUP). "See the code" waits for the public repository (D8) and has no entry
+  # yet. The portrait has empty alt text (home.md, section 1), so it needs no entry.
+  home_round2:
+    cs50_name:
+      text: CS50 final projects
+      facts: [education-cs50-final-projects]
+      source: home
+    cs50_status:
+      text: Coursework
+      facts: [education-cs50-final-projects]
+      source: home
+    cs50_what:
+      text: >-
+        Final projects from three Harvard CS50 courses: a car marketplace in
+        Flask, a Python command-line tool with tests and PDF export, and a
+        Django chatbot on the OpenAI API.
+      facts:
+        - education-cs50-final-projects
+        - education-cs50x
+        - education-cs50p
+        - education-cs50w
+      source: home
+    cs50_link:
+      text: Read about the courses
+      facts: [ui]
+      source: home
 
   case:
     title:
@@ -407,6 +440,11 @@ entries:
         not connect to a QuizLive server. It is not a live demo.
       facts: [ui]
       source: work_quizlive
+    # work-quizlive.md cites [projects.quizlive.stack]: QuizLive's own front end uses DaisyUI.
+    limits_screens:
+      text: Its screens are redrawn for this page and are not QuizLive's own interface.
+      facts: [projects.quizlive.stack]
+      source: work_quizlive
     built_h2: {text: How it was built, facts: [ui], source: work_quizlive}
     built_stack_label: {text: "Stack:", facts: [ui], source: work_quizlive}
     quizlive_stack: {verbatim: projects.quizlive.stack}
@@ -435,7 +473,9 @@ replay:
   pin: PIN 000 000
   seconds: 20
   players: [Ines, Tomas, Priya, Kofi, Lena]
-  player_view: Priya
+  # The player pane follows Kofi; his choices, one per question (home.md).
+  player_view: Kofi
+  choices: [Django, Python, GitHub]
   questions:
     - text: Which of these is a Python web framework?
       options: [React, Django, Rails, Laravel]
@@ -509,6 +549,7 @@ interface:
     title: Prototype controls
     note: Not part of the page. Hidden in screenshots and excluded from the page weight.
     direction: Direction
+    combined: Combined (round two)
     a: A · Drawing sheet
     b: B · Product console
     c: C · Editorial

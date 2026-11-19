@@ -1,0 +1,33 @@
+{% comment %} Combined (V.6 round 2): B's hero and proof panel, made lighter, over A's sections.
+   Line 1 is who: the portrait, the name and the headline, the bridge under it.
+   Line 2, set apart, is how to reach him: the offer and hours, the actions, the location. Then
+   the replay with the host on a laptop, the player on a phone and the server log beside them;
+   below it A's ruled sections with more air, and A's title block as the footer. {% endcomment %}
+{% include "parts/head.html" with title=meta.title description=meta.description %}
+<body class="dir-combined page-home">
+{% include "parts/header.html" %}
+<main id="main" class="page sheet">
+  <section class="hero" aria-labelledby="hero-name">
+    <div class="hero-id">
+      {% include "parts/home.html#hero-photo" %}
+      {% include "parts/home.html#hero-name" %}
+      {% include "parts/home.html#hero-headline" %}
+    </div>
+    <div class="hero-reach">
+      {% include "parts/home.html#availability" %}
+      {% include "parts/home.html#hero-actions" %}
+      {% include "parts/home.html#hero-location" %}
+    </div>
+    <div class="hero-proof">
+      {% include "parts/home-panel.html" %}
+    </div>
+  </section>
+  {% include "parts/home.html#work" %}
+  {% include "parts/home.html#how" %}
+  {% include "parts/home.html#background" %}
+  {% include "parts/home.html#work-with-me" %}
+</main>
+{% include "parts/footer.html" %}
+{% include "parts/toolbar.html" %}
+</body>
+</html>

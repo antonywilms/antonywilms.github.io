@@ -64,6 +64,9 @@ inside the sRGB gamut, so no browser gamut-maps them differently.
 | `accent-on` | `oklch(0.988 0.004 85)` `#fcfbf8` | `oklch(0.205 0.03 255)` `#0e1825` | Text on the accent |
 | `focus` | `var(--color-accent)` | (follows the accent) | `:focus-visible` outline |
 | `correct` | `oklch(0.48 0.11 150)` `#246e3a` | `oklch(0.78 0.12 150)` `#7ccd8e` | Demo: correct answer (with ✓ and the word) |
+| `correct-fill` | `oklch(0.86 0.08 150)` `#ace0b6` | `oklch(0.38 0.08 150)` `#1d4e2b` | Demo (V.6 round 2): fill of the revealed right option. A tint, never the only mark: the option keeps its `correct` edge, the ✓ and the word |
+| `correct-on` | `oklch(0.3 0.07 150)` `#0d371a` | `oklch(0.95 0.03 150)` `#e1f5e4` | Text on `correct-fill` (the option name and "✓ Correct") |
+| `choice` | `var(--color-ink)` | (follows `ink`) | Demo (V.6 round 2): 2 px edge of the player's own option, so "chosen" and "correct" stay apart on the same option |
 | `incorrect` | `oklch(0.47 0.1 15)` `#8a4148` | `oklch(0.76 0.07 10)` `#d99fa7` | Demo: wrong answer (with ×, the word and a line-through) |
 | `pending` | `oklch(0.5 0.1 70)` `#875814` | `oklch(0.8 0.1 80)` `#e0b771` | Demo: waiting, timer running (with … and the word) |
 | `live` | = accent | = accent | State label for a real, connected demo (F4 only) |
@@ -109,7 +112,8 @@ change to `line-strong`, `inset` or `surface` that drops them under 3:1 fails th
 
 | State | Colour | Also carried by |
 | --- | --- | --- |
-| Correct | `correct` | ✓ glyph (hidden from screen readers) + the word "Correct" |
+| Correct | `correct` (and, from V.6 round 2, the `correct-fill` tint on the revealed option) | ✓ glyph (hidden from screen readers) + the word "Correct"; on an option also its `correct` edge |
+| The player's choice (round 2) | `choice` (= ink) | A 2 px edge instead of 1 px and the words "Your answer", before and after the reveal ("✓ Correct · Your answer" when the choice is right) |
 | Wrong | `incorrect` | × (U+00D7) + the word "Wrong" + line-through on the option |
 | Waiting / timer running | `pending` | … + the words ("Waiting · 3 of 5 answered") + the timer value |
 | Simulated replay | `replay` (ink) | Dashed border, hollow dot, the words "Simulated replay · synthetic players" |
@@ -462,6 +466,23 @@ components, graphical objects and the focus indicator.
 | `live-rule/surface` | UI | live label edge on `surface` | 5.61:1 | 6.23:1 | 3:1 |
 | `ink-rule/surface` | graphic | callout balloon edge on `surface` | 15.47:1 | 13.32:1 | 3:1 |
 | `log-key-rule/canvas` | graphic | key log entry rule on `canvas` | 5.34:1 | 6.77:1 | 3:1 |
+| `correct-on/correct-fill` | text | option name and "✓ Correct" on the revealed option (V.6 round 2) | 8.93:1 | 8.44:1 | 4.5:1 |
+| `correct/surface` | UI | edge of the revealed option against the laptop and phone screens | 6.03:1 | 8.59:1 | 3:1 |
+| `correct/correct-fill` | UI | edge of the revealed option against its own fill | 4.19:1 | 5.04:1 | 3:1 |
+| `choice/surface` | UI | the player's choice edge against the phone screen | 15.47:1 | 13.32:1 | 3:1 |
+| `choice/canvas` | UI | the player's choice edge against an unfilled option | 14.73:1 | 14.48:1 | 3:1 |
+| `choice/correct-fill` | UI | the player's choice edge on the revealed option | 10.74:1 | 7.82:1 | 3:1 |
+
+**The fill is not the edge (V.6 round 2).** `correct-fill` against the surfaces around it is
+1.37:1 on `canvas` and 1.44:1 on `surface` (light), 1.85:1 and 1.70:1 (dark): under 3:1, so the
+fill alone would not satisfy WCAG 1.4.11. It is never alone: the revealed option carries the ✓
+glyph and the word "Correct", and normally its `correct` edge (the two `correct/*` UI rows above).
+When the revealed option is also the player's own choice, the 2 px `choice` edge replaces the
+`correct` edge; there the option is marked by the fill, "✓ Correct" and "Your answer" (the words
+carry it; the `choice/correct-fill` row is the edge's contrast). The 2 px `choice` edge is a 1 px
+wider border with 1 px less padding, so marking the choice moves nothing.
+These rows are in `docs/prototypes/visual-identity/contrast-pairs.json` (direction `combined`) and
+pass `measure-contrast.mjs`; they are not yet in the specimen's `data-pair` set.
 
 Lowest: light `line-strong/inset` 3.34:1 (needs 3); dark `line-strong/surface` 3.55:1 (needs 3).
 Lowest text pair: light `accent/inset` 4.93:1; dark `accent/surface` 6.23:1. Not measured as

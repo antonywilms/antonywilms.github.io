@@ -30,6 +30,19 @@
     ["focus", "inset", "ui", "focus ring around the player well"]
   ],
   "directions": {
+    "combined": [
+      ["muted", "canvas", "text", "title-block labels, the bridge under the headline"],
+      ["ink", "canvas", "text", "title-block values, mono section labels"],
+      ["line-strong", "canvas", "ui", "title-block border"],
+      ["correct-on", "correct-fill", "text", "the revealed right option: its name and the ✓ Correct mark"],
+      ["correct", "surface", "ui", "edge of the right option against the laptop and phone screens"],
+      ["correct", "correct-fill", "ui", "edge of the right option against its own fill"],
+      ["choice", "surface", "ui", "the player's choice edge (2 px) against the phone screen"],
+      ["choice", "canvas", "ui", "the player's choice edge against an unfilled option"],
+      ["choice", "correct-fill", "ui", "the player's choice edge on the right option"],
+      ["line-strong", "surface", "ui", "laptop and phone frames against the panel"],
+      ["line-strong", "inset", "ui", "laptop and phone frames against their bezel"]
+    ],
     "a-drawing-sheet": [
       ["muted", "canvas", "text", "title-block labels"],
       ["ink", "canvas", "text", "title-block values, mono section labels"],

@@ -29,9 +29,12 @@
   applyTheme(store.get("proto.theme"));
   html.classList.toggle("proto-hide-drafts", store.get("proto.drafts") === "hide");
 
+  // The page's own default: the variant the server rendered visible (build.py names it per
+  // direction). Read once, before any choice is applied.
+  let pageDefault = "a";
   const applyHeadline = (value) => {
     const variants = [...document.querySelectorAll("[data-headline]")];
-    const chosen = variants.some((node) => node.dataset.headline === value) ? value : "a";
+    const chosen = variants.some((node) => node.dataset.headline === value) ? value : pageDefault;
     variants.forEach((node) => {
       node.hidden = node.dataset.headline !== chosen;
     });
@@ -53,7 +56,10 @@
   };
 
   document.addEventListener("DOMContentLoaded", () => {
-    const headline = applyHeadline((store.get("proto.headline") || "a").toLowerCase());
+    // A valid stored choice wins; a missing or unknown one falls back to the page's default.
+    const shown = document.querySelector("[data-headline]:not([hidden])");
+    if (shown) pageDefault = shown.dataset.headline;
+    const headline = applyHeadline((store.get("proto.headline") || pageDefault).toLowerCase());
     if (document.querySelector("[data-headline]")) wire("headline", headline, applyHeadline);
     wire("theme", store.get("proto.theme") || "system", applyTheme);
 

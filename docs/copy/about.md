@@ -13,7 +13,9 @@ brackets, `[ui]` for interface text, "render verbatim" means the page reads the 
 ## 0. Intro
 
 - `<h1>`: "About" [ui]
-- Portrait photo (the same photo as at the top of Home): alt text "Antony Wilms" [profile.name]
+- Portrait photo (the same photo as at the top of Home, at 640 px): alt text "Antony Wilms"
+  [profile.name] if it stands apart from the name; empty alt text (`alt=""`) if the `<h1>` with the
+  name sits right beside it, as on Home. [ui]
 - "I am a Python/Django developer, and I build real-time web apps." [profile.headline]
 - "I have worked in mechanical product development since 2011." [career-product-development-since-2011]
 - "I live in Curitiba, Brazil, and I am available for remote contract work." [profile.location, profile.availability]

@@ -20,14 +20,14 @@ it. Placeholders in braces are filled by the server.
 
 ## 1. Hero
 
-- Portrait photo, beside the name: alt text "Antony Wilms" [profile.name]
+- Portrait photo, beside the name: empty alt text (`alt=""`). The `<h1>` right after it already
+  says the name, so a screen reader does not read it twice. [ui]
 - `<h1>`: "Antony Wilms" [profile.name]
 - Headline: render `profile.headline` verbatim (variant A). Variants B and C (plan 7.4) appear only
   in the prototype toolbar until Antony approves one. [profile.headline]
 - Bridge to the replay, right under the headline, one line at 390 px: "Watch a simulated game
   below." [ui]
-- Location: "Curitiba, Brazil · Remote contract work · English: full professional proficiency"
-  [profile.location, profile.availability, skills-language-english]
+- Offer, first item of the availability line: "Remote contract work" [profile.availability]
 - Availability line (server-rendered; US hours computed for today's date with `zoneinfo`):
   "Mon–Fri, 18:00–00:00 Brasília (UTC-3) · today {us_eastern_hours} ET / {us_pacific_hours} PT ·
   up to 20 h a week" [profile.availability]
@@ -37,14 +37,16 @@ it. Placeholders in braces are filled by the server.
 - Primary action: "Email me" → `mailto:{contact_email}` [ui]
 - Secondary action: "Book a call" → `{booking_url}` [ui]
 - Text links: "GitHub" → `{github_url}` · "LinkedIn" → `{linkedin_url}` [ui]
+- Location, after the actions: "Curitiba, Brazil · English: full professional proficiency"
+  [profile.location, skills-language-english]
 
 ## 2. Proof panel (QuizLive replay)
 
-- State label, level with the headline: "Simulated replay · synthetic players" [ui]
+- State label, first in the panel header: "Simulated replay · synthetic players" [ui]
 - Panel heading: "QuizLive — a real-time quiz app" [quizlive-what]
 - Panel content: question, timer, answers arriving, leaderboard — from the synthetic script below.
   No quiz title.
-- Pane labels: "Host · laptop" and "Player · Priya's phone" [ui]
+- Pane labels: "Host · laptop" and "Player · Kofi's phone" [ui]
 - Controls: "Pause replay" / "Play replay" [ui]
 - Caption: "In QuizLive, the server runs the timer and scores each answer. It never sends the
   correct answer to a player's browser before the reveal." [quizlive-server-authority]
@@ -83,12 +85,14 @@ it. Placeholders in braces are filled by the server.
 - The process first, then the career. One habit per sentence.
 - "I build this site with Claude Code, an AI coding assistant, and I approve each plan before work
   starts." [skills-ai-assisted-workflow]
-- "Automated checks run before every commit." [skills-ai-assisted-workflow]
+- "On this site, automated checks run before every commit." [skills-ai-assisted-workflow]
 - "After the initial setup, changes to this site go through short-lived branches and pull
   requests." [skills-pr-workflow]
-- "Every pull request runs a CI pipeline: lint, strict type checks, security scans, and tests with
-  a coverage gate." [skills-ci-pipeline]
-- "Non-obvious decisions are recorded as ADRs." [skills-ai-assisted-workflow]
+- "Every pull request on this site runs a CI pipeline: lint, strict type checks, security scans,
+  and tests with a coverage gate." [skills-ci-pipeline]
+- "This site's non-obvious decisions are recorded as ADRs." [skills-ai-assisted-workflow]
+- Every process sentence names this site, so no reader takes it to describe QuizLive, which has
+  no automated test suite yet.
 - "At Electrolux Group, I manage the new-product development lifecycle." [career-electrolux-scope]
 - "I coordinate engineering changes across multiple plants with Manufacturing, Quality, Purchasing
   and Design." [career-electrolux-scope]
@@ -134,6 +138,8 @@ them, and each has exactly one right option.
 - Game PIN shown on the host screen: "PIN 000 000" (an obviously fake PIN)
 - Timer per question: 20 s
 - Players: Ines, Tomas, Priya, Kofi, Lena
+- The player pane follows Kofi, so it shows one right answer and two wrong ones. His choices:
+  Q1 "Django", Q2 "Python", Q3 "GitHub".
 
 | # | Question | Options (correct in bold) |
 | --- | --- | --- |
@@ -159,8 +165,9 @@ Leaderboard after each question (invented points; a faster right answer earns mo
 | Q2 | Priya 1,750 | Tomas 850 | Ines 800 | Kofi 700 | Lena 650 |
 | Q3 | Priya 2,600 | Tomas 1,650 | Ines 1,550 | Kofi 700 | Lena 650 |
 
-"What the server sent" log, one cycle per question (shown on `/work/quizlive`; plain words, not
-QuizLive's message format):
+"What the server sent" log, one cycle per question (shown on `/work/quizlive` and in the Home
+panel, beside the host from 1152 px and below it on narrower screens; plain words, not QuizLive's
+message format):
 
 1. "Question 1 sent to 5 players — 4 options, no correct answer"
 2. "Timer started on the server — 20 s"

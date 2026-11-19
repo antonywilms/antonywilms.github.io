@@ -1,0 +1,22 @@
+{% comment %} Combined (V.6 round 2), case study: A's ruled sheet with more air; the replay as on Home,
+   the host on a laptop, the player on a phone and "What the server sent" beside them in one
+   line at 1440 px. {% endcomment %}
+{% include "parts/head.html" with title=meta.title description=meta.description %}
+<body class="dir-combined page-case">
+{% include "parts/header.html" %}
+<main id="main" class="page sheet">
+  {% include "parts/case.html#title" %}
+  {% include "parts/case.html#problem" %}
+  {% include "parts/case.html#role" %}
+  {% include "parts/case.html#replay" %}
+  {% include "parts/case.html#architecture" %}
+  {% include "parts/case.html#decisions" %}
+  {% include "parts/case.html#limits" %}
+  {% include "parts/case.html#built" %}
+  {% include "parts/case.html#next" %}
+  {% include "parts/case.html#links" %}
+</main>
+{% include "parts/footer.html" %}
+{% include "parts/toolbar.html" %}
+</body>
+</html>

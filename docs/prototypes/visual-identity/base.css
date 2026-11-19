@@ -457,9 +457,10 @@ html {
 
 .ql-option {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: calc(var(--spacing) * 2);
+  gap: 0 calc(var(--spacing) * 2);
   min-height: calc(var(--spacing) * 10);
   border: var(--rule) solid var(--color-line);
   border-radius: var(--radius-sm);
@@ -485,6 +486,18 @@ html {
 .ql-mark-mine {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
+}
+
+/* Two marks on one option ("✓ Correct · Your answer"): the name keeps the left, the marks
+   stay together on the right (or wrap together under the name on a narrow screen). */
+.ql-option > [data-ql="option-text"] {
+  margin-inline-end: auto;
+}
+
+.ql-mark + .ql-mark::before {
+  content: "\00B7" / "";
+  margin-inline-end: calc(var(--spacing) * 2);
+  color: var(--color-muted);
 }
 
 .ql-board {

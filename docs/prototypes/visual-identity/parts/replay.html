@@ -1,15 +1,17 @@
 {% comment %} The replay's panes. build.py renders the final state here, so the page is complete without
    script; demo.js re-renders the same elements from assets/replay-data.js (data-ql hooks).
    Answer marks exist only where they apply ("Correct" on the right option, "Your answer" on
-   the player's choice): without CSS nothing false is shown. {% endcomment %}
+   the player's choice, both when the choice is right): without CSS nothing false is shown. With dir.devices the host's and the
+   player's screens sit in a laptop and a phone frame (device, device-screen); the frames are
+   CSS only. {% endcomment %}
 
 {% partialdef correct-mark %}<span class="outcome outcome-correct ql-mark" data-ql="mark-correct"><span aria-hidden="true">✓</span> {{ ui.replay.correct }}</span>{% endpartialdef %}
 
 {% partialdef mine-mark %}<span class="ql-mark ql-mark-mine" data-ql="mark-mine">{{ ui.replay.your_answer }}</span>{% endpartialdef %}
 
 {% partialdef host-screen %}
-<div class="ql-pane ql-host">
-  <p class="ql-pane-label{% if dir.annotate %} annotation{% endif %}">{{ c.shared.host_label }}</p>
+<div class="ql-pane ql-host"{% if dir.devices %} role="group" aria-labelledby="host-label"{% endif %}>
+  <p class="ql-pane-label{% if dir.annotate %} annotation{% endif %}"{% if dir.devices %} id="host-label"{% endif %}>{{ c.shared.host_label }}</p>{% if dir.devices %}<div class="device device-laptop"><div class="device-screen">{% endif %}
   <div class="ql-meta">
     <dl class="kv ql-kv">
       <div class="kv-item"><dt class="kv-key">{{ ui.replay.question }}</dt><dd class="kv-value" data-ql="label">{{ replay.final.label }}</dd></div>
@@ -34,26 +36,26 @@
     <tbody>
       {% for row in replay.final.rows %}<tr data-ql-row><td class="ql-rank">{{ row.rank }}</td><th scope="row" class="ql-name" data-ql="name">{{ row.name }}</th><td><span class="outcome ql-result {{ row.result.cls }}" data-ql="result"><span aria-hidden="true" data-ql="glyph">{{ row.result.glyph }}</span> <span data-ql="text">{{ row.result.text }}</span></span></td><td class="ql-num readout" data-ql="points">{{ row.points }}</td></tr>{% endfor %}
     </tbody>
-  </table>
+  </table>{% if dir.devices %}</div></div>{% endif %}
 </div>
 {% endpartialdef %}
 
 {% partialdef player-screen %}
-<div class="ql-pane ql-player">
-  <p class="ql-pane-label{% if dir.annotate %} annotation{% endif %}">{{ c.shared.player_label }}</p>
+<div class="ql-pane ql-player"{% if dir.devices %} role="group" aria-labelledby="player-label"{% endif %}>
+  <p class="ql-pane-label{% if dir.annotate %} annotation{% endif %}"{% if dir.devices %} id="player-label"{% endif %}>{{ c.shared.player_label }}</p>{% if dir.devices %}<div class="device device-phone"><div class="device-screen">{% endif %}
   <dl class="kv ql-kv">
     <div class="kv-item"><dt class="kv-key">{{ ui.replay.question }}</dt><dd class="kv-value" data-ql="label">{{ replay.final.label }}</dd></div>
   </dl>
   <div class="ql-device">
     <p class="ql-question ql-question-sm" data-ql="question">{{ replay.final.question }}</p>
     <ol class="ql-options ql-options-player" role="list" data-ql-options="player">
-      {% for option in replay.final.options %}<li class="ql-option{% if option.correct %} is-correct{% endif %}{% if option.mine %} is-mine{% endif %}"><span data-ql="option-text">{{ option.text }}</span>{% if option.correct %}{% partial correct-mark %}{% elif option.mine %}{% partial mine-mark %}{% endif %}</li>{% endfor %}
+      {% for option in replay.final.options %}<li class="ql-option{% if option.correct %} is-correct{% endif %}{% if option.mine %} is-mine{% endif %}"><span data-ql="option-text">{{ option.text }}</span>{% if option.correct %}{% partial correct-mark %}{% endif %}{% if option.mine %}{% partial mine-mark %}{% endif %}</li>{% endfor %}
     </ol>
     <p class="outcome ql-status {{ replay.final.player.status.cls }}" data-ql="player-status"><span aria-hidden="true" data-ql="glyph">{{ replay.final.player.status.glyph }}</span> <span data-ql="text">{{ replay.final.player.status.text }}</span></p>
     <dl class="kv ql-points">
       <div class="kv-item"><dt class="kv-key">{{ ui.replay.points }}</dt><dd class="kv-value readout" data-ql="player-points">{{ replay.final.player.points }}</dd></div>
     </dl>
-  </div>
+  </div>{% if dir.devices %}</div></div>{% endif %}
 </div>
 {% endpartialdef %}
 

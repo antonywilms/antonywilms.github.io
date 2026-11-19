@@ -2,7 +2,17 @@
    reading order: label, heading and the replay controls (so whoever sees the motion can stop
    it at once), the host screen, the caption and the way to the case study, then the player
    screen and the server log. Each direction places the slots with its own grid (style.css);
-   the order never changes. Plays when it comes into view. {% endcomment %}
+   the order never changes. Round-2 directions put the caption after the log instead, so on a
+   phone it follows all three panes and at 1440 px it reads after the row of three. Plays when
+   it comes into view. {% endcomment %}
+{% partialdef foot %}
+  <div class="ql-panel-footer ql-slot-foot">
+    <div class="ql-caption">
+      <p>{{ c.home.panel_server }}</p>
+    </div>
+    <p class="ql-action"><a href="{{ links.work }}" class="link link-tap">{{ c.home.panel_action }}</a></p>
+  </div>
+{% endpartialdef %}
 <section class="panel ql-panel ql-panel-home" aria-labelledby="panel-heading" data-ql-replay data-autoplay="visible">
   <div class="panel-header ql-panel-header ql-slot-head">
     {% include "parts/replay.html#state-label" %}
@@ -12,17 +22,13 @@
   <div class="ql-slot ql-slot-host">
     {% include "parts/replay.html#host-screen" %}
   </div>
-  <div class="ql-panel-footer ql-slot-foot">
-    <div class="ql-caption">
-      <p>{{ c.home.panel_server }}</p>
-    </div>
-    <p class="ql-action"><a href="{{ links.work }}" class="link link-tap">{{ c.home.panel_action }}</a></p>
-  </div>
+{% if not dir.round2 %}{% partial foot %}{% endif %}
   <div class="ql-slot ql-slot-player">
     {% include "parts/replay.html#player-screen" %}
   </div>
   <div class="ql-slot ql-slot-log">
     {% include "parts/replay.html#server-log" %}
   </div>
+{% if dir.round2 %}{% partial foot %}{% endif %}
   {% include "parts/replay.html#live" %}
 </section>

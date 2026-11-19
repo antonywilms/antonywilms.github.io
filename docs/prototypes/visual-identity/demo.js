@@ -86,11 +86,14 @@
     return mark;
   };
 
-  const setMark = (item, kind) => {
-    const current = item.querySelector('[data-ql^="mark-"]');
-    if (current && current.dataset.ql === `mark-${kind}`) return;
-    current?.remove();
-    if (kind) item.append(makeMark(kind));
+  // An option carries the marks that apply, in this order: "correct", then "mine" (both when
+  // the player's choice is the right one), exactly as build.py renders them.
+  const setMarks = (item, kinds) => {
+    const current = [...item.querySelectorAll('[data-ql^="mark-"]')];
+    const wanted = kinds.map((kind) => `mark-${kind}`);
+    if (current.map((mark) => mark.dataset.ql).join() === wanted.join()) return;
+    current.forEach((mark) => mark.remove());
+    kinds.forEach((kind) => item.append(makeMark(kind)));
   };
 
   const timerText = (snap) => {
@@ -180,14 +183,14 @@
       if (host) {
         setText(host.querySelector('[data-ql="option-text"]'), option.text);
         host.classList.toggle("is-correct", option.correct);
-        setMark(host, option.correct ? "correct" : null);
+        setMarks(host, option.correct ? ["correct"] : []);
       }
       const player = el.playerOptions[i];
       if (player) {
         setText(player.querySelector('[data-ql="option-text"]'), option.text);
         player.classList.toggle("is-correct", option.correct);
         player.classList.toggle("is-mine", option.mine);
-        setMark(player, option.correct ? "correct" : option.mine ? "mine" : null);
+        setMarks(player, [...(option.correct ? ["correct"] : []), ...(option.mine ? ["mine"] : [])]);
       }
     });
     setText(el.caption, snap.caption);

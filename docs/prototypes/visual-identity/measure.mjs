@@ -24,7 +24,7 @@ const origin = process.env.ORIGIN ?? "http://127.0.0.1:8781";
 const base = `${origin}/docs/prototypes/visual-identity`;
 const shots = join(here, "screenshots");
 mkdirSync(shots, { recursive: true });
-const DIRS = ["a-drawing-sheet", "b-product-console", "c-editorial"];
+const DIRS = ["combined", "a-drawing-sheet", "b-product-console", "c-editorial"];
 const PAGES = { home: "index.html", case: "work-quizlive.html" };
 const RUNS = Number(process.env.RUNS ?? 5);
 // Waits, in milliseconds.
@@ -215,8 +215,8 @@ async function keyboard(url) {
 
 async function behaviour(url, isCase) {
   const out = {};
-  for (const width of [320, 360, 390]) {
-    const ctx = await context({ viewport: { width, height: 800 }, isMobile: true, reducedMotion: "reduce" });
+  for (const width of [320, 360, 390, 768, 1024, 1100]) {
+    const ctx = await context({ viewport: { width, height: 800 }, isMobile: width < 500, reducedMotion: "reduce" });
     const page = await ctx.newPage();
     await page.goto(url, { waitUntil: "load" });
     out[`overflow${width}`] = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -297,8 +297,8 @@ async function behaviour(url, isCase) {
   return out;
 }
 
-async function fold(url) {
-  const ctx = await context({ ...mobile, reducedMotion: "reduce" });
+async function fold(url, options = mobile) {
+  const ctx = await context({ ...options, reducedMotion: "reduce" });
   const page = await ctx.newPage();
   await page.goto(url, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
@@ -310,11 +310,20 @@ async function fold(url) {
     return {
       name: bottom(".hero-name"),
       headline: bottom(".hero-headline"),
-      availability: bottom(".hero-meta .avail"),
+      availability: bottom(".hero .avail"),
       emailMe: bottom(".hero-actions .btn-primary"),
       stateLabel: bottom(".ql-panel .state-label"),
       question: bottom('.ql-host [data-ql="question"]'),
       timer: bottom('.ql-host [data-ql="timer"]'),
+      // The host's and the player's screens and the log: whole in the first screen at 1440?
+      host: bottom(".ql-host"),
+      player: bottom(".ql-player"),
+      log: bottom(".ql-log .ql-log-scroll"),
+      panelTop: Math.round(document.querySelector(".ql-panel").getBoundingClientRect().top + scrollY),
+      columns: (() => {
+        const lefts = [".ql-host", ".ql-player", ".ql-log"].map((s) => Math.round(document.querySelector(s).getBoundingClientRect().left));
+        return new Set(lefts).size;
+      })(),
     };
   });
   await ctx.close();
@@ -385,7 +394,10 @@ async function main() {
       }
       r.keyboard = await keyboard(url);
       Object.assign(r, await behaviour(url, page === "case"));
-      if (page === "home") r.fold = await fold(url);
+      if (page === "home") {
+        r.fold = await fold(url);
+        r.fold1440 = await fold(url, desktop);
+      }
       if (!process.env.NO_SHOTS) r.screenshots = await screenshots(url, slug, page);
     }
   }

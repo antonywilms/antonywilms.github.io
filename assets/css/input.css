@@ -130,6 +130,15 @@
   --color-accent-on: oklch(0.988 0.004 85);
   --color-focus: var(--color-accent);
   --color-correct: oklch(0.48 0.11 150);
+  /*
+   * V.6 round 2: the revealed right option is filled, not only outlined. The fill is a tint,
+   * never the only mark: the option keeps its `correct` edge, the ✓ glyph and the word.
+   * `correct-on` is the text on the fill. `choice` edges the player's own option (2 px), so
+   * "chosen" and "correct" stay apart when they fall on the same option.
+   */
+  --color-correct-fill: oklch(0.86 0.08 150);
+  --color-correct-on: oklch(0.3 0.07 150);
+  --color-choice: var(--color-ink);
   --color-incorrect: oklch(0.47 0.1 15);
   --color-pending: oklch(0.5 0.1 70);
   --color-live: var(--color-accent);
@@ -238,6 +247,8 @@
     --color-accent-strong: oklch(0.79 0.12 42);
     --color-accent-on: oklch(0.205 0.03 255);
     --color-correct: oklch(0.78 0.12 150);
+    --color-correct-fill: oklch(0.38 0.08 150);
+    --color-correct-on: oklch(0.95 0.03 150);
     --color-incorrect: oklch(0.76 0.07 10);
     --color-pending: oklch(0.8 0.1 80);
     --color-selection: oklch(0.38 0.07 40);

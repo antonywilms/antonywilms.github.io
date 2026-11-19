@@ -4,17 +4,29 @@
 <h1 class="hero-name" id="hero-name">{{ c.home.h1 }}</h1>
 {% endpartialdef %}
 
+{% comment %} The portrait beside the name (round 2). Explicit size, so nothing moves when it loads.
+   Empty alt text: the <h1> right after it says the name (home.md, section 1). Not lazy: it is
+   in the first screen. {% endcomment %}
+{% partialdef hero-photo %}
+<img class="hero-photo" src="{{ static }}img/antony-192.webp" width="192" height="192" alt="" decoding="async">
+{% endpartialdef %}
+
+{% comment %} The variant named by the direction (dir.headline) is visible; the toolbar switches. {% endcomment %}
 {% partialdef hero-headline %}
 <div class="hero-headline">
-  <p data-headline="a">{{ c.home.headline_a }}</p>
-  {% if c.home.headline_b %}<p data-headline="b" hidden>{{ c.home.headline_b }}</p>{% endif %}
-  {% if c.home.headline_c %}<p data-headline="c" hidden>{{ c.home.headline_c }}</p>{% endif %}
+  <p data-headline="a"{% if dir.headline != "a" %} hidden{% endif %}>{{ c.home.headline_a }}</p>
+  {% if c.home.headline_b %}<p data-headline="b"{% if dir.headline != "b" %} hidden{% endif %}>{{ c.home.headline_b }}</p>{% endif %}
+  {% if c.home.headline_c %}<p data-headline="c"{% if dir.headline != "c" %} hidden{% endif %}>{{ c.home.headline_c }}</p>{% endif %}
   {% if c.home.bridge %}<p class="hero-bridge">{{ c.home.bridge }}</p>{% endif %}
 </div>
 {% endpartialdef %}
 
 {% partialdef availability %}
-<ul class="kv avail" role="list">{% for part in c.home.availability_parts %}<li class="kv-item"><span class="kv-value">{{ part }}</span></li>{% endfor %}</ul>
+<ul class="kv avail" role="list">{% if c.home.offer %}<li class="kv-item"><span class="kv-value">{{ c.home.offer }}</span></li>{% endif %}{% for part in c.home.availability_parts %}<li class="kv-item"><span class="kv-value">{{ part }}</span></li>{% endfor %}</ul>
+{% endpartialdef %}
+
+{% partialdef hero-location %}
+<p class="hero-location">{{ c.home.location }}</p>
 {% endpartialdef %}
 
 {% partialdef hero-meta %}
@@ -55,6 +67,18 @@
         <p class="work-link"><a href="{{ links.work }}" class="link link-tap">{{ c.home.work_link }}</a></p>
       </div>
     </article>
+    {% if dir.round2 and c.home_round2.cs50_name %}
+    <article class="work-row work-row-short" aria-labelledby="work-cs50">
+      <div class="work-row-head">
+        <h3 class="work-name" id="work-cs50">{{ c.home_round2.cs50_name }}</h3>
+        <p class="work-status{% if dir.status_chip %} chip{% endif %}">{{ c.home_round2.cs50_status }}</p>
+      </div>
+      <div class="work-row-body">
+        <p>{{ c.home_round2.cs50_what }}</p>
+        <p class="work-link">{% include "parts/action.html" with target=targets.cs50 text=c.home_round2.cs50_link kind="link link-tap" %}</p>
+      </div>
+    </article>
+    {% endif %}
     {% if c.home.nutriapp_name %}
     <article class="work-row" aria-labelledby="work-nutriapp">
       <div class="work-row-head">

@@ -44,7 +44,7 @@ V.3 script for the QuizLive case study (plan section 7.3), revised in V.6 copy r
 - State label: "Simulated replay · synthetic players" [ui]
 - Two clients side by side, each with a visible label:
   - "Host · laptop" — question, timer, number of answers, leaderboard [ui]
-  - "Player · Priya's phone" — the four options, then her result [ui]
+  - "Player · Kofi's phone" — the four options, then his result [ui]
 - Beside them, the log titled "What the server sent", in plain words (script in `home.md`,
   section "Synthetic replay content"). [ui]
 - Log caption: "A simplified log of the messages in this replay." [ui]
@@ -131,6 +131,8 @@ V.3 script for the QuizLive case study (plan section 7.3), revised in V.6 copy r
 - "QuizLive is not deployed, and it has no automated test suite yet." [quizlive-how-built]
 - "The replay on this page is scripted, with invented players, and it does not connect to a
   QuizLive server. It is not a live demo." [ui]
+- "Its screens are redrawn for this page and are not QuizLive's own interface."
+  [projects.quizlive.stack]
 
 ## 7. How it was built
 
