@@ -24,6 +24,8 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 - Six facts about the 2026 QuizLive rebuild (role, game state in PostgreSQL, two trade-offs, how it was built, next steps), written from its repository and approved by Antony; the case-study copy cites them.
 - V.4 visual identity base: colour, type, spacing and motion tokens in `assets/css/input.css` for light and dark; self-hosted subsets of IBM Plex Sans and IBM Plex Mono with metric-matched fallbacks; an SVG monogram and favicon; `docs/design-system.md` with the contrast table (32 pairs, both themes) and a static specimen page with screenshots; section 8 of the plan rewritten as the decided brief.
 - V.5 prototypes in `docs/prototypes/visual-identity/`: three directions (drawing sheet, reduced product console, editorial), each with the home page and the QuizLive case study, rendered by a generator that only accepts reviewed copy backed by approved facts; a scripted replay with invented players; measurements and screenshots in the folder's README. The generator's guarantees are tested in pytest and its `--check` runs in `scripts/check.py` and CI.
+- ADR-0006 (visual identity): the combined direction, the tokens, IBM Plex as AW Sans and AW Mono under the OFL, no icons; V.6 is closed, and the tests with three real people and Safari move to F3 on the final domain.
+- Social card (1200 × 630) and favicon fallbacks (ICO 16/32/48, PNG 32, 180, 192 and 512), generated from the tokens and the approved `profile` facts by `docs/design-system/raster-assets.mjs`; V.7 adds the tags that use them.
 
 ### Changed
 

@@ -6,6 +6,11 @@ of it and may vary only what section 12 allows. Tokens live in
 [`design-system/specimen.html`](design-system/specimen.html) (run `npm run build:css` first, then
 open the file in a Chromium-based browser).
 
+V.6 chose the combined direction of prototype round 2;
+[ADR-0006](adr/0006-visual-identity.md) records it with these tokens, the fonts and their
+licences. Section 12 and the V.5 notes below stay as the record of how the directions were set
+up.
+
 ## 1. Position
 
 The site should read as precise engineering work with a real origin, not as a template. Character
@@ -23,6 +28,9 @@ build data), because that is where an engineer's habit of labelling parts carrie
 | `static/fonts/LICENSE-IBM-Plex-Sans.txt`, `LICENSE-IBM-Plex-Mono.txt` | SIL Open Font License 1.1, verbatim from the packages (line endings normalised to LF) |
 | `static/favicon.svg` | Monogram on a tile, follows the colour scheme |
 | `static/img/monogram.svg` | Monogram without a tile, accent crossbar, view box cropped to cap and base lines |
+| `static/favicon.ico`, `static/img/favicon-32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` | Raster fallbacks of the favicon (V.6, section 8) |
+| `static/img/social-card.png` | The 1200 × 630 social card (V.6, section 8) |
+| `docs/design-system/raster-assets.mjs` | Generates the six raster files above from the facts, the tokens, the roman font and the two SVGs |
 | `templates/base.html` | Preloads `aw-sans-roman.woff2` and links the favicon |
 | `docs/design-system/specimen.html` + `specimen.css` | Static specimen; every contrast pair is a measurable element |
 
@@ -369,10 +377,97 @@ depend on any font.
 - Do not rotate, outline, animate or recolour it outside the tokens. SVG files cannot read CSS
   custom properties, so the hex values in them mirror the tokens; change both together.
 
-**Deferred until V.6 chooses a direction:** PNG and ICO fallbacks (Safari and some feed readers
-ignore SVG favicons) and the 1200 × 630 social card. The card's composition, and whether the tile
-is used at all, depend on the direction; producing raster files now would mean producing them
-twice, and rasterising needs a tool decision that should not add a dependency in V.4.
+### 8.1 Raster fallbacks and the social card (V.6)
+
+Deferred in V.4 until a direction was chosen; made on 2026-11-18, after ADR-0006. Safari and
+some feed readers ignore SVG favicons, and social platforms need a bitmap.
+
+| File | Size | Pixels | What it is |
+| --- | --- | --- | --- |
+| `static/img/social-card.png` | 46,926 B | 1200 × 630, RGB | The social card, light theme only |
+| `static/favicon.ico` | 2,484 B | 16, 32 and 48, PNG entries (RGBA) | For clients that ask for `/favicon.ico` or ignore SVG |
+| `static/img/favicon-32.png` | 659 B | 32 × 32, indexed, transparent corners | The 32 px favicon as a plain PNG, for places that take only PNG |
+| `static/img/apple-touch-icon.png` | 1,818 B | 180 × 180, indexed, opaque | iOS home screen |
+| `static/img/icon-192.png` | 5,438 B | 192 × 192, RGBA | Web app manifest icon |
+| `static/img/icon-512.png` | 12,410 B | 512 × 512, RGBA | Web app manifest icon, splash screens |
+
+**Composition.**
+
+- **Icons:** `static/favicon.svg` in its light form (ink tile, paper strokes), rasterised as is.
+  A bitmap cannot follow the colour scheme, and the ink tile reads on light and dark browser
+  chrome alike. The apple-touch icon is an opaque `ink` square with the tile drawn at 80 %: iOS
+  fills transparency with black and applies its own rounded mask, so the tile's corners must
+  disappear into the ink and the mark needs room inside the mask.
+- **Social card:** the page's own type scale at twice the size (600 × 315 CSS px rendered at
+  device scale 2): the monogram (`static/img/monogram.svg`, 24 px tall, so 48 px in the file) at
+  the top left, a `line` hairline, the name in AW Sans 600 at `text-4xl` with
+  `tracking-display`, and the headline at `text-lg`, both `ink` on `canvas`, with 40 px and 48 px
+  of padding (80 and 96 px in the file). The only text is `profile.name` and `profile.headline`;
+  hyphenated words do not break at the hyphen, as in the prototypes. The one accent is the
+  monogram's crossbar. No photo (D3 allows it on the Home hero and About only), no icon (D15), no
+  motif: nothing on the card is a part of the software to annotate. Light only, because social
+  platforms do not follow the reader's theme.
+
+**How they are made.** [`design-system/raster-assets.mjs`](design-system/raster-assets.mjs)
+renders each file in the system Chrome through playwright-core, which is not a project
+dependency (the same arrangement as the prototypes' `measure.mjs`):
+
+```bash
+# once, in any folder outside the repository
+npm install playwright-core
+# from the repository root (uv must be on PATH: the script reads the facts through it)
+PW_DIR=/path/to/that/folder node docs/design-system/raster-assets.mjs           # write the files
+PW_DIR=/path/to/that/folder node docs/design-system/raster-assets.mjs --check   # exit 1 if a file differs
+```
+
+It reads `profile.name` and `profile.headline` through `apps.core.facts` (`uv run python`) and
+stops if the profile is not approved; it reads the colour, type, tracking, weight and rule tokens
+from the `@theme` block of `input.css`, embeds `aw-sans-roman.woff2` and the SVGs as data URLs, and
+stops if a font or image does not load, if the card's text overflows, if a contrast pair is under
+its threshold (section 11.2), or if a hex colour inside `favicon.svg` or `monogram.svg` no longer
+equals the token it mirrors. It then re-encodes each screenshot losslessly (indexed when the image
+has at most 256 colours) and writes PNGs with only `IHDR`, `PLTE`/`tRNS`, `IDAT` and `IEND`: no
+text, time, colour-profile or other metadata chunk. The ICO holds three PNG entries. The encoding is deterministic, but
+Chrome's rasterisation is not quite: in one of three `--check` runs on the same machine,
+`icon-192.png` came out 2 bytes different. A difference from `--check` therefore means "run it
+again" before acting, and another Chrome version or operating system may differ more, so the
+script is not in `scripts/check.py` or CI. Re-run it when `profile.name`,
+`profile.headline` (for example after decision D2), a token it reads or either SVG changes.
+
+**What V.7 adds to `templates/base.html`** (F3 builds the real `base.html`; nothing is wired yet):
+
+```django
+<link rel="icon" href="{% static 'favicon.ico' %}" sizes="32x32">
+<link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ profile.name }}">
+<meta property="og:description" content="{{ profile.headline }}">
+<meta property="og:url" content="{{ absolute URL of the page }}">
+<meta property="og:image" content="{{ absolute URL of img/social-card.png }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{ profile.name }}: {{ profile.headline }}">
+<meta name="twitter:card" content="summary_large_image">
+```
+
+- `sizes="32x32"` on the ICO link keeps Chromium from preferring the ICO over the SVG; browsers
+  that read SVG favicons use the SVG, the rest the ICO.
+- Open Graph needs absolute URLs. V.7 builds them from a `SITE_URL` setting read from the
+  environment and validated in production (the domain is still open, D10), not from the request:
+  behind Caddy the request would need `SECURE_PROXY_SSL_HEADER` to give `https://`, and cached
+  HTML would depend on the `Host` header. The same URL feeds `<link rel="canonical">` and
+  `og:url`. When drafts are shown (development only), V.7 sends the HTML as `no-store`, so no draft text
+  reaches a cached Open Graph preview. With the manifest storage the image URL carries the file hash, so a new card gets a new
+  URL that platforms fetch again. The `og:image:alt` repeats the card's own text.
+- `/favicon.ico` at the site root: some clients request it without reading the page. F3 serves
+  `static/favicon.ico` there (a web server rule or a small URL), so it does not 404.
+- `icon-192.png` and `icon-512.png` are for a web app manifest. A manifest carries the site's name,
+  so if V.7 adds one it is rendered from `profile.name` by a view, not typed in a static file
+  (ADR-0002); without a manifest the two files are simply not linked. The manifest is the only
+  planned tag that adds a request on every page and Lighthouse no longer scores it, so V.7 adds
+  it only if it earns that request; if it does, the icons are `purpose: "any"` (the tile has
+  transparent corners, so not `maskable`) and it is served with a short cache lifetime.
 
 ## 9. Components (`@layer components` in `input.css`)
 
@@ -501,6 +596,20 @@ reduced motion on: [light 1440](design-system/screenshots/specimen-light-1440.pn
 colours of all 32 `data-pair` elements in each of the four combinations: every pair met its
 threshold, no request failed and no page scrolled sideways.
 
+### 11.2 Social card and icons (light tokens only)
+
+Computed by `raster-assets.mjs` with the same method each time it runs; it stops under the
+threshold.
+
+| Pair | Kind | Where | Ratio | Needs |
+| --- | --- | --- | --- | --- |
+| `ink/canvas` | text | Name and headline on the card | 14.73:1 | 4.5:1 |
+| `ink/canvas` | graphic | Monogram strokes on the card | 14.73:1 | 3:1 |
+| `accent/canvas` | graphic | Monogram crossbar on the card | 5.34:1 | 3:1 |
+| `surface/ink` | graphic | Favicon strokes on the ink tile (every icon) | 15.47:1 | 3:1 |
+
+The card's hairline is `line`, decorative only (section 3), and is not measured.
+
 ## 12. What V.5 directions may vary
 
 **Fixed for every direction:** all colour tokens and their contrast; the two families and four
@@ -541,6 +650,10 @@ Rule 7: HTML + CSS + JS of the home page under 200 KB compressed, fonts included
 | `favicon.svg` | 969 B | 587 B | 503 B |
 
 Sizes from `npm run build:css` after the review round (gzip at level 9, Brotli at quality 11).
+The raster files of section 8.1 are not counted: they are not part of the page's HTML, CSS or JS.
+Browsers that read the SVG favicon use it instead of the ICO (2,484 B); Apple devices fetch the
+apple-touch icon for home-screen and bookmark tiles; the social card is fetched by the platforms
+that show a link preview, not by readers' browsers.
 Before `source(none)` the CSS was 29,233 / 5,908 / 5,203 B. WOFF2 is already Brotli-compressed, so
 it is counted as is.
 
@@ -586,5 +699,5 @@ Found by the reviewer agents and not part of V.4:
 6. **Tailwind's licence banner** (`/*! tailwindcss … | MIT License | https://tailwindcss.com */`)
    stays in the built CSS. It is a comment and makes no request.
 
-Still open: **ADR-0006** must record the font licences (rule 9) when the direction is chosen in
-V.6; this document holds the sources and hashes until then.
+[ADR-0006](adr/0006-visual-identity.md) (2026-11-18) records the chosen direction and the font
+licences (rule 9); this document keeps the sources and hashes (section 4.3).

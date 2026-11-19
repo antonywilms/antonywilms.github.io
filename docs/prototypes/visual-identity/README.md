@@ -4,7 +4,9 @@
 [`combined/index.html`](combined/index.html) (Home) and
 [`combined/work-quizlive.html`](combined/work-quizlive.html) (case study). It is described in
 [Round 2: the combined direction](#round-2-the-combined-direction) below. A, B and C keep their
-round-1 design (not reworked) as the record; their shared copy follows round 2.
+round-1 design (not reworked) as the record; their shared copy follows round 2. The choice is
+recorded in [ADR-0006](../../adr/0006-visual-identity.md); V.7 rebuilds these pages in Django
+and ships none of this folder's CSS or scripts.
 
 Phase V.5 of [`docs/visual-identity-plan.md`](../../visual-identity-plan.md) (section 9). Three
 directions with **the same content, the same section order and the same demo**, built on the V.4
@@ -152,6 +154,35 @@ panel ends at 879 px) are in one screen. Screenshots:
 `screenshots/combined-<home|case>-<390|1440>-<light|dark>-<first|full>.png` and
 `combined-<home|case>-390-light-nojs-full.png` (18 files, all under 500 KB), retaken after these
 changes.
+
+### Round 2 review (2026-11-18)
+
+Eleven reviewer agents read the combined direction: `accessibility-reviewer`,
+`responsive-visual-qa`, `performance-reviewer`, `interaction-qa`, `fact-checker`,
+`quality-reviewer`, `test-guardian`, `security-reviewer`, `ui-consistency-reviewer`,
+`portfolio-strategist` and `recruiter-persona`. The five blocking findings (raised by
+`accessibility-reviewer`, `responsive-visual-qa`, `test-guardian`, `fact-checker` and
+`portfolio-strategist`) were fixed; `accessibility-reviewer`, `responsive-visual-qa`,
+`interaction-qa`, `fact-checker` and `test-guardian` then passed a second read, and the other
+blocking reviewers (`performance-reviewer`, `quality-reviewer`, `security-reviewer`) had passed
+on the first.
+
+`recruiter-persona`, 10 s / 30 s / 2 min, on the combined Home and case study (an uncommitted build
+that rendered headline B by default, never committed), playing a technical recruiter and an engineering manager:
+
+- **10 seconds:** name, stack, today's US hours, weekly capacity, location, English level and
+  the "Email me" action were all found in the first screen at 390 px. Headline B made the
+  recruiter file him as "a mechanical engineer who codes", so the direction now renders the
+  approved `profile.headline` (A) by default; D2 stays open.
+- **30 seconds:** QuizLive was the project to mention; its status ("In development"), the
+  simulated replay and the thin Work section were the doubts. "How I work" now names this site
+  in each process sentence, so its CI is not read as QuizLive's.
+- **2 minutes:** the case study was the strongest part; the missing QuizLive test suite, the
+  undeployed app and the private code were the first questions. The engineering manager would
+  offer a screening call.
+
+This is a simulated reader, not the test with real people, which moved to F3 on the final
+domain.
 
 ## How to rebuild
 
@@ -403,7 +434,8 @@ scale factor 1, reduced motion (the replay's final state), toolbar hidden; every
 ### Not measured
 
 - **Safari** (macOS and iOS): not available on this machine. Rule 10 of the plan keeps it on the
-  V.6 gate: real iPhone and Mac.
+  launch gate: a real iPhone and Mac in F3, on the final domain (moved from V.6 by Antony on
+  2026-11-18).
 - **Lighthouse scores**: Lighthouse failed here earlier with `NO_NAVSTART`; the LCP and CLS above
   come from the browser's own performance entries instead.
 - **INP**: there is no real interaction to measure beyond three buttons; not measured.
@@ -428,7 +460,8 @@ motion rules. What differs:
 | **Strongest point** | Tells Antony's story without saying it, in the first screen: labelled parts and a server log that shows the answer arriving only at the reveal, read as an engineer's habit; every label names something real | The proof is impossible to miss: at 1440 the replay is most of the first screen, with both clients and the server's messages at once | Reads fastest as writing: the name and the headline land first, the replay is a calm figure under them, and the case study is a quiet long read |
 | **Risk** | The most information in the first screen: a reader may need more than 10 seconds to see what each pane is; mono section labels below are quieter than headings; the motif could drift into costume if extended beyond software parts | The shared dev-tool skeleton (trap 5) with framed panes everywhere: it can read as a template, and the identity row is small next to the demo | At 1440 only the top of the host screen (question, timer, first options) is in the first screen, so the replay reads as one element among the text, not as the proof; italic notes download the italic file (+29 KB on both pages) |
 
-**What to look at in V.6.** The `recruiter-persona` and the three test readers should be shown the
+**What to look at in V.6** (round-1 guidance; the tests with three real people moved to F3, on
+the built site). The `recruiter-persona` and the three test readers should be shown the
 **first screen at 390 and 1440** of each Home (`screenshots/*-home-*-first.png`, light and dark)
 and asked the 10-second questions (what does he do, what stack, how do you contact him), then the
 case study for 2 minutes. The three first screens now differ at 1440 (A: a ruled sheet with the

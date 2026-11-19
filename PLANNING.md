@@ -12,7 +12,7 @@ Roadmap, phases and open decisions. The full plan (positioning, market research,
 | --- | --- | --- |
 | F0 Foundation | Oct 26 – Nov 1, 2026 | Repo, CI green, facts.yaml v1, domain and hosting decided, side-work policy checked |
 | F1 Research and content | Nov 2 – Nov 8 | `fact-checker` at 100% on all copy |
-| F2 Design and prototype | Nov 9 – Dec 6 | `recruiter-persona` passes the 10-second test; 3 real people tested it |
+| F2 Design and prototype | Nov 9 – Dec 6 | `recruiter-persona` passes the 10-second test; direction recorded in ADR-0006 (tests with 3 real people moved to F3, on the final domain) |
 | F3 Core build | Dec 7 – Dec 13 | All blocking reviewers green |
 | **Launch v1** | **Dec 14** | Site live with case studies; LinkedIn and GitHub updated; applications start |
 | F4 Demos and signature features | Dec 14 – Dec 27 | Demos load-tested and secured |
@@ -51,17 +51,20 @@ Plan, rules, strategy and research: [docs/visual-identity-plan.md](docs/visual-i
 - [x] V.3 — Page script and copy from facts; `fact-checker` pass (plan section 7 and `docs/copy/`)
 - [x] V.4 — Visual identity: wordmark, palette with measured contrast, type, grid, motion, motif (plan section 8, `docs/design-system.md`)
 - [x] V.5 — Three prototypes (Home + one case study each) in `docs/prototypes/visual-identity/`
-- [ ] V.6 — Review and choice: reviewers, `recruiter-persona` 10 s / 30 s / 2 min test, 3 real people, Safari, ADR-0006
+- [x] V.6 — Review and choice: reviewers, `recruiter-persona` 10 s / 30 s / 2 min test, prototype round 2 (one combined direction), ADR-0006. The tests with 3 real people and Safari move to F3, on the final domain (Antony, 2026-11-18)
 - [ ] V.7 — Build the chosen direction in Django (part of F3)
 
 ## F3 — Core build
 
+- [ ] QuizLive: an automated test suite for the WebSocket consumer and the scoring, in the QuizLive repository (next, with its own plan for Antony to approve; a `quizlive-*` fact changes only after he approves it)
 - [ ] Apps: `work` (case studies), `engineering`; pages Home, Work, About, Résumé (HTML + PDF via WeasyPrint), Contact (rate-limited, bot-protected)
-- [ ] Theme toggle, ⌘K command palette, keyboard navigation
+- [ ] Keyboard navigation (the theme toggle and the ⌘K palette are not in v1: plan decisions D5 and D13)
 - [ ] Playwright (visual, accessibility with axe, interaction) and Lighthouse CI in the pipeline
 - [ ] Pin third-party GitHub Actions (`astral-sh/setup-uv`, `gitleaks/gitleaks-action`) to commit SHAs, bumped by Dependabot
 - [ ] Dockerfile, Compose, Caddy, automatic deploy, backups, Sentry, analytics, uptime
 - [ ] Make `antonywilms/cs50-final-projects` public (evidence for approved facts) and update LinkedIn to match the site (English level, "SR" in the job title, Volvo teams in Sweden and Mexico)
+- [ ] Known gaps from ADR-0006: fonts on Android without Arial (metric-matched fallback), and the replay's live region and scrollable log with a real screen reader
+- [ ] On the final domain: 10-second test with 3 real people (a developer, a recruiter or hiring manager, a non-native English speaker) and Safari on a real iPhone and Mac; headline A, B or C decided from them (plan decision D2)
 - [ ] `/release-check` → Launch v1
 
 ## F4 — Demos and signature features
@@ -98,3 +101,4 @@ Plan, rules, strategy and research: [docs/visual-identity-plan.md](docs/visual-i
 | [0003](docs/adr/0003-english-only.md) | Site and repository in English only |
 | [0004](docs/adr/0004-uv-for-python-dependencies.md) | uv for Python version and dependency management |
 | [0005](docs/adr/0005-hosting-vps-docker-compose.md) | Hosting on one VPS with Docker Compose and Caddy (proposed) |
+| [0006](docs/adr/0006-visual-identity.md) | Visual identity: the combined direction, tokens, IBM Plex as AW Sans and AW Mono, no icons |

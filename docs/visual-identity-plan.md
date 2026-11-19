@@ -56,7 +56,7 @@ it adds something (D6).
 | **V.3** — Page script and copy | Page map, section-by-section copy from facts, 3 headlines to test (section 7) | `content-writer` + `fact-checker` | Fable 5.2 | No |
 | **V.4** — Visual identity | Wordmark/monogram, palette with measured contrast, type pairing, grid, motion, signature motif (section 8) | `design-system-architect` | **Fable 5.2** | No |
 | **V.5** — Three prototypes | Home + one case study per direction, static HTML/CSS, live demo panel with synthetic data (section 9) | `design-system-architect` + `frontend-interaction-engineer` | **Fable 5.2** | Prototype |
-| **V.6** — Review and choice | Reviewer findings fixed; 10-second test with 3 real people; ADR-0006 with the chosen direction (section 10) | Reviewers + Antony | any | No |
+| **V.6** — Review and choice | Reviewer findings fixed; ADR-0006 with the chosen direction (section 10); the 10-second test with 3 real people moved to F3, on the final domain | Reviewers + Antony | any | No |
 | **V.7** — Build in Django | Tokens, components and pages in the real app (section 12) | Builders | any | Yes |
 
 **When:** V.0–V.3 start now (no code). V.4–V.5 need V.3's copy, so the prototypes show the real
@@ -101,8 +101,9 @@ with the access date. Screenshots, if any, stay out of git.
    every page works without JavaScript.
 9. **No third party at runtime:** fonts, scripts and images self-hosted (the CSP is `'self'` only);
    font licences (OFL or equivalent) recorded in the ADR.
-10. **Safari:** prototypes and pages checked on a real iPhone and Mac before V.6 closes — the
-    nutriapp prototypes were never opened in Safari; do not repeat that gap.
+10. **Safari:** pages checked on a real iPhone and Mac before launch, on the final domain (moved
+    from V.6 by Antony on 2026-11-18) — the nutriapp prototypes were never opened in Safari; do
+    not repeat that gap.
 
 ## 6. Strategy (V.2 — refined by the `portfolio-strategist` on 2026-11-16 from the research and decisions D1–D14)
 
@@ -356,8 +357,9 @@ rules and alignment, never from shadows, gradients, glass or animation.
    Costume, forbidden: dimension lines around headings, tolerance marks with
    invented numbers, blueprint grid backgrounds, crosshairs, drafting or stencil typefaces, fake
    part numbers. Rules per component are in `docs/design-system.md`, section 10.
-7. **Social card** (1200 × 630) and **PNG/ICO favicon fallbacks: deferred** until V.6 chooses a
-   direction, because the card's composition depends on it. The SVG favicon ships now.
+7. **Social card** (1200 × 630) and **PNG/ICO favicon fallbacks:** made at the end of V.6 in the
+   combined direction, by `docs/design-system/raster-assets.mjs` from the tokens and the approved
+   `profile` facts (`docs/design-system.md`, section 8.1). V.7 adds the tags that use them.
 
 **Demo position.** At 1440 px in V.5: two columns in one screen — name, headline, availability
 and actions on the left, the panel on the right with its state label level with the headline.
@@ -447,7 +449,8 @@ measurements and the comparison of the three directions.
    `fact-checker`. Blocking findings fixed before Antony chooses.
 2. **Three real people** (one developer, one recruiter or hiring manager if possible, one non-native
    English speaker): 10-second test — "what does he do, what stack, how do you contact him?"
-3. **Safari** on a real iPhone and Mac.
+   Moved by Antony on 2026-11-18 to F3, on the built site at its final domain.
+3. **Safari** on a real iPhone and Mac, moved with the tests above.
 4. **Decision:** Antony picks a direction (or a combination the strategist recommends) and records it
    in **ADR-0006 — Visual identity**, with the tokens, fonts and licences.
 
@@ -670,7 +673,7 @@ Decided on 2026-11-16 unless marked open or dated.
 | # | Decision | Recommended | Decided |
 | --- | --- | --- | --- |
 | D1 | Launch v1 date: keep Dec 7 or move to Dec 14 | Dec 14 — V.3 to V.6 need about three weeks of evenings | **Dec 14** |
-| D2 | Headline A, B or C (7.4) | Test all three in the prototypes; pick after the 10-second tests | Open — after V.5 |
+| D2 | Headline A, B or C (7.4) | Test all three in the prototypes; pick after the 10-second tests | Open — decided after the tests with real people on the final domain (F3); A renders until then |
 | D3 | Portrait photo on the site | Optional; if used, one recent, natural photo in About, not the hero | **Home hero (192 px) and About (640 px)**, WebP without metadata; the original stays out of the repository (changed on 2026-11-18, after the V.5 prototypes) |
 | D4 | Default theme | Follow the system setting | **Follows the system** |
 | D5 | Theme toggle | Only if the chosen direction needs it | **No toggle in v1** |
@@ -684,7 +687,7 @@ Decided on 2026-11-16 unless marked open or dated.
 | D13 | Direction B in V.5 | Reduced: no dark-first full skin, no ⌘K | **Reduced** |
 | D14 | A fact for the CI and pull-request workflow that already exists | Yes, as a draft for Antony to approve | **Yes** |
 | D15 | Technology and language icons | None: a plain text list reads faster and needs no third-party artwork | **No icons** (2026-11-18) |
-| D16 | Direction after V.5 | One combined direction: B's header and panel, A's sections below | **Combined** (2026-11-18); recorded in ADR-0006 after the tests with real people |
+| D16 | Direction after V.5 | One combined direction: B's header and panel, A's sections below | **Combined** (2026-11-18); recorded in ADR-0006. The tests with real people come in F3 and may change details |
 
 ## 15. Sources
 
