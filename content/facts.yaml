@@ -241,7 +241,7 @@ facts:
       Owns this portfolio's code and decides its architecture.
     evidence:
       type: repo
-      ref: "GitHub repository owner (antonywilms/portfolio); CLAUDE.md workflow rules (a written plan and Antony's explicit approval before each multi-step task); docs/visual-identity-plan.md section 14 (decisions for Antony); PLANNING.md (decisions assigned to Antony)"
+      ref: "GitHub repository owner (antonywilms/antonywilms.github.io); CLAUDE.md workflow rules (a written plan and Antony's explicit approval before each multi-step task); docs/visual-identity-plan.md section 14 (decisions for Antony); PLANNING.md (decisions assigned to Antony)"
     public: true
     status: approved
 
