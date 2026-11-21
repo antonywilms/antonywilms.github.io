@@ -30,6 +30,7 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ### Changed
 
+- The repository moved to `antonywilms/antonywilms.github.io` with a rewritten history (ADR-0008, decision 3): checked for private text across every blob, path, message and identity, with gitleaks, and with a tip tree identical to the old `main`; PR numbers were dropped from commit messages because they pointed to the old repository. The evidence of `skills-code-ownership` points to the new repository.
 - `@tailwindcss/cli` aligned with `tailwindcss` at 4.3.5 (the CLI was left at 4.3.3); the prototype CSS rebuilt.
 - Hosting decided (ADR-0008): Django generates the site ahead of time and GitHub Pages serves it at `antonywilms.github.io`, from a new public repository with a clean history; ADR-0005 (VPS) is superseded. The plan gains rule 11 (a generated site, no server); the real QuizLive demo and the AI assistant move to v2, hosted elsewhere.
 - Employer logos allowed on the career timeline only (plan decision D17, ADR-0006), for Volvo Group and Electrolux Group; the `fact-checker` and `ui-consistency-reviewer` check its rules.

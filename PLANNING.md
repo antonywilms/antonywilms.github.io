@@ -63,7 +63,7 @@ Plan, rules, strategy and research: [docs/visual-identity-plan.md](docs/visual-i
 - [ ] Pin third-party GitHub Actions (`astral-sh/setup-uv`, `gitleaks/gitleaks-action`) to commit SHAs, bumped by Dependabot
 - [x] Static build: `manage.py build_static` with tests (ADR-0008)
 - [ ] Employer logos on the career timeline (D17): Volvo Group and Electrolux Group
-- [ ] History scan and rewrite, then the clean history pushed to the new public repository `antonywilms.github.io` (Antony pushes; the old `portfolio` repository stays private)
+- [x] History scan and rewrite, then the clean history pushed to the new repository `antonywilms.github.io` (Antony pushed on 2026-11-21; it stays private until the Pages item makes it public; the old `portfolio` repository stays private)
 - [ ] GitHub Actions: CI, `build_static` and publication to GitHub Pages from `main`; a weekly scheduled build
 - [ ] Make `antonywilms/cs50-final-projects` public (evidence for approved facts) and update LinkedIn to match the site (English level, "SR" in the job title, Volvo teams in Sweden and Mexico)
 - [ ] Known gaps from ADR-0006: fonts on Android without Arial (metric-matched fallback), and the replay's live region and scrollable log with a real screen reader
