@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{# Served by GitHub Pages for any unknown URL, at any depth: every URL here is anchored at the site root. #}
+{% block title %}Page not found — Portfolio{% endblock %}
+{% block content %}
+  <h1 class="text-3xl tracking-display sm:text-4xl">Page not found</h1>
+  <p class="mt-4 text-muted">The page you asked for does not exist.</p>
+  <p class="mt-6"><a href="{% url 'home' %}">Back to the home page</a></p>
+{% endblock %}

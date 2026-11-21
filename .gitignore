@@ -12,6 +12,7 @@ htmlcov/
 # Django
 *.sqlite3
 staticfiles/
+build/
 media/
 *.log
 

@@ -114,6 +114,12 @@ FACTS_FILE = BASE_DIR / "content" / "facts.yaml"
 # Only approved facts are rendered unless this is on (dev only).
 FACTS_SHOW_DRAFTS = False
 
+# Static build (ADR-0008): only ``config.settings.static`` turns it on.
+STATIC_BUILD = False
+STATIC_BUILD_DIR = BASE_DIR / "build"
+# Where the static site is published (ADR-0008); links to it are internal links.
+SITE_ORIGIN = "https://antonywilms.github.io"
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,

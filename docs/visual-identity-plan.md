@@ -95,7 +95,8 @@ with the access date. Screenshots, if any, stay out of git.
    local previews, marked draft.
 6. **Copy nothing distinctive** from any reference site (layout, illustration, wordmark, copy).
 7. **Performance:** LCP < 2.0 s, CLS < 0.05, INP < 200 ms on a mid-range phone; HTML + CSS + JS of
-   every page under 200 KB compressed, fonts included (the home page first); Lighthouse ≥ 95 in all four categories.
+   every page under 200 KB compressed, fonts included (the home page first), not counting
+   project screenshots loaded lazily below the fold, each at most 150 KB (D18); Lighthouse ≥ 95 in all four categories.
 8. **Accessibility:** WCAG 2.2 AA measured (not eyeballed) in light and dark; HTML order = visual
    order; full keyboard path; `prefers-reduced-motion` and `prefers-reduced-transparency` respected;
    every page works without JavaScript.
@@ -695,6 +696,7 @@ Decided on 2026-11-16 unless marked open or dated.
 | D15 | Technology and language icons | None: a plain text list reads faster and needs no third-party artwork | **No icons** (2026-11-18) |
 | D16 | Direction after V.5 | One combined direction: B's header and panel, A's sections below | **Combined** (2026-11-18); recorded in ADR-0006. The tests with real people come in F3 and may change details |
 | D17 | Employer logos | — | **Yes, on the career timeline only** (2026-11-21; ADR-0006): beside the company name, which stays in text, never instead of it and never as a "trusted by" row; the official SVG with its drawing unchanged, single-colour in `currentColor`, as tall as the text, descriptive alt text, about 2 KB each, inside the 200 KB budget; files in `static/img/logos/` with source and date in its README. Volvo Group and Electrolux Group; X1 Tecnologias has no official logo and stays text only |
+| D18 | Project screenshots | Lazy-loaded below the fold, so the page budget holds | **Yes, in case studies** (2026-11-21): below the fold, `loading="lazy"`, explicit width and height, WebP, at most 150 KB each and outside the 200 KB page budget (`build_static` checks both); synthetic data only (rule 3), nothing from nutriapp before D7 |
 
 ## 15. Sources
 

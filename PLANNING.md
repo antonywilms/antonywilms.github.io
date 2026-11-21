@@ -61,7 +61,7 @@ Plan, rules, strategy and research: [docs/visual-identity-plan.md](docs/visual-i
 - [ ] Keyboard navigation (the theme toggle and the ⌘K palette are not in v1: plan decisions D5 and D13)
 - [ ] Playwright (visual, accessibility with axe, interaction) and Lighthouse CI in the pipeline
 - [ ] Pin third-party GitHub Actions (`astral-sh/setup-uv`, `gitleaks/gitleaks-action`) to commit SHAs, bumped by Dependabot
-- [ ] Static build: `manage.py build_static` with tests (ADR-0008)
+- [x] Static build: `manage.py build_static` with tests (ADR-0008)
 - [ ] Employer logos on the career timeline (D17): Volvo Group and Electrolux Group
 - [ ] History scan and rewrite, then the clean history pushed to the new public repository `antonywilms.github.io` (Antony pushes; the old `portfolio` repository stays private)
 - [ ] GitHub Actions: CI, `build_static` and publication to GitHub Pages from `main`; a weekly scheduled build

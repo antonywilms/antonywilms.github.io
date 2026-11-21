@@ -1,0 +1,38 @@
+"""``manage.py build_static``: render the whole site into ``build/`` (ADR-0008)."""
+
+from pathlib import Path
+from typing import Any
+
+from django.conf import settings
+from django.core.management.base import BaseCommand, CommandError
+
+from apps.core.static_build import PUBLISH_SETTINGS_MODULE, BuildError, build_site
+
+
+class Command(BaseCommand):
+    help = (
+        "Render every published page and the hashed static files into build/. Run with "
+        f"DJANGO_SETTINGS_MODULE={PUBLISH_SETTINGS_MODULE}."
+    )
+
+    def handle(self, *args: Any, **options: Any) -> None:
+        # One way in: the publishing settings, which read nothing from the environment. Builds
+        # with synthetic facts or another output directory exist only in tests of build_site.
+        module = settings.SETTINGS_MODULE
+        if module != PUBLISH_SETTINGS_MODULE:
+            raise CommandError(
+                f"build_static only runs with the static settings, not {module!r}: "
+                f"DJANGO_SETTINGS_MODULE={PUBLISH_SETTINGS_MODULE} "
+                "uv run python manage.py build_static"
+            )
+        try:
+            report = build_site(
+                Path(settings.STATIC_BUILD_DIR), allowed_dir=settings.BASE_DIR / "build"
+            )
+        except BuildError as exc:
+            raise CommandError(str(exc)) from exc
+        for page in report.pages:
+            self.stdout.write(f"{page.url}: {page.weight / 1024:.1f} KB compressed")
+        self.stdout.write(
+            self.style.SUCCESS(f"Built {len(report.pages)} pages, {report.file_count} files.")
+        )

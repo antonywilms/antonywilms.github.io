@@ -44,6 +44,17 @@ def steps(fast: bool) -> list[tuple[str, list[str], dict[str, str]]]:
                 {},
             )
         )
+    # The static build needs the built CSS (the manifest storage rejects a missing file).
+    if not fast or (ROOT / "static" / "dist" / "site.css").exists():
+        result.append(
+            (
+                "Static build (build_static)",
+                [*py, "manage.py", "build_static"],
+                {"DJANGO_SETTINGS_MODULE": "config.settings.static"},
+            )
+        )
+    else:
+        print("Skipping the static build: static/dist/site.css is not built (npm run build:css).")
     result += [
         ("Lint (ruff)", [*py, "-m", "ruff", "check", "."], {}),
         ("Formatting (ruff format)", [*py, "-m", "ruff", "format", "--check", "."], {}),
