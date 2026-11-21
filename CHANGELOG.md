@@ -30,6 +30,7 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ### Changed
 
+- `@tailwindcss/cli` aligned with `tailwindcss` at 4.3.5 (the CLI was left at 4.3.3); the prototype CSS rebuilt.
 - Hosting decided (ADR-0008): Django generates the site ahead of time and GitHub Pages serves it at `antonywilms.github.io`, from a new public repository with a clean history; ADR-0005 (VPS) is superseded. The plan gains rule 11 (a generated site, no server); the real QuizLive demo and the AI assistant move to v2, hosted elsewhere.
 - Employer logos allowed on the career timeline only (plan decision D17, ADR-0006), for Volvo Group and Electrolux Group; the `fact-checker` and `ui-consistency-reviewer` check its rules.
 - Codex review and plan critique run through `scripts/codex/codex_review.py` in a read-only sandbox Codex enforces, with a fixed four-gate prompt (`docs/codex/review-prompt.md`), the approved plan and a round history; new `scripts/codex/mutation_check.py` checks that new tests fail against the old code; plans gain "Side effects" and "What I am most likely wrong about"; optional RTK for Claude Code (ADR-0007, revision 2).
