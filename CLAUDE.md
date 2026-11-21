@@ -32,6 +32,7 @@ templates/       base.html, partials/, components/ (from F2), one folder per app
 assets/css/      Tailwind entry point and tokens
 docs/adr/        Architecture Decision Records
 .claude/agents/  builder and reviewer agents
+AGENTS.md        instructions for Codex (first review pass)
 ```
 
 ## Conventions
@@ -52,36 +53,51 @@ docs/adr/        Architecture Decision Records
 - Run `uv run python scripts/check.py` (or `make check`) before every commit — it runs exactly what CI runs. Coverage must stay ≥ 90%. Use `--fast` while iterating.
 - A non-obvious decision gets an ADR (`docs/adr/0000-template.md`).
 - Antony must be able to explain every line in an interview: when you write something non-trivial, add a short "how it works" note in the PR description in Portuguese.
+- **Claude + Codex (ADR-0007, `docs/codex-workflow.md`):** Claude plans and builds; Codex does the first review pass and critiques large or risky plans (`/plan-review`), always through `scripts/codex/codex_review.py`, which runs `codex exec --sandbox read-only` (Codex itself cannot write); small delegated tasks (`/delegate`) use the plugin `openai/codex-plugin-cc`, because they need to write. Codex's rules are in `AGENTS.md`, which only points back to this file — project rules change here. What Codex writes, Claude reviews, and the other way round. A Codex finding that contradicts an ADR is disputed with the ADR number, not silently accepted. At most 2 review or critique rounds per item, then Antony decides. Never enable the plugin's review gate. Codex scratch files live in `.codex-tmp/` (ignored by git).
+- **Save usage:** do not launch reviewer agents on your own outside `/review` and `/release-check`; use `/clear` between unrelated tasks. Agent models are set in ADR-0007 (Opus only where taste or high-stakes judgement is the work). RTK may be active in Claude Code (`docs/codex-workflow.md`, "RTK"): it condenses the output of `git`, `pytest`, `ruff` and other commands. When you need the full output (a delegated task's whole diff, a truncated traceback), prefix the command with `RTK_DISABLED=1`.
+- **Plan format (ADR-0007):** every item plan has these sections, in order: **Goal and acceptance criteria** (verifiable checkboxes, naming the `PLANNING.md` item); **Diagnosis** (bug fixes only: the cause, with file:line for every claim); **Files** (file:line, what changes and why); **Side effects** (for each changed function, model, template or token: who else uses it and what may break; for each new path: which test covers it); **Test plan** (the test that must fail before the change, and the existing tests that must keep passing); **What I am most likely wrong about** (one honest paragraph naming the weakest assumption; Codex reads it first). When Antony approves, save the plan (in English) to `.codex-tmp/plan.md`: the code review compares the diff with it.
+- **Facts before fixing:** before editing a file to fix a review finding, write down these facts, checked with grep or by reading (not from memory): (1) every file that imports or calls what you will change; (2) the public functions, views or behaviour affected; (3) if the file reads or writes data (facts.yaml, fixtures), the field names and format actually present; (4) the finding quoted verbatim, not your paraphrase. Asking yourself "am I sure?" always answers yes; naming a concrete fact forces a real check.
+- **Anti-escalation:** when Codex comes back in a later round with a [CORRECTNESS] finding on an axis already fixed, dismiss it (and log it) unless it names a concrete, different failure mode. This never applies to [AC], [ARCH], [TRUTH] or [SECURITY]: those are never dismissed as escalation or as out of scope.
 
 ## Agent team
 
-Builders create; reviewers verify. No agent approves its own work, and any **blocking** reviewer can stop a merge.
+Builders create; reviewers verify. No agent approves its own work, and any **blocking** reviewer can stop a merge. Review has two layers (ADR-0007): **Codex** does the first pass on every change with the same checklists (`AGENTS.md` maps each area to an agent file); the **Claude reviewers** below run only where they add something Codex cannot do here — driving a browser, checking facts, AI guardrails at the end of an item — or when Codex is out of usage.
 
-| Builder | Owns |
-| --- | --- |
-| `research-analyst` | Reference portfolios, job-posting keywords, sourced recommendations |
-| `content-writer` | All English copy, case studies, résumé — only from facts.yaml |
-| `design-system-architect` | Tokens, type, colour, motion, component library |
-| `backend-engineer` | Django apps, models, admin, API, tasks |
-| `frontend-interaction-engineer` | HTMX, Alpine, ⌘K, tabs, dialogs, diagrams, motion |
-| `realtime-demos-engineer` | QuizLive live demo, nutriapp sandbox |
-| `devops-engineer` | CI/CD, Docker, VPS, backups, monitoring, /engineering data |
+| Builder | Owns | Model |
+| --- | --- | --- |
+| `research-analyst` | Reference portfolios, job-posting keywords, sourced recommendations | Sonnet |
+| `content-writer` | All English copy, case studies, résumé — only from facts.yaml | Opus |
+| `design-system-architect` | Tokens, type, colour, motion, component library | Opus |
+| `backend-engineer` | Django apps, models, admin, API, tasks | Sonnet |
+| `frontend-interaction-engineer` | HTMX, Alpine, ⌘K, tabs, dialogs, diagrams, motion | Sonnet |
+| `realtime-demos-engineer` | QuizLive live demo, nutriapp sandbox | Sonnet |
+| `devops-engineer` | CI/CD, Docker, VPS, backups, monitoring, /engineering data | Sonnet |
 
 ### Who reviews what
 
-| Change touches | Reviewers (★ = blocks merge) |
-| --- | --- |
-| Python (views, models, services, settings) | ★`quality-reviewer`, ★`test-guardian`, ★`security-reviewer` |
-| Templates, CSS | ★`accessibility-reviewer`, ★`responsive-visual-qa`, `ui-consistency-reviewer`, ★`performance-reviewer` |
-| Interactive behaviour (JS, HTMX, demos) | ★`interaction-qa`, ★`accessibility-reviewer`, ★`performance-reviewer` |
-| Content or `content/facts.yaml` | ★`fact-checker` |
-| AI (`apps/ask`, prompts, provider) | ★`ai-guardrails-reviewer`, ★`security-reviewer` |
-| Dependencies | `dependency-auditor` |
-| Infrastructure, CI, Docker | ★`security-reviewer` |
-| End of phase F2, F3, F4 and launch | `recruiter-persona` (also with 3–5 real people) |
-| Any deploy to production | ★`release-readiness` |
+| Change touches | Codex first pass (`/review` runs `scripts/codex/codex_review.py`, read-only sandbox) | Claude reviewers (★ = blocks merge) |
+| --- | --- | --- |
+| Python (views, models, services, settings) | general pass + security and tests focus | — (if Codex can't run: ★`quality-reviewer`, ★`test-guardian`, ★`security-reviewer`) |
+| Templates, CSS | UI and accessibility focus | ★`responsive-visual-qa` on every change; ★`accessibility-reviewer`, ★`performance-reviewer` when the page or component is finished; `ui-consistency-reviewer` only if Codex can't run |
+| Interactive behaviour (JS, HTMX, demos) | interaction states focus | ★`interaction-qa`; ★`accessibility-reviewer` and ★`performance-reviewer` when finished |
+| Content or `content/facts.yaml` | — | ★`fact-checker` |
+| AI (`apps/ask`, prompts, provider) | AI guardrails focus | ★`ai-guardrails-reviewer` when the item is finished; ★`security-reviewer` if Codex can't run |
+| Dependencies | — | `dependency-auditor` |
+| Infrastructure, CI, Docker | security focus | ★`security-reviewer` only if Codex can't run |
+| End of phase F2, F3, F4 and launch | — | `recruiter-persona` (also with 3–5 real people) |
+| Any deploy to production | full pass since the last tag | ★`release-readiness` (via `/release-check`) |
 
-Slash commands: `/phase` (plan and split the next item across builders), `/review` (run the right reviewers in parallel), `/release-check` (full gate before a deploy).
+A BLOCKER or HIGH finding from Codex blocks the merge exactly like a ★ reviewer. At level 2, Codex checks four gates (correctness, acceptance criteria, architecture and truth, security) plus a defect checklist. After LGTM on a level-2 item that added behavioural tests, run the mutation check (`scripts/codex/mutation_check.py`): every new test must fail against the old code.
+
+**How often to review (ADR-0007).** Review **once per `PLANNING.md` item**, on the accumulated diff, not after every edit; while building, `make fast`, pre-commit and CI are enough. Pick the level by risk:
+
+- **Level 0, no AI review:** docs, comments, formatting, renames without behaviour change, or a small visual tweak with no new logic. Copy changes still get ★`fact-checker`.
+- **Level 1, light:** a small behaviour change outside the risky areas (security, AI, public endpoints, demos, infrastructure). general Codex pass only, plus the browser reviewers if templates changed.
+- **Level 2, full:** a risky area, the end of an item, or before a PR. The table above in full.
+
+The end-of-item reviewers (`accessibility-reviewer`, `performance-reviewer`, `ai-guardrails-reviewer`) run once per item, never per change.
+
+Slash commands: `/phase` (plan and split the next item across builders), `/plan-review` (Codex critique of a plan), `/delegate` (small task to Codex, reviewed by Claude), `/review` (calls Codex automatically, then only the Claude reviewers still needed), `/release-check` (full gate before a deploy).
 
 ## Commands
 

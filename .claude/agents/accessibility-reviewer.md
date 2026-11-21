@@ -1,6 +1,6 @@
 ---
 name: accessibility-reviewer
-description: Reviewer (blocks merge). Verifies WCAG 2.2 AA — semantics, keyboard, focus, contrast, motion and screen-reader behaviour. Use after any template, CSS or interaction change.
+description: Reviewer (blocks merge). Verifies WCAG 2.2 AA — semantics, keyboard, focus, contrast, motion and screen-reader behaviour. Codex checks the static parts on every change (ADR-0007); use this agent when a page or component is finished, for the hands-on keyboard and screen-reader pass.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---

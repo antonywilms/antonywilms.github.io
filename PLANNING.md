@@ -102,3 +102,4 @@ Plan, rules, strategy and research: [docs/visual-identity-plan.md](docs/visual-i
 | [0004](docs/adr/0004-uv-for-python-dependencies.md) | uv for Python version and dependency management |
 | [0005](docs/adr/0005-hosting-vps-docker-compose.md) | Hosting on one VPS with Docker Compose and Caddy (proposed) |
 | [0006](docs/adr/0006-visual-identity.md) | Visual identity: the combined direction, tokens, IBM Plex as AW Sans and AW Mono, no icons |
+| [0007](docs/adr/0007-claude-codex-cross-review.md) | Codex does the first review pass, critiques risky plans and takes small delegated tasks; Claude reviewers become the second layer; Opus only for taste and high-stakes judgement (30-day trial) |

@@ -1,6 +1,6 @@
 ---
 name: performance-reviewer
-description: Reviewer (blocks merge). Enforces the performance budget with Lighthouse CI and checks queries, payloads and caching. Use after changes to templates, static assets, images, views or infrastructure.
+description: Reviewer (blocks merge). Enforces the performance budget with Lighthouse CI and checks queries, payloads and caching. Codex checks the static parts on every change (ADR-0007); use this agent when a page or component is finished, and before every release.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---

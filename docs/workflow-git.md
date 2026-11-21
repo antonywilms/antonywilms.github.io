@@ -19,7 +19,7 @@ Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`
 ## Pull requests
 
 1. `uv run python scripts/check.py` passes locally.
-2. Run `/review` in Claude Code; resolve every blocking finding.
+2. Run `/review` in Claude Code: it calls Codex automatically (read-only) on the branch and then runs the Claude reviewers still needed (ADR-0007, `docs/codex-workflow.md`); resolve every blocking finding from Codex and from the Claude reviewers.
 3. Fill in the PR template; update `CHANGELOG.md` and `PLANNING.md` when relevant.
 4. CI green → squash-merge.
 

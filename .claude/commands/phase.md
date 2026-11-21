@@ -4,6 +4,6 @@ argument-hint: "[phase, e.g. F1]"
 ---
 
 1. Read `PLANNING.md` and find the phase ($ARGUMENTS, or the current one) and its next unchecked items.
-2. Write a short plan in Portuguese: the items, which builder agent owns each, what can run in parallel, which reviewers will gate it, and the exit criterion. **Wait for Antony's approval.**
-3. After approval, launch independent builder agents in parallel (use worktrees when two agents touch the same app), then run `/review`.
+2. Write a short plan in Portuguese: the items, which builder agent owns each, which small mechanical parts can go to Codex (`/delegate`), what can run in parallel, which reviewers will gate it, and the exit criterion. For a large or risky item (AI, public endpoints, demos, infrastructure, several apps), offer `/plan-review` before approval. **Wait for Antony's approval.**
+3. After approval, launch independent builder agents in parallel (use worktrees when two agents touch the same app), then run `/review` (Codex first pass, then only the Claude reviewers still needed — ADR-0007).
 4. Update the checkboxes in `PLANNING.md` and `CHANGELOG.md` when an item is done.

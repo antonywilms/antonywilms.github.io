@@ -1,6 +1,6 @@
 ---
 name: test-guardian
-description: Reviewer (blocks merge). Confirms every behaviour change has meaningful automated tests and that coverage stays at or above 90%. Use after any feature or bug fix.
+description: Reviewer (blocks merge). Confirms every behaviour change has meaningful automated tests and that coverage stays at or above 90%. Second review layer (ADR-0007) — Codex does the routine first pass with this same checklist; use this agent only when /review or /release-check calls for it (Codex out of usage or failed, or a second opinion on a CRITICAL/HIGH finding).
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---

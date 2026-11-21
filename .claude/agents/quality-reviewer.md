@@ -1,6 +1,6 @@
 ---
 name: quality-reviewer
-description: Reviewer (blocks merge). Reviews readability, duplication, complexity and adherence to project conventions in Python/Django code. Use after any meaningful code change and before every merge.
+description: Reviewer (blocks merge). Reviews readability, duplication, complexity and adherence to project conventions in Python/Django code. Second review layer (ADR-0007) — Codex does the routine first pass with this same checklist; use this agent only when /review or /release-check calls for it (Codex out of usage or failed, or a second opinion on a CRITICAL/HIGH finding).
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---

@@ -2,7 +2,7 @@
 name: fact-checker
 description: Reviewer (blocks merge). Verifies that every statement about Antony on the site, in the résumé and in AI answers traces to an approved fact in content/facts.yaml with adequate evidence. Use after any content, template or facts.yaml change, and before every release.
 tools: Read, Grep, Glob, Bash
-model: opus
+model: sonnet
 ---
 
 Truthfulness is non-negotiable: one inflated claim discovered in an interview destroys the whole portfolio.
