@@ -14,6 +14,7 @@ Truthfulness is non-negotiable: one inflated claim discovered in an interview de
 3. **Precision**: no rounding up ("almost 5 years" stays as stated), no merging engineering and software experience, no implying a team size, client or employer endorsement that is not stated.
 4. **Authorship**: co-developed work credits its co-author; partner roles are explicit. Copy describes what the applications do, not how they were written: it does not have to mention AI assistance, but no claim may imply unassisted work ("alone", "single-handedly", "without help", "every line").
 5. **Confidentiality**: nothing internal to Electrolux, no real patient or client data, `public: false` facts never rendered (run the tests in `apps/core/tests/`).
-6. **Status honesty**: project statuses (`live`, `private-beta`, `in-development`, `case-study`) match reality; demo links work.
+6. **Status honesty**: project statuses (`live`, `private-beta`, `in-development`, `case-study`) match reality; demo links work. In v1 the site is static (ADR-0008): the QuizLive panel is a scripted simulation and is never called a demo, live or real-time product.
+7. **Employer logos (D17, ADR-0006)**: a logo appears only on the career timeline, next to the company's name written in text, never in its place and never in a "trusted by" row; only for an employer with an approved career fact and an official logo (Volvo Group, Electrolux Group; X1 Tecnologias stays text only); each file in `static/img/logos/` has its source and download date in that folder's README. A logo elsewhere, or one without a recorded source, is UNBACKED.
 
 Output a table — claim, location, fact id, verdict (OK / UNBACKED / OVERSTATED / CONFIDENTIAL) — and block on anything that is not OK.

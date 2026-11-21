@@ -32,7 +32,7 @@ Roadmap, phases and open decisions. The full plan (positioning, market research,
 - [x] Check the side-work policy (Antony)
 - [ ] Agree with the nutriapp partner what can be shown publicly (Antony)
 - [ ] Choose and buy the domain (Antony)
-- [ ] Decide hosting: one VPS for everything vs. PaaS (ADR-0005, proposed)
+- [x] Decide hosting: GitHub Pages for the site, ADR-0008 (2026-11-21)
 
 ## F1 — Research and content
 
@@ -61,13 +61,18 @@ Plan, rules, strategy and research: [docs/visual-identity-plan.md](docs/visual-i
 - [ ] Keyboard navigation (the theme toggle and the ⌘K palette are not in v1: plan decisions D5 and D13)
 - [ ] Playwright (visual, accessibility with axe, interaction) and Lighthouse CI in the pipeline
 - [ ] Pin third-party GitHub Actions (`astral-sh/setup-uv`, `gitleaks/gitleaks-action`) to commit SHAs, bumped by Dependabot
-- [ ] Dockerfile, Compose, Caddy, automatic deploy, backups, Sentry, analytics, uptime
+- [ ] Static build: `manage.py build_static` with tests (ADR-0008)
+- [ ] Employer logos on the career timeline (D17): Volvo Group and Electrolux Group
+- [ ] History scan and rewrite, then the clean history pushed to the new public repository `antonywilms.github.io` (Antony pushes; the old `portfolio` repository stays private)
+- [ ] GitHub Actions: CI, `build_static` and publication to GitHub Pages from `main`; a weekly scheduled build
 - [ ] Make `antonywilms/cs50-final-projects` public (evidence for approved facts) and update LinkedIn to match the site (English level, "SR" in the job title, Volvo teams in Sweden and Mexico)
 - [ ] Known gaps from ADR-0006: fonts on Android without Arial (metric-matched fallback), and the replay's live region and scrollable log with a real screen reader
 - [ ] On the final domain: 10-second test with 3 real people (a developer, a recruiter or hiring manager, a non-native English speaker) and Safari on a real iPhone and Mac; headline A, B or C decided from them (plan decision D2)
 - [ ] `/release-check` → Launch v1
 
 ## F4 — Demos and signature features
+
+The site stays static (ADR-0008); the live demos and the assistant run on separate hosting, decided before F4.
 
 - [ ] QuizLive live demo (Channels + Redis, join by PIN, live leaderboard)
 - [ ] nutriapp sandbox (synthetic data, daily reset, AI budget cap) — only after the partner agrees
@@ -85,8 +90,8 @@ Plan, rules, strategy and research: [docs/visual-identity-plan.md](docs/visual-i
 
 | Decision | Options | Status |
 | --- | --- | --- |
-| Domain name | e.g. `<name>.dev` | Open |
-| Hosting | One VPS (portfolio + demos) vs. PaaS (Railway/Render) | Open — ADR-0005 proposed |
+| Domain name | e.g. `<name>.dev` | Open — `antonywilms.github.io` until then |
+| Hosting | GitHub Pages for the site; demos elsewhere in v2 | **Decided** — ADR-0008 (site at `antonywilms.github.io`, no custom domain for now); demo hosting open |
 | nutriapp exposure | Case study only / + screenshots / + sandbox | Talk to partner |
 | Internal Electrolux projects | Leave out / generic mention with permission | Leave out until permission |
 | Code licence | All rights reserved (default) / MIT for code only | Open |
@@ -100,6 +105,7 @@ Plan, rules, strategy and research: [docs/visual-identity-plan.md](docs/visual-i
 | [0002](docs/adr/0002-facts-single-source-of-truth.md) | `content/facts.yaml` is the single source of truth for every claim |
 | [0003](docs/adr/0003-english-only.md) | Site and repository in English only |
 | [0004](docs/adr/0004-uv-for-python-dependencies.md) | uv for Python version and dependency management |
-| [0005](docs/adr/0005-hosting-vps-docker-compose.md) | Hosting on one VPS with Docker Compose and Caddy (proposed) |
+| [0005](docs/adr/0005-hosting-vps-docker-compose.md) | Hosting on one VPS with Docker Compose and Caddy (never accepted; superseded by 0008) |
 | [0006](docs/adr/0006-visual-identity.md) | Visual identity: the combined direction, tokens, IBM Plex as AW Sans and AW Mono, no icons |
 | [0007](docs/adr/0007-claude-codex-cross-review.md) | Codex does the first review pass, critiques risky plans and takes small delegated tasks; Claude reviewers become the second layer; Opus only for taste and high-stakes judgement (30-day trial) |
+| [0008](docs/adr/0008-static-build-github-pages.md) | Static build with Django, hosted on GitHub Pages at `antonywilms.github.io` |

@@ -88,14 +88,14 @@ with the access date. Screenshots, if any, stay out of git.
 2. **No number without evidence.** "15 years" is not in facts — "since 2011" is. Metrics about this
    site (coverage, Lighthouse, CI) come from build artifacts, never typed by hand.
 3. **Synthetic data only** in every demo, panel and screenshot. No nutriapp patient data, no
-   Electrolux material, no employer logo.
+   Electrolux material. Employer logos appear only on the career timeline, under D17.
 4. **Authorship explicit.** QuizLive's first version was a prototype built with a partner; nutriapp
    has a business partner who handles everything outside the code (draft fact); nothing implies unassisted work (see the `fact-checker`).
 5. **Nothing from nutriapp is public** until the partner agrees (D7); until then it appears only in
    local previews, marked draft.
 6. **Copy nothing distinctive** from any reference site (layout, illustration, wordmark, copy).
 7. **Performance:** LCP < 2.0 s, CLS < 0.05, INP < 200 ms on a mid-range phone; HTML + CSS + JS of
-   the home page under 200 KB compressed, fonts included; Lighthouse ≥ 95 in all four categories.
+   every page under 200 KB compressed, fonts included (the home page first); Lighthouse ≥ 95 in all four categories.
 8. **Accessibility:** WCAG 2.2 AA measured (not eyeballed) in light and dark; HTML order = visual
    order; full keyboard path; `prefers-reduced-motion` and `prefers-reduced-transparency` respected;
    every page works without JavaScript.
@@ -104,6 +104,13 @@ with the access date. Screenshots, if any, stay out of git.
 10. **Safari:** pages checked on a real iPhone and Mac before launch, on the final domain (moved
     from V.6 by Antony on 2026-11-18) — the nutriapp prototypes were never opened in Safari; do
     not repeat that gap.
+11. **A generated site, no server (ADR-0008).** Every page is built ahead of time by
+    `manage.py build_static` and served as files by GitHub Pages. Nothing is computed per request:
+    what changes by date (today's US hours) is in the HTML for both US seasons, and a small script
+    may pick today's. The CSP is a `<meta>` tag. The 200 KB budget of rule 7 holds for every page. In this plan and in the design system,
+    "demo" still names the QuizLive panel in design discussion; site copy never calls it a demo.
+    In v1 the QuizLive panel is the scripted simulation with invented data, never called a demo;
+    the real QuizLive demo and the AI assistant come in v2, hosted elsewhere.
 
 ## 6. Strategy (V.2 — refined by the `portfolio-strategist` on 2026-11-16 from the research and decisions D1–D14)
 
@@ -196,8 +203,7 @@ seasons. The phrase "overlapping US afternoons" is retired.
 
 **Become facts only when they ship:**
 
-- Docker Compose and Caddy deployment on a VPS (F3; no cloud brand is claimed).
-- Error tracking in production (F3).
+- The static build and its publication on GitHub Pages (F3, ADR-0008).
 - A small documented JSON API with tests (F3).
 - Coverage and Lighthouse numbers from build artifacts (F3, `measurement` evidence).
 - Redis and Channels behind the real demo, and "try it now" (F4).
@@ -209,7 +215,7 @@ seasons. The phrase "overlapping US afternoons" is retired.
 
 **We do not use:** years of software experience or "senior software engineer"; "commercial",
 "production" or "shipped" about any software; sole authorship; review by other people; usage
-numbers; client or employer logos; testimonials; skill bars or percentage ratings; day-job hours;
+numbers; client logos, or employer logos outside the career timeline (D17); testimonials; skill bars or percentage ratings; day-job hours;
 anything internal to Electrolux.
 
 ### 6.5 Objections
@@ -505,7 +511,7 @@ every field of section 4, are in:
 1. **Text first, one reading column, no hero image.** Content width 600–692 px on C1, C2 and C4;
    R1–R3 are text-led with no signature interaction. Restraint is the norm among hired engineers.
 2. **Role in the first words, in plain language.** A two-word role (C2), a first-person sentence
-   (C4), three short sentences (C1, R3). Employers appear as text, never as logos.
+   (C4), three short sentences (C1, R3). Employers appear as text; logos only on the career timeline (D17).
 3. **Depth is shown with dated lists, not adjectives** (R1, R2, R3) and work as short rows: a title
    plus one line (C1, C2, C4).
 4. **Career switchers name what carried over, in one concrete sentence, and do not apologise**
@@ -679,7 +685,7 @@ Decided on 2026-11-16 unless marked open or dated.
 | D5 | Theme toggle | Only if the chosen direction needs it | **No toggle in v1** |
 | D6 | Contact: email + booking link, or also a form | Email + booking link; no form in v1 | **Email + booking link, no form** |
 | D7 | What of nutriapp is public (with the partner) | Case study without screenshots of real data, synthetic sandbox later | Open — with the partner |
-| D8 | Which repositories are public at launch | This portfolio and `cs50-final-projects`; QuizLive as a condition for the code link in the demo panel | Open |
+| D8 | Which repositories are public at launch | This portfolio and `cs50-final-projects`; QuizLive as a condition for the code link in the replay panel | Open |
 | D9 | Spanish and German on the site | Résumé only, as stated in facts | **Résumé only** |
 | D10 | Domain and wordmark text | Domain first, then the wordmark matches it | **Domain first** (the name itself is open) |
 | D11 | Clock hours and weekly capacity in the availability line | Yes, as a fact | **Monday to Friday, 18:00–00:00 Brasília time (UTC-3), up to 20 hours a week; US hours shown converted** |
@@ -688,6 +694,7 @@ Decided on 2026-11-16 unless marked open or dated.
 | D14 | A fact for the CI and pull-request workflow that already exists | Yes, as a draft for Antony to approve | **Yes** |
 | D15 | Technology and language icons | None: a plain text list reads faster and needs no third-party artwork | **No icons** (2026-11-18) |
 | D16 | Direction after V.5 | One combined direction: B's header and panel, A's sections below | **Combined** (2026-11-18); recorded in ADR-0006. The tests with real people come in F3 and may change details |
+| D17 | Employer logos | — | **Yes, on the career timeline only** (2026-11-21; ADR-0006): beside the company name, which stays in text, never instead of it and never as a "trusted by" row; the official SVG with its drawing unchanged, single-colour in `currentColor`, as tall as the text, descriptive alt text, about 2 KB each, inside the 200 KB budget; files in `static/img/logos/` with source and date in its README. Volvo Group and Electrolux Group; X1 Tecnologias has no official logo and stays text only |
 
 ## 15. Sources
 

@@ -110,6 +110,14 @@ fake part numbers are forbidden (design system, section 10).
 
 **No icons** (D15): technologies and languages are a plain text list.
 
+**Employer logos** (D17, added 2026-11-21): allowed only on the career timeline, beside the
+company's name, which stays in text; never in place of the name and never as a "trusted by" row.
+Each logo is the employer's official SVG with its drawing unchanged, single-colour in the text
+colour (`currentColor`, so it works in light and dark), as tall as the text, with descriptive alt
+text, about 2 KB, inside the 200 KB page budget. Files live in `static/img/logos/`, with each
+file's source and download date in that folder's README. Approved for Volvo Group and Electrolux
+Group; X1 Tecnologias has no official logo and stays text only.
+
 **Headline.** The site renders `profile.headline` (variant A of plan section 7.4) until D2 is
 decided after the tests with real people; the winner replaces `profile.headline` once Antony
 approves it.

@@ -18,9 +18,9 @@ The site is itself the first portfolio piece. A technical recruiter will judge i
 - Python 3.14, **Django 6.1**, managed with **uv** (`pyproject.toml` + `uv.lock`, ADR-0004).
 - Server-rendered templates + **HTMX** + **Alpine.js**; TypeScript only for isolated islands. Django 6 template partials for HTMX fragments.
 - **Tailwind CSS v4** (`assets/css/input.css` → `static/dist/site.css`, not versioned).
-- SQLite in development, PostgreSQL in production. Redis + Django Channels for the real-time demo (F4).
-- Django's built-in CSP middleware; no third-party origins (fonts, scripts and styles are self-hosted).
-- Hosting: a small VPS with Docker Compose and Caddy, serving the portfolio and the demos (decision pending — `PLANNING.md`).
+- SQLite in development; the published site is static files, with no database (ADR-0008). PostgreSQL, Redis and Django Channels only for the live demos in v2, hosted separately.
+- Content Security Policy: Django's built-in CSP settings locally, a `<meta>` tag in the published static site (ADR-0008); no third-party origins (fonts, scripts and styles are self-hosted).
+- Hosting (ADR-0008): Django generates the site ahead of time (`manage.py build_static`) and GitHub Pages serves it at `antonywilms.github.io`, from the public repository of that name. No server at request time: the CSP is a `<meta>` tag, and the real QuizLive demo and the AI assistant come in v2, hosted elsewhere.
 
 ## Layout
 
@@ -71,7 +71,7 @@ Builders create; reviewers verify. No agent approves its own work, and any **blo
 | `backend-engineer` | Django apps, models, admin, API, tasks | Sonnet |
 | `frontend-interaction-engineer` | HTMX, Alpine, ⌘K, tabs, dialogs, diagrams, motion | Sonnet |
 | `realtime-demos-engineer` | QuizLive live demo, nutriapp sandbox | Sonnet |
-| `devops-engineer` | CI/CD, Docker, VPS, backups, monitoring, /engineering data | Sonnet |
+| `devops-engineer` | CI/CD, the static build and GitHub Pages, demo hosting (v2), /engineering data | Sonnet |
 
 ### Who reviews what
 
@@ -83,9 +83,9 @@ Builders create; reviewers verify. No agent approves its own work, and any **blo
 | Content or `content/facts.yaml` | — | ★`fact-checker` |
 | AI (`apps/ask`, prompts, provider) | AI guardrails focus | ★`ai-guardrails-reviewer` when the item is finished; ★`security-reviewer` if Codex can't run |
 | Dependencies | — | `dependency-auditor` |
-| Infrastructure, CI, Docker | security focus | ★`security-reviewer` only if Codex can't run |
+| Infrastructure, CI, the static build and publishing | security focus | ★`security-reviewer` only if Codex can't run |
 | End of phase F2, F3, F4 and launch | — | `recruiter-persona` (also with 3–5 real people) |
-| Any deploy to production | full pass since the last tag | ★`release-readiness` (via `/release-check`) |
+| Any publication to GitHub Pages (a release) | full pass since the last tag | ★`release-readiness` (via `/release-check`) |
 
 A BLOCKER or HIGH finding from Codex blocks the merge exactly like a ★ reviewer. At level 2, Codex checks four gates (correctness, acceptance criteria, architecture and truth, security) plus a defect checklist. After LGTM on a level-2 item that added behavioural tests, run the mutation check (`scripts/codex/mutation_check.py`): every new test must fail against the old code.
 

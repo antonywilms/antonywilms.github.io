@@ -1,6 +1,6 @@
 # ADR-0005: Hosting on one VPS with Docker Compose and Caddy
 
-- **Status:** Proposed — decision pending with Antony
+- **Status:** Superseded by ADR-0008 for the portfolio site (2026-11-21); never accepted
 - **Date:** 2026-10-26
 
 ## Context

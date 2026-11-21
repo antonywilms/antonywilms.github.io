@@ -1,0 +1,57 @@
+# ADR-0008: Static build with Django, hosted on GitHub Pages
+
+- **Status:** Accepted
+- **Date:** 2026-11-21
+- **Supersedes:** ADR-0005 for the portfolio site (the live demos keep their own hosting decision)
+
+## Context
+
+ADR-0005 proposed a small VPS with Docker Compose and Caddy, for the site and the live demos
+together. It was never accepted. The site itself needs no server: every page renders from approved
+facts in `content/facts.yaml`, contact is a `mailto:` and a booking link (D6), there is no form and
+no login, and the QuizLive panel is a scripted simulation with invented data (plan, section 9).
+Only the planned v2 features need a running server: the real QuizLive demo over WebSockets and the
+"Ask about my work" assistant.
+
+A static site removes the server, its patching, its monthly cost and its attack surface for v1,
+and GitHub Pages serves it over HTTPS at no cost.
+
+## Decision
+
+1. **Django stays the base, as a static-site generator.** A management command,
+   `manage.py build_static`, renders every public route with Django's test client under production
+   settings (approved facts only) into `build/<route>/index.html`, runs `collectstatic` with hashed
+   file names into `build/static/`, and writes the `404.html` that GitHub Pages serves. The build
+   fails on a non-200 response, a broken internal link or a page over the 200 KB budget. No new
+   dependency: django-distill solves the same problem, but the site has a handful of routes without
+   parameters, and a short command under test is easier to explain than another package.
+2. **Hosting: GitHub Pages at `antonywilms.github.io`**, from a new public repository with that
+   exact name (GitHub serves a user site from the root only from that repository). It holds the
+   code and the site. A GitHub Actions workflow runs the same checks as CI, runs `build_static`
+   and publishes with `actions/upload-pages-artifact` and `actions/deploy-pages`, from `main` only.
+   No custom domain for now (D10 stays open).
+3. **A clean history before going public.** The current `portfolio` repository stays private.
+   GitHub keeps every pull request's diff (`refs/pull/N`) even after a history rewrite, and early
+   pull requests show text that was later removed from `content/facts.yaml`. The new repository
+   receives a rewritten history, scanned before and after the rewrite; Antony pushes it and decides
+   when to archive the old one.
+
+## Consequences
+
+- **No HTTP headers of our own.** GitHub Pages sets the headers. The Content Security Policy moves
+  to a `<meta http-equiv="Content-Security-Policy">` tag, which cannot carry `frame-ancestors`,
+  `report-uri` or `report-to`, and nonces disappear because there is no request to issue them for.
+  The policy becomes `'self'` only, which the rule against inline scripts and styles already
+  allows. Clickjacking protection by header is not available; the site has no action a framing
+  attack could trigger.
+- **No server-side code at request time.** Anything computed per request is computed at build
+  time. The availability line shows both US seasons in the HTML and a small script shows only
+  today's; a scheduled weekly build keeps the "last deploy" date honest. `/healthz` and the admin
+  are not part of the published site.
+- **No WebSockets and no AI on the site.** In v1 the QuizLive panel stays the scripted simulation
+  with invented data and is never called a demo. The real QuizLive demo and the assistant move to
+  v2, hosted elsewhere, with their own decision.
+- **Cost and operations:** no server to run in v1; backups, Sentry, uptime checks and the VPS
+  items leave F3.
+- **Repository visibility:** the code becomes public at launch as planned (D8), in the new
+  repository.

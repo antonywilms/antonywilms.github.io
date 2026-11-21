@@ -455,8 +455,7 @@ script is not in `scripts/check.py` or CI. Re-run it when `profile.name`,
   that read SVG favicons use the SVG, the rest the ICO.
 - Open Graph needs absolute URLs. V.7 builds them from a `SITE_URL` setting read from the
   environment and validated in production (the domain is still open, D10), not from the request:
-  behind Caddy the request would need `SECURE_PROXY_SSL_HEADER` to give `https://`, and cached
-  HTML would depend on the `Host` header. The same URL feeds `<link rel="canonical">` and
+  the site is generated ahead of time (ADR-0008), so there is no request to build them from. The same URL feeds `<link rel="canonical">` and
   `og:url`. When drafts are shown (development only), V.7 sends the HTML as `no-store`, so no draft text
   reaches a cached Open Graph preview. With the manifest storage the image URL carries the file hash, so a new card gets a new
   URL that platforms fetch again. The `og:image:alt` repeats the card's own text.
@@ -683,8 +682,7 @@ Found by the reviewer agents and not part of V.4:
 - **V.5 and F4:** the parts of the demo that change need a live region, the leaderboard is
   better as a table with headers, and the hero must be re-tested above the fold at 390 px
   once it sits at the top of a page.
-- **F3:** HTML compression will come from the web server (Caddy, if the pending hosting decision
-  confirms it), HTML needs an explicit `Cache-Control`, Lighthouse
+- **F3:** HTML compression and `Cache-Control` come from GitHub Pages (ADR-0008), Lighthouse
   runs in CI (it would not run locally, so there is no Lighthouse score yet), and a test
   should check that the preloaded font is the same hashed file the CSS requests.
 - **Not tested:** Safari, and Android without Arial, where the fallback has no overrides.

@@ -33,7 +33,7 @@ Read before any proposal: `docs/visual-identity-plan.md` (plan, rules, strategy,
 1. **Only approved facts.** Every claim maps to a fact id in `content/facts.yaml`; new wording
    becomes a draft fact for Antony. No rounding ("since 2011", not "15 years"), no merged
    experience, no implied unassisted work, no implied endorsement by an employer or client.
-2. **Nothing confidential:** nothing internal to Electrolux, no employer or client logos, no real
+2. **Nothing confidential:** nothing internal to Electrolux, no client logos, employer logos only on the career timeline (D17), no real
    nutriapp data; nutriapp stays private until the partner agrees.
 3. **Synthetic data** in every demo and screenshot.
 4. **Nothing copied** from reference sites; the most-copied developer layouts are a trap, not a

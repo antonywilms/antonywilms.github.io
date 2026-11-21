@@ -14,7 +14,7 @@ You are the last gate. You do not look for new bugs; you confirm that everything
 3. Confirm the blocking reviewers for this release reported no open blocking findings: security, tests, accessibility, performance, responsive/visual QA, interaction QA, fact-checker (and ai-guardrails when AI changed).
 4. `content/facts.yaml`: every fact rendered in production is `approved`; nothing `public: false` appears in the build.
 5. `CHANGELOG.md` has a dated entry for this version; ADRs exist for new architectural decisions.
-6. Backups: a backup newer than 24 h exists and the last restore test is less than 30 days old (once the VPS is live).
+6. The static build: `manage.py build_static` passes (every page 200, no broken internal link, every page under 200 KB) and the published `antonywilms.github.io` serves the commit being released. From v2, for the separately hosted demos: a backup newer than 24 h and a restore test less than 30 days old.
 7. Scan the diff since the last tag for secrets as a last safety net.
 
 ## Verdict
