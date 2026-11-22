@@ -22,7 +22,7 @@
 {% endpartialdef %}
 
 {% partialdef availability %}
-<ul class="kv avail" role="list">{% if c.home.offer %}<li class="kv-item"><span class="kv-value">{{ c.home.offer }}</span></li>{% endif %}{% for part in c.home.availability_parts %}<li class="kv-item"><span class="kv-value">{{ part }}</span></li>{% endfor %}</ul>
+<ul class="kv avail" role="list">{% if c.home.offer %}<li class="kv-item"><span class="kv-value">{{ c.home.offer }}</span></li>{% endif %}{% if c.home.availability %}<li class="kv-item"><span class="kv-value">{{ c.home.availability }}</span></li>{% endif %}</ul>
 {% endpartialdef %}
 
 {% partialdef hero-location %}

@@ -16,6 +16,8 @@
  * would otherwise ship as utility classes.
  */
 @import "tailwindcss" source(none);
+/* Page layout and the Home components (V.7), in the components layer. */
+@import "./layout.css";
 
 @source "../../templates";
 @source "../../apps";
@@ -298,6 +300,7 @@
   html {
     font-synthesis: none;
     font-kerning: normal;
+    scroll-padding-top: calc(var(--spacing) * 4);
   }
 
   body {

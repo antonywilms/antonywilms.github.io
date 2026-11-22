@@ -20,10 +20,9 @@ Same conventions as `home.md`. No photo (D3). Spanish and German appear here onl
 ## 1. Availability
 
 - Render verbatim: `profile.availability`. [profile.availability]
-- HTML page: "Today: {us_eastern_hours} ET / {us_pacific_hours} PT." — server-rendered for the
-  current date. [profile.availability]
-- PDF (static, both US seasons): "In US time: 4–10 pm EST / 1–7 pm PST in US winter; 5–11 pm EDT /
-  2–8 pm PDT in US summer." [profile.availability]
+- No time-zone conversion on the résumé, HTML or PDF: the fact already states the hours, Saturday
+  included, with the UTC offset (plan decision D11, revised on 2026-11-21). The Contact page
+  converts them to the reader's time zone. [profile.availability]
 
 ## 2. Skills
 

@@ -8,7 +8,7 @@ Usage (from the repository root):
     uv run python docs/prototypes/visual-identity/build.py            # approved facts only
     uv run python docs/prototypes/visual-identity/build.py --drafts   # local preview, drafts/
     uv run python docs/prototypes/visual-identity/build.py --check    # fail if output is stale
-    uv run python docs/prototypes/visual-identity/build.py --date 2026-07-15  # US summer hours
+    uv run python docs/prototypes/visual-identity/build.py --date 2026-07-15  # another build date
 """
 
 from __future__ import annotations
@@ -35,6 +35,7 @@ ROOT = HERE.parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from apps.core.availability import AvailabilityError, parse_availability  # noqa: E402
 from apps.core.facts import (  # noqa: E402
     PROJECT_STATUS_LABELS,
     FactBook,
@@ -186,12 +187,6 @@ LOG_KEYS = frozenset({"sent", "timer", "answer", "time_up", "reveal", "board"})
 PLACEHOLDER = re.compile(r"\{([a-z][a-z0-9_]*)\}")
 # A whole number of two or more digits (not part of a longer number).
 NUMBER = re.compile(r"(?<!\d)\d{2,}(?!\d)")
-AVAILABILITY = re.compile(
-    r"Available for remote contract work Monday to Friday, "
-    r"(?P<start>\d{2}):(?P<start_min>\d{2})" + EN_DASH + r"(?P<end>\d{2}):(?P<end_min>\d{2}) "
-    r"Brasília time \(UTC(?P<offset>[+-]\d{1,2})\), "
-    r"up to (?P<hours>\d{1,2}) hours a week\."
-)
 # A number and its unit stay on one line: "20 s", "20 h", "10 pm".
 UNIT = re.compile(r"(\d) (s|h|am|pm)\b")
 # Hyphenated words never break at the hyphen ("real-time", "sales-team").
@@ -313,7 +308,8 @@ class Env:
     sources: dict[str, str]
     drafts: bool
     year: int
-    us_hours: dict[str, str]
+    # Values read from facts when the page renders (ADR-0009): {weekly_hours}, {utc_offset}...
+    values: dict[str, str]
     draft_label: str
     placeholder_label: str
     page_links: dict[str, str]
@@ -468,8 +464,8 @@ def inline(text: str, links: dict[str, str], env: Env, where: str) -> SafeString
             if part:
                 pieces.append(linked(part, links, env, where) if links else marked(part))
             continue
-        if part in env.us_hours:
-            pieces.append(marked(env.us_hours[part]))
+        if part in env.values:
+            pieces.append(marked(env.values[part]))
         elif part == "current_year":
             pieces.append(format_html("{}", env.year))
         elif part in UNDECIDED:
@@ -477,6 +473,21 @@ def inline(text: str, links: dict[str, str], env: Env, where: str) -> SafeString
         else:
             raise BuildError(f"{where}: unknown placeholder {{{part}}}")
     return join(pieces)
+
+
+def plain_values(text: str, env: Env) -> str:
+    """The sentence with its fact values filled in, for <title> and the meta description.
+
+    An undecided placeholder has no value yet; it is left out of plain text, as before.
+    """
+
+    def value(match: re.Match[str]) -> str:
+        name = match.group(1)
+        if name in env.values:
+            return env.values[name]
+        return str(env.year) if name == "current_year" else ""
+
+    return PLACEHOLDER.sub(value, text)
 
 
 def resolve_targets(env: Env) -> dict[str, dict[str, str]]:
@@ -560,7 +571,7 @@ def add_sentence(
     if state == "draft":
         html = format_html('{} <span class="draft-badge">{}</span>', html, env.draft_label)
     copy.html[group][key] = html
-    copy.plain[group][key] = typeset(PLACEHOLDER.sub("", text))
+    copy.plain[group][key] = typeset(plain_values(text, env))
     separator = entry.get("split")
     if key in PLAIN_KEYS:
         # <title> and the meta description render the plain text (escaped), not markup.
@@ -600,48 +611,17 @@ def load_interface(raw: Any, where: str = "interface") -> dict[str, Any]:
 # --------------------------------------------------------------------------- availability
 
 
-def us_hours(availability: str, timezone: str, day: dt.date) -> tuple[dict[str, str], str]:
-    """Convert the Brasilia hours in profile.availability to US Eastern and Pacific for a day."""
-    match = AVAILABILITY.fullmatch(availability)
-    if not match:
-        raise BuildError(
-            "profile.availability changed shape; update the AVAILABILITY pattern in build.py "
-            f"before the US hours can be computed: {availability!r}"
-        )
-    home = ZoneInfo(timezone)
-    start = dt.datetime.combine(day, dt.time(int(match["start"]), int(match["start_min"])), home)
-    end_day = day + dt.timedelta(days=1) if match["end"] == "00" else day
-    end = dt.datetime.combine(end_day, dt.time(int(match["end"]), int(match["end_min"])), home)
-    offset = start.utcoffset()
-    if offset is None or offset != dt.timedelta(hours=int(match["offset"])):
-        raise BuildError(
-            f"{timezone} is not UTC{match['offset']} on {day}; the fact is out of date"
-        )
-    hours = {
-        "us_eastern_hours": clock_span(start, end, "America/New_York"),
-        "us_pacific_hours": clock_span(start, end, "America/Los_Angeles"),
+def fact_values(book: FactBook, day: dt.date) -> dict[str, str]:
+    """The placeholders that pages read from facts instead of typing them (ADR-0009)."""
+    try:
+        availability = parse_availability(book.profile.availability, book.profile.timezone, day)
+    except AvailabilityError as exc:
+        raise BuildError(str(exc)) from exc
+    return {
+        "weekly_hours": str(availability.weekly_hours),
+        "utc_offset": availability.utc_offset,
+        "location": book.profile.location,
     }
-    expected = f"{match['start']}:{match['start_min']}{EN_DASH}{match['end']}:{match['end_min']}"
-    return hours, expected + f"|UTC{match['offset']}|up to {match['hours']} h"
-
-
-def clock_span(start: dt.datetime, end: dt.datetime, zone: str) -> str:
-    a, b = start.astimezone(ZoneInfo(zone)), end.astimezone(ZoneInfo(zone))
-    (na, ma), (nb, mb) = clock(a), clock(b)
-    return f"{na}{EN_DASH}{nb} {mb}" if ma == mb else f"{na} {ma}{EN_DASH}{nb} {mb}"
-
-
-def clock(moment: dt.datetime) -> tuple[str, str]:
-    hour = moment.hour % 12 or 12
-    number = f"{hour}" if moment.minute == 0 else f"{hour}:{moment.minute:02d}"
-    return number, "am" if moment.hour < 12 else "pm"
-
-
-def check_availability_line(line: str, expected: str) -> None:
-    """The hours typed in the copy line must be the hours in the fact."""
-    for piece in expected.split("|"):
-        if piece not in line:
-            raise BuildError(f"home.availability does not match profile.availability ({piece})")
 
 
 # --------------------------------------------------------------------------- replay
@@ -1217,20 +1197,18 @@ def render_all(args: argparse.Namespace) -> dict[Path, str]:
         mapping(interface.get(group), f"copy.yaml interface.{group}")
     page_labels = cast("dict[str, str]", interface["page"])
     day: dt.date = args.date
-    hours, expected = us_hours(book.profile.availability, book.profile.timezone, day)
     env = Env(
         facts=facts,
         sources=load_sources(raw.get("sources")),
         drafts=args.drafts,
         year=day.year,
-        us_hours=hours,
+        values=fact_values(book, day),
         draft_label=label(page_labels, "draft"),
         placeholder_label=label(page_labels, "placeholder"),
         page_links={"home": "index.html", "work-quizlive": "work-quizlive.html"},
     )
     copy = load_copy(raw.get("entries"), env)
-    line = required_entry(copy, "home", "availability").replace(NBSP, " ")
-    check_availability_line(line, expected)
+    required_entry(copy, "home", "availability")
     if "home" not in env.sources:
         raise BuildError("copy.yaml sources: 'home' (docs/copy/home.md) is required")
     replay = load_replay(raw.get("replay"), env.sources["home"])
@@ -1321,7 +1299,9 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("--drafts", action="store_true", help="also render draft facts (drafts/)")
     parser.add_argument("--check", action="store_true", help="fail if generated files are stale")
-    parser.add_argument("--date", type=dt.date.fromisoformat, help="date for the US hours")
+    parser.add_argument(
+        "--date", type=dt.date.fromisoformat, help="build date (copyright year, UTC offset)"
+    )
     return parser.parse_args(argv)
 
 
@@ -1362,7 +1342,7 @@ def main(argv: list[str] | None = None) -> int:
     except (BuildError, FactsError, yaml.YAMLError, OSError, json.JSONDecodeError) as exc:
         print(f"build.py: {exc}", file=sys.stderr)
         return 1
-    print(f"build.py: {len(files)} files, {len(stale)} changed, US hours for {args.date}")
+    print(f"build.py: {len(files)} files, {len(stale)} changed, built for {args.date}")
     return 0
 
 

@@ -191,14 +191,14 @@ npm run build:css                                          # only after a change
 uv run python docs/prototypes/visual-identity/build.py     # approved facts only
 uv run python docs/prototypes/visual-identity/build.py --check   # fail if a generated file is stale
 uv run python docs/prototypes/visual-identity/build.py --drafts  # local preview in drafts/ (git-ignored)
-uv run python docs/prototypes/visual-identity/build.py --date 2026-07-15  # US summer hours
+uv run python docs/prototypes/visual-identity/build.py --date 2026-07-15  # the values of another day
 ```
 
 `build.py` refuses to run if `static/dist/site.css` is missing, or if any colour token of
 `input.css` (light or dark) is not in it with the same value: a content check, so file dates
 never matter (a fresh clone, a touched file). It
 writes `assets/` (site CSS copy, the theme override for the toolbar, the replay data), the six
-pages and `build-info.json` (the date the US hours were computed for; `--check` reuses it).
+pages and `build-info.json` (the date the fact values were computed for; `--check` reuses it).
 
 **Why the CSS is copied, not linked.** `static/dist/` is not versioned, so a link to
 `static/dist/site.css` would show an unstyled page on every fresh clone until someone runs the
@@ -221,8 +221,8 @@ no text: `build.py` lints the templates and fails if one contains a word of its 
    - a whole number of two or more digits is not a whole number of a cited fact (rule 2: "20"
      does not count as backed by "2011"), or an `interface:` label holds a digit;
    - a source in `copy.yaml` is not a page script in `docs/copy/` or the plan file;
-   - the availability line's hours differ from `profile.availability`, or that fact changes shape
-     (the US hours are parsed from it strictly);
+   - `profile.availability` changes shape (the weekly hours and the UTC offset are parsed from it
+     strictly, by `apps/core/availability.py`, the parser the site uses);
    - a replay value (player, question, option, points, log line) is not in `home.md`, or the
      invented game contradicts itself (a right answer that scores nothing; arrival times that do
      not follow one scoring rule across the game, where the same time earns the same points and

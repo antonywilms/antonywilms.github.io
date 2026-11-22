@@ -6,16 +6,19 @@ Same conventions as `home.md`.
 ## Head
 
 - `<title>`: "Contact · Antony Wilms" [profile.name]
-- Meta description: "Email or book a call. Remote contract work, Monday to Friday, 18:00–00:00
-  Brasília time (UTC-3), up to 20 hours a week." [profile.availability]
+- Meta description: "Email or book a call. Remote contract work, up to {weekly_hours} hours a
+  week." [profile.availability]
 
 ## 0. Page
 
 - `<h1>`: "Contact" [ui]
 - "I am available for remote contract work in Python and Django." [profile.availability, profile.headline]
 - Render verbatim: `profile.availability`. [profile.availability]
-- "Today that is {us_eastern_hours} US Eastern time and {us_pacific_hours} US Pacific time."
-  — server-rendered for the current date with `zoneinfo`. [profile.availability]
+- The site is static (ADR-0008), so the HTML shows the hours in Brasília time only, as the fact
+  states them. A later enhancement adds, with a small script, one line with the same hours in the
+  reader's own time zone (browser `Intl`), for weekdays and Saturday; without the script the
+  page is complete. Its wording is written and fact-checked with the Contact page item.
+  [profile.availability]
 - "I live in Curitiba, Brazil." [profile.location]
 
 ## 1. Email

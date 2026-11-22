@@ -1,0 +1,7 @@
+{% comment %} One action or navigation link (home.md). With a destination it is a link; without one yet
+   (apps/core/services.py DESTINATIONS) it is drawn like the control it will be, with a dashed
+   edge — dashed means "not real yet" (docs/design-system.md, 3.2). It is plain text, not a
+   disabled link: a screen reader reads the words and "(not available yet)", and nothing reaches
+   the tab order (accessibility review, V.7 round 1). Never a link to "#".
+   Parameters: target (a Destination), text (a rendered entry), kind (component classes).
+{% endcomment %}{% if text %}{% if target.href %}<a href="{{ target.href }}" class="{{ kind }}">{{ text }}</a>{% else %}<span class="{{ kind }} is-unset">{{ text }}<span class="sr-only"> {{ ui.placeholder }}</span></span>{% endif %}{% endif %}

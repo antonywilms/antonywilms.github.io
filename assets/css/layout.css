@@ -1,0 +1,902 @@
+/*
+ * Page layout and the Home components: the combined direction of ADR-0006, rebuilt for the
+ * site (V.7) from the prototype in docs/prototypes/visual-identity/combined/. Imported by
+ * input.css into the components layer. Every colour, size, radius and duration is a token
+ * from input.css; lengths are multiples of --spacing. No colour, font, radius or shadow of
+ * its own.
+ *
+ * Scoped to :where(.site), the class of the site's <body>: :where() adds no specificity, so
+ * the cascade is the same as unscoped, but the prototypes, which load the same built CSS,
+ * keep their own layout untouched (they are the record of round 1, ADR-0006).
+ */
+
+@layer components {
+  :where(.site) {
+  /* ------------------------------------------------------------------ page frame */
+
+  /* The footer sits at the bottom of a short page (the 404) instead of under its last line. */
+  & {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* width: auto margins in a column flexbox would shrink <main> to its content. */
+  .page {
+    flex: 1 0 auto;
+    width: 100%;
+  }
+
+  .site-header-inner,
+  .page,
+  .site-footer-inner {
+    margin-inline: auto;
+    max-width: var(--container-wide);
+    padding-inline: calc(var(--spacing) * 4);
+  }
+
+  .site-header {
+    border-bottom: var(--rule) solid var(--color-line);
+  }
+
+  .site-header-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: calc(var(--spacing) * 3);
+    min-height: calc(var(--spacing) * 14);
+  }
+
+  .site-nav,
+  .action-row,
+  .hero-links,
+  .stack,
+  .ruled-list,
+  .ql-options {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Each link is at least 44 px wide (link-tap), so the gap stays small on a phone. */
+  .site-nav {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: calc(var(--spacing) * 1.5);
+  }
+
+  .site-footer {
+    padding-block: 0 calc(var(--spacing) * 10);
+  }
+
+  /*
+   * Below xs (25rem, 400 px) the header keeps one row: name and links at text-sm, each still
+   * a 44 x 44 px target. Below 2xs (22.5rem, 360 px) the page margin narrows to 12 px
+   * (docs/design-system.md, section 5). Media queries cannot read custom properties.
+   */
+  @media (width < 25rem) {
+    .site-header-inner {
+      column-gap: calc(var(--spacing) * 2);
+    }
+
+    .site-header .wordmark,
+    .site-nav {
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+    }
+
+    .site-nav {
+      column-gap: 0;
+    }
+
+    .site-nav .link {
+      padding-inline: calc(var(--spacing) * 1);
+    }
+  }
+
+  @media (width < 22.5rem) {
+    .site-header-inner,
+    .page,
+    .site-footer-inner {
+      padding-inline: calc(var(--spacing) * 3);
+    }
+
+    .site-nav .link {
+      padding-inline: calc(var(--spacing) * 0.5);
+    }
+  }
+
+  @media (min-width: 40rem) {
+    .site-header-inner,
+    .page,
+    .site-footer-inner {
+      padding-inline: calc(var(--spacing) * 6);
+    }
+
+    .site-nav {
+      column-gap: calc(var(--spacing) * 6);
+    }
+  }
+
+  /* Hyphenated words and number-unit pairs are kept whole (apps.core.page_copy.typeset). */
+  .nobr {
+    white-space: nowrap;
+  }
+
+  /*
+   * A destination not decided yet (apps/core/services.py): drawn like the control it will
+   * be, with a dashed edge or underline. Dashed means "not real yet" (design system 3.2).
+   */
+  .is-unset {
+    cursor: not-allowed;
+  }
+
+  .btn.is-unset,
+  .btn.is-unset:hover {
+    border-style: dashed;
+    border-color: var(--color-ink);
+  }
+
+  .btn-primary.is-unset:hover {
+    background-color: var(--color-accent);
+  }
+
+  .btn-secondary.is-unset:hover {
+    background-color: transparent;
+  }
+
+  .link.is-unset,
+  .link.is-unset:hover {
+    text-decoration-style: dashed;
+    text-decoration-color: var(--color-line-strong);
+    text-decoration-thickness: var(--rule);
+  }
+
+  /* ------------------------------------------------------------------ hero */
+
+  .hero {
+    display: grid;
+    gap: calc(var(--spacing) * 4);
+    padding-block: calc(var(--spacing) * 3) calc(var(--spacing) * 10);
+  }
+
+  /* Line 1: who. On a phone the portrait and the name share a row; the headline follows. */
+  .hero-id {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+  }
+
+  .hero-photo {
+    display: block;
+    width: calc(var(--spacing) * 14);
+    height: calc(var(--spacing) * 14);
+    border-radius: var(--radius-card);
+    background-color: var(--color-inset);
+    object-fit: cover;
+  }
+
+  .hero-name {
+    font-size: var(--text-2xl);
+    line-height: var(--text-2xl--line-height);
+    letter-spacing: var(--tracking-display);
+  }
+
+  .hero-headline {
+    grid-column: 1 / -1;
+    max-width: var(--container-measure);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+  }
+
+  .hero-bridge {
+    margin-top: calc(var(--spacing) * 1);
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+
+  /* Line 2: how to reach him, set apart by a hairline and space. */
+  .hero-reach {
+    display: grid;
+    gap: calc(var(--spacing) * 2);
+    border-top: var(--rule) solid var(--color-line);
+    padding-top: calc(var(--spacing) * 4);
+  }
+
+  .avail {
+    padding: 0;
+    list-style: none;
+  }
+
+  .avail,
+  .hero-location {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+
+  .hero-location {
+    color: var(--color-muted);
+  }
+
+  .hero-actions {
+    display: grid;
+    gap: calc(var(--spacing) * 1);
+  }
+
+  .action-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--spacing) * 3);
+  }
+
+  .hero-links {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: calc(var(--spacing) * 6);
+  }
+
+  .hero-proof {
+    margin-top: calc(var(--spacing) * 1);
+  }
+
+  /* On a phone the actions and the two text links share one row, so the panel follows. */
+  @media (width < 40rem) {
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      column-gap: calc(var(--spacing) * 2);
+    }
+
+    .hero-actions .action-row {
+      gap: calc(var(--spacing) * 2);
+    }
+
+    .hero-links {
+      column-gap: calc(var(--spacing) * 1);
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+    }
+
+    /* The label, the question and the timer must be in the first screen. */
+    .ql-panel-home .ql-host,
+    .ql-panel-home .device-screen {
+      gap: calc(var(--spacing) * 2);
+    }
+
+    .ql-panel-home .device-screen {
+      padding-top: calc(var(--spacing) * 2);
+    }
+  }
+
+  @media (min-width: 40rem) {
+    .hero-name {
+      font-size: var(--text-3xl);
+      line-height: var(--text-3xl--line-height);
+    }
+
+    .hero-headline {
+      font-size: var(--text-lg);
+      line-height: var(--text-lg--line-height);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .hero {
+      gap: calc(var(--spacing) * 5);
+      padding-block: calc(var(--spacing) * 5) calc(var(--spacing) * 14);
+    }
+
+    /* Portrait | name | headline and bridge, one row. */
+    .hero-id {
+      grid-template-columns: auto auto minmax(0, 1fr);
+      column-gap: calc(var(--spacing) * 6);
+    }
+
+    .hero-photo {
+      width: calc(var(--spacing) * 18);
+      height: calc(var(--spacing) * 18);
+    }
+
+    .hero-headline {
+      grid-column: 3;
+    }
+
+    /* Offer and hours over the location on the left, the actions on the right. */
+    .hero-reach {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        "avail actions"
+        "where actions";
+      align-items: center;
+      column-gap: calc(var(--spacing) * 6);
+      row-gap: calc(var(--spacing) * 1);
+    }
+
+    .avail {
+      grid-area: avail;
+      column-gap: calc(var(--spacing) * 4);
+    }
+
+    .hero-location {
+      grid-area: where;
+    }
+
+    .hero-actions {
+      grid-area: actions;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      column-gap: calc(var(--spacing) * 4);
+    }
+
+    .hero-links {
+      column-gap: calc(var(--spacing) * 4);
+    }
+  }
+
+  /* ------------------------------------------------------------------ sections */
+
+  .sec {
+    display: grid;
+    gap: calc(var(--spacing) * 5);
+    border-top: var(--rule) solid var(--color-line-strong);
+    padding-block: calc(var(--spacing) * 12) calc(var(--spacing) * 16);
+  }
+
+  .sec + .sec {
+    border-top-color: var(--color-line);
+  }
+
+  /* Section labels in the annotation voice: a name, no numbers. */
+  .sec-heading {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .sec-body {
+    display: grid;
+    align-content: start;
+    gap: calc(var(--spacing) * 5);
+    min-width: 0;
+    max-width: var(--container-measure);
+  }
+
+  @media (min-width: 64rem) {
+    .sec {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: calc(var(--spacing) * 6);
+    }
+
+    .sec-heading {
+      grid-column: 1 / span 3;
+      padding-top: calc(var(--spacing) * 1);
+    }
+
+    .sec-body {
+      grid-column: 4 / span 8;
+    }
+  }
+
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--spacing) * 2);
+  }
+
+  .work-row,
+  .work-row-body {
+    display: grid;
+    gap: calc(var(--spacing) * 4);
+  }
+
+  .work-row-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+  }
+
+  .work-name {
+    font-size: var(--text-xl);
+    line-height: var(--text-xl--line-height);
+    letter-spacing: var(--tracking-heading);
+  }
+
+  .work-status {
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+  }
+
+  .work-row + .work-row {
+    border-top: var(--rule) solid var(--color-line);
+    padding-top: calc(var(--spacing) * 8);
+  }
+
+  /* A shorter row: a smaller name, no stack list. */
+  .work-row-short .work-name {
+    font-size: var(--text-lg);
+    line-height: var(--text-lg--line-height);
+  }
+
+  /* One item per row, ruled like a parts list but without numbers. */
+  .ruled-list {
+    display: grid;
+    border-top: var(--rule) solid var(--color-line);
+  }
+
+  .ruled-list > li {
+    border-bottom: var(--rule) solid var(--color-line);
+    padding-block: calc(var(--spacing) * 4);
+  }
+
+  /* ------------------------------------------------------------------ replay panel */
+
+  .ql-panel {
+    container-type: inline-size;
+    min-width: 0;
+  }
+
+  /* The label may wrap inside a 320 px screen rather than overflow it. */
+  .ql-panel-header .state-label {
+    max-width: 100%;
+  }
+
+  .ql-panel-heading {
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+  }
+
+  .ql-pane {
+    display: grid;
+    align-content: start;
+    gap: calc(var(--spacing) * 3);
+    min-width: 0;
+  }
+
+  .ql-pane-label,
+  .ql-board-caption {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    color: var(--color-muted);
+  }
+
+  .ql-meta {
+    display: grid;
+    gap: calc(var(--spacing) * 1);
+  }
+
+  .ql-kv .kv-value {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+
+  .ql-pin {
+    font-variant-numeric: slashed-zero;
+  }
+
+  /* Two lines are reserved so a longer question never moves what is under it. */
+  .ql-question {
+    min-height: calc(var(--text-lg--line-height) * 2);
+    font-size: var(--text-lg);
+    line-height: var(--text-lg--line-height);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .ql-question-sm {
+    min-height: calc(var(--text-base--line-height) * 2);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+  }
+
+  .ql-clock {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: calc(var(--spacing) * 4);
+  }
+
+  .ql-timer-value {
+    min-width: 4ch;
+    font-size: var(--text-3xl);
+    line-height: var(--text-3xl--line-height);
+  }
+
+  .ql-status {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+
+  .ql-options {
+    display: grid;
+    gap: calc(var(--spacing) * 2);
+  }
+
+  .ql-option {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 calc(var(--spacing) * 2);
+    min-height: calc(var(--spacing) * 10);
+    border: var(--rule) solid var(--color-line);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-canvas);
+    padding-inline: calc(var(--spacing) * 3);
+  }
+
+  /* Two marks on one option: the name keeps the left, the marks stay together. */
+  .ql-option > [data-ql="option-text"] {
+    margin-inline-end: auto;
+  }
+
+  .ql-mark {
+    flex-shrink: 0;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+
+  .ql-mark-mine {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+
+  .ql-mark + .ql-mark::before {
+    content: "\00B7" / "";
+    margin-inline-end: calc(var(--spacing) * 2);
+    color: var(--color-muted);
+  }
+
+  /*
+   * The right option after the reveal: a green fill, its `correct` edge, the ✓ and the word;
+   * colour is never the only mark. The player's own option: a 2 px `choice` edge (1 px more
+   * border, 1 px less padding, so nothing moves) and the words "Your answer".
+   */
+  .ql-option.is-correct {
+    border-color: var(--color-correct);
+    background-color: var(--color-correct-fill);
+    color: var(--color-correct-on);
+  }
+
+  .ql-option.is-correct .ql-mark {
+    color: var(--color-correct-on);
+  }
+
+  .ql-option.is-mine {
+    border: var(--rule-strong) solid var(--color-choice);
+    padding-inline: calc(var(--spacing) * 3 - var(--rule));
+  }
+
+  .ql-board {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+
+  .ql-board-caption {
+    caption-side: top;
+    padding-bottom: calc(var(--spacing) * 2);
+    text-align: start;
+  }
+
+  .ql-board th,
+  .ql-board td {
+    border-bottom: var(--rule) solid var(--color-line);
+    padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
+    text-align: start;
+    font-weight: var(--font-weight-normal);
+  }
+
+  .ql-board th:first-child,
+  .ql-board td:first-child {
+    padding-inline-start: 0;
+  }
+
+  .ql-board th:last-child,
+  .ql-board td:last-child {
+    padding-inline-end: 0;
+  }
+
+  .ql-board thead th {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    color: var(--color-muted);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .ql-board .ql-name {
+    font-weight: var(--font-weight-medium);
+  }
+
+  .ql-board .ql-rank {
+    width: 1%;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ql-board .ql-num {
+    text-align: end;
+  }
+
+  .ql-device {
+    display: grid;
+    gap: calc(var(--spacing) * 3);
+  }
+
+  .ql-log-title {
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+  }
+
+  /*
+   * The log pane has a fixed height, so it never grows while the replay plays. It is a
+   * focusable region (tabindex="0"), so a keyboard can scroll it without a script.
+   */
+  .ql-log-scroll {
+    position: relative;
+    height: calc(var(--spacing) * 72);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-snap-type: y proximity;
+  }
+
+  .ql-log-scroll .log-entry {
+    scroll-snap-align: start;
+  }
+
+  .ql-panel-footer {
+    display: grid;
+    gap: calc(var(--spacing) * 3);
+    border-top: var(--rule) solid var(--color-line);
+    padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  }
+
+  .ql-caption {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    max-width: var(--container-measure);
+  }
+
+  /* An empty glyph slot (a state with no symbol) takes no space. */
+  [data-ql="glyph"]:empty {
+    display: none;
+  }
+
+  /* ------------------------------------------------------------------ devices */
+
+  /*
+   * A laptop: the lid is a 2 px frame on `inset` (the bezel) around the screen on `surface`;
+   * the base is a wider bar under the hinge. A phone: one frame, a deeper bezel at the foot
+   * with a short bar. Only rules, token radii and two surfaces.
+   */
+  .device {
+    position: relative;
+    min-width: 0;
+    border: var(--rule-strong) solid var(--color-line-strong);
+    border-radius: var(--radius-card);
+    background-color: var(--color-inset);
+  }
+
+  .device-screen {
+    display: grid;
+    align-content: start;
+    gap: calc(var(--spacing) * 3);
+    min-width: 0;
+    border: var(--rule) solid var(--color-line);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface);
+    padding: calc(var(--spacing) * 3);
+  }
+
+  .device-laptop {
+    container-type: inline-size;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    margin-bottom: calc(var(--spacing) * 3);
+    padding: calc(var(--spacing) * 2);
+  }
+
+  /* The base shares the hinge line with the lid and stands out past it on both sides. */
+  .device-laptop::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    inset-inline: calc((var(--rule-strong) + var(--spacing) * 2) * -1);
+    height: calc(var(--spacing) * 2.5);
+    border: var(--rule-strong) solid var(--color-line-strong);
+    border-radius: 0 0 var(--radius-card) var(--radius-card);
+    background-color: var(--color-inset);
+  }
+
+  .device-phone {
+    justify-self: start;
+    width: 100%;
+    max-width: calc(var(--spacing) * 72);
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 1.5) calc(var(--spacing) * 6);
+  }
+
+  .device-phone::after {
+    content: "";
+    position: absolute;
+    bottom: calc(var(--spacing) * 2.5);
+    inset-inline: 0;
+    width: calc(var(--spacing) * 10);
+    margin-inline: auto;
+    border-top: var(--rule-strong) solid var(--color-line-strong);
+  }
+
+  /*
+   * The phone is narrow, so its options keep a second line for their marks whether or not
+   * one shows, and its status line keeps room for two lines: a mark or a reveal never moves
+   * anything on the phone.
+   */
+  .device-phone .ql-option {
+    align-content: flex-start;
+    justify-content: flex-start;
+    min-height: calc(
+      var(--text-sm--line-height) + var(--text-xs--line-height) + var(--spacing) * 2 +
+        var(--rule) * 2
+    );
+    padding-block: calc(var(--spacing) * 1);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+
+  .device-phone .ql-option.is-mine {
+    padding-block: calc(var(--spacing) * 1 - var(--rule));
+  }
+
+  .device-phone .ql-option > [data-ql="option-text"] {
+    flex-basis: 100%;
+  }
+
+  .device-phone .ql-mark {
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+  }
+
+  .device-phone .ql-status {
+    min-height: calc(var(--text-sm--line-height) * 2);
+  }
+
+  /*
+   * A wide laptop screen splits like a host's screen: the question and its options on the
+   * left; the timer, the answer count and the leaderboard on the right. The source order
+   * stays the reading order.
+   */
+  @container (min-width: 32rem) {
+    .device-laptop .device-screen {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-areas:
+        "meta clock"
+        "question clock"
+        "question board"
+        "options board";
+      grid-template-rows: auto auto auto 1fr;
+      column-gap: calc(var(--spacing) * 6);
+      align-items: start;
+    }
+
+    .device-laptop .ql-meta {
+      grid-area: meta;
+    }
+
+    .device-laptop .ql-question {
+      grid-area: question;
+    }
+
+    .device-laptop .ql-clock {
+      grid-area: clock;
+    }
+
+    .device-laptop .ql-options {
+      grid-area: options;
+    }
+
+    .device-laptop .ql-board {
+      grid-area: board;
+    }
+  }
+
+  /* ------------------------------------------------------------------ Home panel grid */
+
+  /* Flat slots (head, host, player, log, foot), stacked on a phone in that order. */
+  .ql-panel-home {
+    display: grid;
+    align-content: start;
+  }
+
+  .ql-slot {
+    min-width: 0;
+    padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  }
+
+  .ql-slot-player,
+  .ql-slot-log {
+    border-top: var(--rule) solid var(--color-line);
+  }
+
+  @media (min-width: 40rem) {
+    .ql-slot {
+      padding: calc(var(--spacing) * 4);
+    }
+  }
+
+  /* From 768 px: the laptop across, the phone and the log side by side under it. */
+  @media (min-width: 48rem) {
+    .ql-panel-home {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .ql-panel-home .ql-slot-head,
+    .ql-panel-home .ql-slot-host,
+    .ql-panel-home .ql-slot-foot {
+      grid-column: 1 / -1;
+    }
+
+    .ql-panel-home .ql-slot-log {
+      border-left: var(--rule) solid var(--color-line);
+    }
+  }
+
+  /* From 1152 px: laptop | phone | log in one line; the caption under the laptop. */
+  @media (min-width: 72rem) {
+    .ql-panel-home {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 3fr) minmax(0, 3fr);
+      grid-template-rows: auto auto 1fr;
+    }
+
+    .ql-panel-home .ql-slot-host {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .ql-panel-home .ql-slot-foot {
+      grid-column: 1;
+      grid-row: 3;
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    .ql-panel-home .ql-slot-player,
+    .ql-panel-home .ql-slot-log {
+      grid-row: 2 / span 2;
+      border-top: 0;
+      border-left: var(--rule) solid var(--color-line);
+    }
+
+    .ql-panel-home .ql-slot-player {
+      grid-column: 2;
+    }
+
+    .ql-panel-home .ql-slot-log {
+      grid-column: 3;
+    }
+
+    .ql-panel-home .ql-log-scroll {
+      height: calc(var(--spacing) * 88);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .ql-option.is-correct {
+      border-color: Highlight;
+    }
+
+    .ql-option.is-mine {
+      border-color: CanvasText;
+    }
+  }
+  }
+}

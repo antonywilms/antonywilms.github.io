@@ -5,6 +5,7 @@ Anything secret or deployment-specific is read from the environment (see
 ``.env.example``); nothing secret is ever committed.
 """
 
+from datetime import date
 from pathlib import Path
 
 import environ
@@ -113,6 +114,22 @@ X_FRAME_OPTIONS = "DENY"
 FACTS_FILE = BASE_DIR / "content" / "facts.yaml"
 # Only approved facts are rendered unless this is on (dev only).
 FACTS_SHOW_DRAFTS = False
+# The sentences the pages say, each citing the facts it relies on (ADR-0009).
+COPY_DIR = BASE_DIR / "content" / "copy"
+
+# Destinations that are not facts. None means undecided: the page draws a dashed placeholder
+# instead of a link (never "#"). Email and booking: plan decision D6; GitHub and the source
+# code: D8, once the repositories are public.
+SITE_LINKS: dict[str, str | None] = {
+    "email": None,
+    "booking": None,
+    "github": None,
+    "repo": None,
+}
+
+# The day of the static build (``config.settings.static``); None under runserver, where the
+# footer's "Last deploy" line is left out.
+DEPLOY_DATE: date | None = None
 
 # Static build (ADR-0008): only ``config.settings.static`` turns it on.
 STATIC_BUILD = False

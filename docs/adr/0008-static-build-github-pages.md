@@ -45,8 +45,10 @@ and GitHub Pages serves it over HTTPS at no cost.
   allows. Clickjacking protection by header is not available; the site has no action a framing
   attack could trigger.
 - **No server-side code at request time.** Anything computed per request is computed at build
-  time. The availability line shows both US seasons in the HTML and a small script shows only
-  today's; a scheduled weekly build keeps the "last deploy" date honest. `/healthz` and the admin
+  time. A scheduled weekly build keeps the "last deploy" date honest. *Amended on 2026-11-21:*
+  the availability line no longer converts to US time. Home shows the weekly capacity and the
+  UTC offset only; Contact shows the hours in Brasília time in the HTML, and a later script adds
+  them in the reader's own time zone (plan decision D11). `/healthz` and the admin
   are not part of the published site.
 - **No WebSockets and no AI on the site.** In v1 the QuizLive panel stays the scripted simulation
   with invented data and is never called a demo. The real QuizLive demo and the assistant move to

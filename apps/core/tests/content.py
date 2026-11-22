@@ -1,0 +1,118 @@
+"""Synthetic facts and copy for tests (ADR-0009): a matched pair, so a test never validates the
+real copy against invented facts. Nothing here is about Antony."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+FACTS = """
+schema_version: 1
+profile:
+  name: Test Person
+  headline: Test headline.
+  location: Testville
+  timezone: America/Sao_Paulo
+  availability: >-
+    Available for remote contract work Monday to Friday, 18:00~00:00, and
+    Saturdays, 07:00~12:00, Brasília time (UTC-3), up to 15 hours a week.
+  status: approved
+facts:
+  - id: approved-fact
+    section: career
+    claim: Approved claim text.
+    evidence: {type: link, ref: "https://evidence.example/approved"}
+    public: true
+    status: approved
+  - id: draft-fact
+    section: career
+    claim: Draft claim text.
+    evidence: {type: self, ref: "test"}
+    public: true
+    status: draft
+  - id: hidden-fact
+    section: career
+    claim: Hidden claim text.
+    evidence: {type: self, ref: "test"}
+    public: false
+    status: approved
+"""
+FACTS = FACTS.replace("~", chr(0x2013))  # an en dash, as in content/facts.yaml
+DRAFT_PROFILE_FACTS = FACTS.replace("status: approved\nfacts:", "status: draft\nfacts:", 1)
+
+SITE_COPY = """
+shared:
+  skip: Skip to content
+  wordmark: {verbatim: profile.name}
+  nav_work: Work
+  nav_about: About
+  nav_resume: Résumé
+  nav_contact: Contact
+  email_me: Email me
+  book_call: Book a call
+  github: GitHub
+  linkedin: LinkedIn
+  how_built: How this site is built
+  resume_pdf: Download my résumé (PDF)
+  footer_copyright:
+    text: "© {current_year} Test Person"
+    facts: [profile.name]
+  footer_deploy: Last deploy
+  source_code: Source code
+interface:
+  page:
+    nav: Main
+    stack: Stack
+    placeholder: "(not available yet)"
+    draft: draft
+    site_cell: Site
+    built_cell: Colophon
+"""
+
+HOME_COPY = """
+home:
+  title:
+    text: Test Person · test page
+    facts: [profile.name]
+  h1: {verbatim: profile.name}
+  availability:
+    text: "up to {weekly_hours} h a week"
+    facts: [profile.availability]
+  location:
+    text: "{location} ({utc_offset})"
+    facts: [profile.location, profile.availability]
+  how_h2: How I work
+  how_ai:
+    text: Approved claim text.
+    facts: [approved-fact]
+    links:
+      Approved: fact:approved-fact
+  how_checks:
+    text: Draft claim text.
+    facts: [draft-fact]
+  how_prs:
+    text: Hidden claim text.
+    facts: [hidden-fact]
+  how_ci:
+    text: Mixed approved and draft text.
+    facts: [approved-fact, draft-fact]
+"""
+
+
+def write_content(
+    directory: Path, *, facts: str = FACTS, site: str = SITE_COPY, home: str = HOME_COPY
+) -> tuple[Path, Path]:
+    """Write a facts file and a copy folder; return their paths."""
+    directory.mkdir(parents=True, exist_ok=True)
+    facts_file = directory / "facts.yaml"
+    facts_file.write_text(facts, encoding="utf-8")
+    copy_dir = directory / "copy"
+    copy_dir.mkdir(exist_ok=True)
+    (copy_dir / "site.yaml").write_text(site, encoding="utf-8")
+    (copy_dir / "home.yaml").write_text(home, encoding="utf-8")
+    return facts_file, copy_dir
+
+
+def use_content(settings: Any, directory: Path, **kwargs: str) -> None:
+    """Point the settings at synthetic facts and copy."""
+    settings.FACTS_FILE, settings.COPY_DIR = write_content(directory, **kwargs)

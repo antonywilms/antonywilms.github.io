@@ -5,22 +5,32 @@ from typing import Any
 from django.conf import settings
 from django.http import HttpRequest
 
+from . import services
 from .facts import load_factbook
+from .page_copy import load_copy
 from .static_build import meta_csp_policy
 
 
 def site(request: HttpRequest) -> dict[str, Any]:
-    """Expose the profile (from facts.yaml), the draft flag and the static-build CSP.
+    """Expose the profile, the shared copy, the destinations, the draft flag and the CSP.
 
-    Under the static build there is no response header to carry the Content Security Policy,
-    so the base template writes it as a ``<meta>`` tag (ADR-0008).
+    Every value about Antony passes the facts' visibility rule (approved and public; drafts
+    only in the local preview). Under the static build there is no response header to carry
+    the Content Security Policy, so the base template writes it as a ``<meta>`` tag (ADR-0008).
     """
     book = load_factbook()
+    copy = load_copy(book=book)
     show_drafts = settings.FACTS_SHOW_DRAFTS
     profile = book.profile if (show_drafts or not book.profile.is_draft) else None
     static_build = settings.STATIC_BUILD
+    render = services.renderer(book, copy, show_drafts=show_drafts)
     return {
         "profile": profile,
+        "shared": render.group(copy, "shared"),
+        "ui": copy.interface.get("page", {}),
+        "replay_ui": copy.interface.get("replay", {}),
+        "links": services.destinations(book, show_drafts=show_drafts),
+        "deploy_date": settings.DEPLOY_DATE,
         "show_drafts": show_drafts,
         "static_build": static_build,
         "csp_meta": meta_csp_policy(settings.SECURE_CSP) if static_build else "",

@@ -28,6 +28,7 @@ The site is itself the first portfolio piece. A technical recruiter will judge i
 apps/            Django apps, one per domain (core now; work, lab, ask, engineering later)
 config/          settings package (base, dev, test, prod), urls, wsgi/asgi
 content/         facts.yaml — the single source of truth for every claim
+                 copy/*.yaml — the sentences pages say, each citing its facts (ADR-0009)
 templates/       base.html, partials/, components/ (from F2), one folder per app
 assets/css/      Tailwind entry point and tokens
 docs/adr/        Architecture Decision Records

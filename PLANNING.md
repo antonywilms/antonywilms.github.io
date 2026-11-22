@@ -53,6 +53,9 @@ Plan, rules, strategy and research: [docs/visual-identity-plan.md](docs/visual-i
 - [x] V.5 — Three prototypes (Home + one case study each) in `docs/prototypes/visual-identity/`
 - [x] V.6 — Review and choice: reviewers, `recruiter-persona` 10 s / 30 s / 2 min test, prototype round 2 (one combined direction), ADR-0006. The tests with 3 real people and Safari move to F3, on the final domain (Antony, 2026-11-18)
 - [ ] V.7 — Build the chosen direction in Django (part of F3)
+  - [x] Part 1a — base layout (header, footer) and Home with the replay's final state rendered on the server, from the copy layer (ADR-0009); availability fact revised (D11, 2026-11-21)
+  - [ ] Part 1b — the replay script (play, pause, step, live region) on Home
+  - [ ] QuizLive case study (`/work/quizlive`), then About, Contact (hours in the reader's time zone) and Résumé
 
 ## F3 — Core build
 
@@ -109,3 +112,4 @@ The site stays static (ADR-0008); the live demos and the assistant run on separa
 | [0006](docs/adr/0006-visual-identity.md) | Visual identity: the combined direction, tokens, IBM Plex as AW Sans and AW Mono, no icons |
 | [0007](docs/adr/0007-claude-codex-cross-review.md) | Codex does the first review pass, critiques risky plans and takes small delegated tasks; Claude reviewers become the second layer; Opus only for taste and high-stakes judgement (30-day trial) |
 | [0008](docs/adr/0008-static-build-github-pages.md) | Static build with Django, hosted on GitHub Pages at `antonywilms.github.io` |
+| [0009](docs/adr/0009-copy-layer.md) | A copy layer in `content/copy/` between the facts and the templates: every sentence cites its facts; values that change with the facts are read from them |

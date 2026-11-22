@@ -77,8 +77,7 @@ entries:
     description:
       text: >-
         Python/Django developer building real-time web apps. Remote contract
-        work, Monday to Friday, 18:00–00:00 Brasília time, up to 20 hours a
-        week.
+        work, up to {weekly_hours} hours a week.
       facts: [profile.headline, profile.availability]
       source: home
     h1: {verbatim: profile.name}
@@ -105,16 +104,13 @@ entries:
       facts: [profile.availability]
       source: home
     location:
-      text: "Curitiba, Brazil · English: full professional proficiency"
-      facts: [profile.location, skills-language-english]
+      text: "{location} ({utc_offset}) · English: full professional proficiency"
+      facts: [profile.location, profile.availability, skills-language-english]
       source: home
     availability:
-      text: >-
-        Mon–Fri, 18:00–00:00 Brasília (UTC-3) · today {us_eastern_hours} ET /
-        {us_pacific_hours} PT · up to 20 h a week
+      text: "up to {weekly_hours} h a week"
       facts: [profile.availability]
       source: home
-      split: " · "
     book_call: Book a call
     github: GitHub
     linkedin: LinkedIn
@@ -564,4 +560,4 @@ interface:
     drafts: Draft labels
     drafts_on: Show draft labels
     drafts_off: This build renders approved facts only. Run build.py --drafts for the local preview.
-    hours: "US hours computed for {date}"
+    hours: "Built for {date}"

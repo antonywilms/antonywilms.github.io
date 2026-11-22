@@ -75,7 +75,7 @@ def env(build: ModuleType, facts: dict[str, Any]) -> Any:
         sources={},
         drafts=False,
         year=2026,
-        us_hours={},
+        values={},
         draft_label="draft",
         placeholder_label="not set",
         page_links={},
@@ -165,47 +165,35 @@ def test_a_stray_brace_in_a_label_names_the_key(build: ModuleType) -> None:
 # --------------------------------------------------------------------- availability
 
 
-AVAILABILITY = d(
-    "Available for remote contract work Monday to Friday, 18:00~00:00 "
-    "Brasília time (UTC-3), up to 20 hours a week."
-)
-
-
-@pytest.mark.parametrize(
-    ("day", "eastern", "pacific"),
-    [
-        (dt.date(2026, 3, 7), d("4~10 pm"), d("1~7 pm")),  # US standard time
-        (dt.date(2026, 3, 9), d("5~11 pm"), d("2~8 pm")),  # after 8 March 2026
-        (dt.date(2026, 10, 31), d("5~11 pm"), d("2~8 pm")),  # US daylight time
-        (dt.date(2026, 11, 2), d("4~10 pm"), d("1~7 pm")),  # after 1 November 2026
-    ],
-)
-def test_us_hours_follow_us_daylight_time_while_brasilia_stays_fixed(
-    build: ModuleType, day: dt.date, eastern: str, pacific: str
+def test_the_weekly_hours_and_offset_come_from_the_fact(
+    build: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    hours, expected = build.us_hours(AVAILABILITY, "America/Sao_Paulo", day)
-    assert hours == {"us_eastern_hours": eastern, "us_pacific_hours": pacific}
-    assert expected == d("18:00~00:00|UTC-3|up to 20 h")
+    facts = tmp_path / "facts.yaml"
+    text = (ROOT / "content" / "facts.yaml").read_text(encoding="utf-8")
+    assert "up to 25 hours a week" in text, "test setup: the fact changed"
+    facts.write_text(text.replace("up to 25 hours a week", "up to 15 hours a week"), "utf-8")
+    monkeypatch.setattr(build, "FACTS_FILE", facts)
+    home = render(build)["combined/index.html"]
+    assert "up to 15" in home
+    assert "up to 25" not in home
 
 
-def test_us_hours_wrap_past_midnight(build: ModuleType) -> None:
-    # 00:00 is the next day in Brasilia: the span ends at night in the US, not in the morning.
-    late = AVAILABILITY.replace("18:00", "22:00")
-    hours, _ = build.us_hours(late, "America/Sao_Paulo", dt.date(2026, 1, 15))
-    assert hours["us_eastern_hours"] == d("8~10 pm")
-    early = build.dt.datetime(2026, 1, 15, 21, tzinfo=build.ZoneInfo("America/Sao_Paulo"))
-    after = build.dt.datetime(2026, 1, 16, 2, tzinfo=build.ZoneInfo("America/Sao_Paulo"))
-    assert build.clock_span(early, after, "America/New_York") == d("7 pm~12 am")
+def test_the_meta_description_keeps_the_weekly_hours(build: ModuleType) -> None:
+    """Review round 1, AC-1: the plain text dropped its placeholders ("up to  hours a week")."""
+    home = render(build)["combined/index.html"]
+    assert 'Remote contract work, up to 25 hours a week.">' in home
+    assert "up to  hours" not in home
 
 
-def test_availability_that_changes_shape_or_hours_is_refused(build: ModuleType) -> None:
+def test_availability_that_changes_shape_is_refused(
+    build: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    facts = tmp_path / "facts.yaml"
+    text = (ROOT / "content" / "facts.yaml").read_text(encoding="utf-8")
+    facts.write_text(text.replace("up to 25 hours a week", "most evenings"), "utf-8")
+    monkeypatch.setattr(build, "FACTS_FILE", facts)
     with pytest.raises(build.BuildError, match="changed shape"):
-        build.us_hours("Available on weekday evenings.", "America/Sao_Paulo", DAY)
-    with pytest.raises(build.BuildError, match="up to 20 h"):
-        build.check_availability_line(
-            d("Mon~Fri, 18:00~00:00 Brasília (UTC-3) · up to 25 h a week"),
-            d("18:00~00:00|UTC-3|up to 20 h"),
-        )
+        render(build)
 
 
 # --------------------------------------------------------------------- replay

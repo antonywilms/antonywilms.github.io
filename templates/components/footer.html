@@ -1,0 +1,25 @@
+{% comment %} Footer (home.md, section 7) drawn as a title block: labelled cells that hold only real
+   data. "Last deploy" appears only in the static build, with the build's own date; "Source code"
+   only once the repository is public (D8). {% endcomment %}
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <dl class="title-block">
+      {% if shared.footer_copyright %}
+      <div class="title-block-cell">
+        <dt class="title-block-label">{{ ui.site_cell }}</dt>
+        <dd class="title-block-value">{{ shared.footer_copyright }}</dd>
+      </div>
+      {% endif %}
+      {% if deploy_date %}
+      <div class="title-block-cell">
+        <dt class="title-block-label">{{ shared.footer_deploy }}</dt>
+        <dd class="title-block-value"><time datetime="{{ deploy_date|date:'Y-m-d' }}">{{ deploy_date|date:"Y-m-d" }}</time></dd>
+      </div>
+      {% endif %}
+      <div class="title-block-cell">
+        <dt class="title-block-label">{{ ui.built_cell }}</dt>
+        <dd class="title-block-value">{% include "components/action.html" with target=links.how_built text=shared.how_built kind="link link-tap" %}{% if links.repo.href %} <a href="{{ links.repo.href }}" class="link link-tap">{{ shared.source_code }}</a>{% endif %}</dd>
+      </div>
+    </dl>
+  </div>
+</footer>
