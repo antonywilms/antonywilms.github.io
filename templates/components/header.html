@@ -1,0 +1,15 @@
+{# Skip link, wordmark and four text links (home.md, section 0). No theme toggle, no ⌘K (D5, D13). #}
+<a href="#main" class="skip-link">{{ shared.skip }}</a>
+<header class="site-header">
+  <div class="site-header-inner">
+    {% if shared.wordmark %}<a href="{{ links.home.href }}" class="wordmark">{{ shared.wordmark }}</a>{% endif %}
+    <nav aria-label="{{ ui.nav }}">
+      <ul class="site-nav" role="list">
+        <li>{% include "components/action.html" with target=links.work text=shared.nav_work kind="link link-tap" %}</li>
+        <li>{% include "components/action.html" with target=links.about text=shared.nav_about kind="link link-tap" %}</li>
+        <li>{% include "components/action.html" with target=links.resume text=shared.nav_resume kind="link link-tap" %}</li>
+        <li>{% include "components/action.html" with target=links.contact text=shared.nav_contact kind="link link-tap" %}</li>
+      </ul>
+    </nav>
+  </div>
+</header>

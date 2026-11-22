@@ -1,0 +1,189 @@
+# Home page copy (docs/copy/home.md), in page order (ADR-0009). Rules: see site.yaml.
+
+home:
+  title:
+    text: Antony Wilms · Python/Django developer
+    facts: [profile.name, profile.headline]
+  description:
+    text: >-
+      Python/Django developer building real-time web apps. Remote contract work,
+      up to {weekly_hours} hours a week.
+    facts: [profile.headline, profile.availability]
+
+  # 1. Hero
+  h1: {verbatim: profile.name}
+  headline: {verbatim: profile.headline}
+  bridge: Watch a simulated game below.
+  offer:
+    text: Remote contract work
+    facts: [profile.availability]
+  availability:
+    text: "up to {weekly_hours} h a week"
+    facts: [profile.availability]
+  location:
+    text: "{location} ({utc_offset}) · English: full professional proficiency"
+    facts: [profile.location, profile.availability, skills-language-english]
+
+  # 2. Proof panel
+  state_label: Simulated replay · synthetic players
+  panel_heading:
+    text: QuizLive — a real-time quiz app
+    facts: [quizlive-what]
+  host_label: Host · laptop
+  player_label: Player · Kofi's phone
+  panel_server:
+    text: >-
+      In QuizLive, the server runs the timer and scores each answer. It never
+      sends the correct answer to a player's browser before the reveal.
+    facts: [quizlive-server-authority]
+  panel_action: Read how it works
+  panel_summary: >-
+    Simulated replay of a three-question quiz about web development, with five
+    invented players. Final leaderboard: Priya first, Tomas second, Ines third.
+  log_title: What the server sent
+  log_caption: A simplified log of the messages in this replay.
+
+  # 3. Work
+  work_h2: Work
+  quizlive_name: {verbatim: projects.quizlive.name}
+  quizlive_status: {verbatim: projects.quizlive.status}
+  work_what:
+    text: >-
+      A quiz app for sales-team training. Players join by PIN, with no account.
+      Questions, the remaining time and the leaderboard reach every screen in
+      real time.
+    facts: [quizlive-what]
+  work_decision:
+    text: >-
+      The 2023 prototype, built with a partner, polled the server every second.
+      The 2026 rebuild replaced polling with WebSockets.
+    facts: [quizlive-origin, quizlive-rebuild]
+  work_link: Read the case study
+  cs50_name:
+    text: CS50 final projects
+    facts: [education-cs50-final-projects]
+  cs50_status:
+    text: Coursework
+    facts: [education-cs50-final-projects]
+  cs50_what:
+    text: >-
+      Final projects from three Harvard CS50 courses: a car marketplace in
+      Flask, a Python command-line tool with tests and PDF export, and a Django
+      chatbot on the OpenAI API.
+    facts:
+      - education-cs50-final-projects
+      - education-cs50x
+      - education-cs50p
+      - education-cs50w
+  cs50_link: Read about the courses
+  # nutriapp stays draft until the partner agrees (D7): local preview only.
+  nutriapp_name: {verbatim: projects.nutriapp.name}
+  nutriapp_status: {verbatim: projects.nutriapp.status}
+  nutriapp_what: {verbatim: nutriapp-what}
+
+  # 4. How I work: the process first, then the career.
+  how_h2: How I work
+  how_ai:
+    text: >-
+      I build this site with Claude Code, an AI coding assistant, and I approve
+      each plan before work starts.
+    facts: [skills-ai-assisted-workflow]
+  how_checks:
+    text: On this site, automated checks run before every commit.
+    facts: [skills-ai-assisted-workflow]
+  how_prs:
+    text: >-
+      After the initial setup, changes to this site go through short-lived
+      branches and pull requests.
+    facts: [skills-pr-workflow]
+  how_ci:
+    text: >-
+      Every pull request on this site runs a CI pipeline: lint, strict type
+      checks, security scans, and tests with a coverage gate.
+    facts: [skills-ci-pipeline]
+  how_adrs:
+    text: This site's non-obvious decisions are recorded as ADRs.
+    facts: [skills-ai-assisted-workflow]
+  how_lifecycle:
+    text: At Electrolux Group, I manage the new-product development lifecycle.
+    facts: [career-electrolux-scope]
+  how_changes:
+    text: >-
+      I coordinate engineering changes across multiple plants with
+      Manufacturing, Quality, Purchasing and Design.
+    facts: [career-electrolux-scope]
+  how_teams:
+    text: At Volvo Group, I worked with teams in Sweden and Mexico.
+    facts: [career-volvo]
+
+  # 5. Background
+  bg_h2: Background
+  bg_career:
+    text: >-
+      Mechanical product development since 2011: X1 Tecnologias (2011–2012),
+      Volvo Group (2012–2014), Electrolux Group (since 2016).
+    facts:
+      - career-product-development-since-2011
+      - career-x1-internship
+      - career-volvo
+      - career-electrolux
+  bg_software:
+    text: >-
+      Software: CS50x (2022) → CS50P (2023) → CS50W (2023) → QuizLive rebuilt
+      (2026).
+    facts: [education-cs50x, education-cs50p, education-cs50w, quizlive-rebuild]
+    links:
+      CS50x: fact:education-cs50x
+      CS50P: fact:education-cs50p
+      CS50W: fact:education-cs50w
+      QuizLive rebuilt: page:case_quizlive
+  bg_more: More about me
+
+  # 6. Work with me
+  wwm_h2: Work with me
+  wwm_intro:
+    text: I am available for remote contract work in Python and Django.
+    facts: [profile.availability, profile.headline]
+  wwm_send: Tell me about the project, the stack, and the hours you need.
+
+# The invented game from home.md, "Synthetic replay content". Not real QuizLive data; the
+# points are display values, not QuizLive's scoring rules.
+replay:
+  pin: PIN 000 000
+  seconds: 20
+  players: [Ines, Tomas, Priya, Kofi, Lena]
+  # The player pane follows Kofi; his choices, one per question.
+  player_view: Kofi
+  choices: [Django, Python, GitHub]
+  questions:
+    - text: Which of these is a Python web framework?
+      options: [React, Django, Rails, Laravel]
+      correct: Django
+      # [player, seconds after the timer starts], in arrival order. Invented.
+      arrivals: [[Priya, 2], [Tomas, 3], [Kofi, 6], [Ines, 8]]
+    - text: Which language do web browsers run natively?
+      options: [Python, Java, JavaScript, Go]
+      correct: JavaScript
+      arrivals: [[Priya, 3], [Ines, 4], [Tomas, 5], [Lena, 7], [Kofi, 9]]
+    - text: Which of these is a database?
+      options: [Tailwind CSS, PostgreSQL, GitHub, Linux]
+      correct: PostgreSQL
+      arrivals: [[Priya, 3], [Tomas, 4], [Ines, 5], [Kofi, 6], [Lena, 11]]
+  # ✓ correct, ✗ wrong, — no answer.
+  answers:
+    Priya: [✓, ✓, ✓]
+    Tomas: [✓, ✗, ✓]
+    Ines: [✗, ✓, ✓]
+    Kofi: [✓, ✗, ✗]
+    Lena: [—, ✓, ✗]
+  leaderboards:
+    - [[Priya, "900"], [Tomas, "850"], [Kofi, "700"], [Ines, "0"], [Lena, "0"]]
+    - [[Priya, "1,750"], [Tomas, "850"], [Ines, "800"], [Kofi, "700"], [Lena, "650"]]
+    - [[Priya, "2,600"], [Tomas, "1,650"], [Ines, "1,550"], [Kofi, "700"], [Lena, "650"]]
+  log:
+    sent: "Question {n} sent to {players} players — {options} options, no correct answer"
+    timer: "Timer started on the server — {seconds} s"
+    answer: "Answer from {player} received — scored on the server"
+    time_up: Time is up
+    reveal: "Reveal sent — correct answer: {answer}"
+    board: Leaderboard sent

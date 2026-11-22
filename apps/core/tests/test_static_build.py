@@ -17,6 +17,7 @@ import re
 import subprocess  # nosec B404  # fixed argument lists, no user input
 import sys
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 from unittest import mock
@@ -25,38 +26,9 @@ import pytest
 from django.core.management import call_command
 from django.core.management.base import CommandError
 
-ROOT = Path(__file__).resolve().parents[3]
+from apps.core.tests.content import DRAFT_PROFILE_FACTS, use_content
 
-FACTS = """
-schema_version: 1
-profile:
-  name: Test Person
-  headline: Test headline.
-  location: Testville
-  timezone: UTC
-  availability: Evenings.
-  status: approved
-facts:
-  - id: approved-fact
-    section: career
-    claim: Approved claim text.
-    evidence: {type: self, ref: "test"}
-    public: true
-    status: approved
-  - id: draft-fact
-    section: career
-    claim: Draft claim text.
-    evidence: {type: self, ref: "test"}
-    public: true
-    status: draft
-  - id: hidden-fact
-    section: career
-    claim: Hidden claim text.
-    evidence: {type: self, ref: "test"}
-    public: false
-    status: approved
-"""
-DRAFT_PROFILE_FACTS = FACTS.replace("status: approved\nfacts:", "status: draft\nfacts:", 1)
+ROOT = Path(__file__).resolve().parents[3]
 
 CSS_A = "body{margin:0}@font-face{font-family:x;src:url(../fonts/aw-sans-roman.woff2)}"
 CSS_B = "body{margin:1px}@font-face{font-family:x;src:url(../fonts/aw-sans-roman.woff2)}"
@@ -107,12 +79,12 @@ def env(settings: Any, tmp_path: Path) -> BuildEnv:
     write(src, "dist/site.css", CSS_A)
     write(src, "fonts/aw-sans-roman.woff2", os.urandom(3000))
     write(src, "favicon.svg", '<svg xmlns="http://www.w3.org/2000/svg"/>')
+    write(src, "img/antony-192.webp", os.urandom(2000))
     templates = tmp_path / "templates"
     templates.mkdir()
-    facts = write(tmp_path, "facts.yaml", FACTS)
+    use_content(settings, tmp_path / "content")
     out = tmp_path / "build"
     settings.STATIC_BUILD = True
-    settings.FACTS_FILE = facts
     settings.FACTS_SHOW_DRAFTS = False
     settings.STATICFILES_DIRS = [src]
     settings.STORAGES = {
@@ -179,13 +151,15 @@ def test_only_approved_facts_are_published(env: BuildEnv) -> None:
         assert "draft-badge" not in page
         assert "Local preview" not in page
     home = (env.out / "index.html").read_text(encoding="utf-8")
-    assert "Approved claim text." in home
+    assert '<a href="https://evidence.example/approved" class="link">Approved</a> claim' in home
     assert "Draft claim text." not in home
     assert "Hidden claim text." not in home
+    # A sentence that cites an approved and a draft fact is a draft as a whole.
+    assert "Mixed approved and draft text." not in home
 
 
 def test_draft_profile_is_not_published(env: BuildEnv, tmp_path: Path, settings: Any) -> None:
-    settings.FACTS_FILE = write(tmp_path, "draft-profile.yaml", DRAFT_PROFILE_FACTS)
+    use_content(settings, tmp_path / "draft-profile", facts=DRAFT_PROFILE_FACTS)
     build(env)
     home = (env.out / "index.html").read_text(encoding="utf-8")
     assert "Test Person" not in home
@@ -779,7 +753,8 @@ def test_cli_with_other_settings_fails_and_leaves_staticfiles_alone(tmp_path: Pa
 def test_the_environment_cannot_change_the_publishing_settings(tmp_path: Path) -> None:
     code = (
         "from django.conf import settings; "
-        "print(settings.FACTS_FILE); print(settings.STATIC_BUILD_DIR)"
+        "print(settings.FACTS_FILE); print(settings.STATIC_BUILD_DIR); "
+        "print(settings.DEPLOY_DATE)"
     )
     completed = subprocess.run(  # noqa: S603  # nosec B603
         [sys.executable, "-c", code],
@@ -795,9 +770,12 @@ def test_the_environment_cannot_change_the_publishing_settings(tmp_path: Path) -
         check=False,
     )
     assert completed.returncode == 0, completed.stderr
-    facts, build_dir = completed.stdout.split("\n")[:2]
+    facts, build_dir, deploy_date = completed.stdout.split("\n")[:3]
     assert Path(facts) == ROOT / "content" / "facts.yaml"
     assert Path(build_dir) == ROOT / "build"
+    # The footer's date is the day of the build, in UTC, set by the settings themselves.
+    today = datetime.now(UTC).date()
+    assert deploy_date in {today.isoformat(), (today - timedelta(days=1)).isoformat()}
 
 
 # --- responsive images, the publication origin and duplicate names ----------------------
@@ -933,3 +911,24 @@ def test_two_patterns_with_the_same_published_name_fail() -> None:
     patterns = get_resolver("apps.core.tests.urls_duplicate_name").url_patterns
     with pytest.raises(BuildError, match=r"used by two patterns.*'' and 'welcome/'"):
         classify_routes(patterns)
+
+
+# --- the real Home in the published tree ---------------------------------------------------
+
+
+def test_the_real_home_publishes_working_links_and_anchors(env: BuildEnv, settings: Any) -> None:
+    """The real facts and copy: every in-page link has its target in the page it points to."""
+    settings.FACTS_FILE = ROOT / "content" / "facts.yaml"
+    settings.COPY_DIR = ROOT / "content" / "copy"
+    build(env)
+    home = (env.out / "index.html").read_text(encoding="utf-8")
+    home_ids = set(re.findall(r'\sid="([^"]+)"', home))
+    for name in ("index.html", "404.html"):
+        page = (env.out / name).read_text(encoding="utf-8")
+        assert 'href="#"' not in page
+        for fragment in re.findall(r'href="/#([^"]+)"', page):
+            assert fragment in home_ids, f"{name}: /#{fragment} has no target on the home page"
+        for fragment in re.findall(r'href="#([^"]+)"', page):
+            assert f'id="{fragment}"' in page, f"{name}: #{fragment} has no target"
+    assert 'href="/#work"' in home
+    assert 'href="/#work-with-me"' in home

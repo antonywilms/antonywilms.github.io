@@ -6,7 +6,9 @@ from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_safe
 
+from . import services
 from .facts import load_factbook
+from .page_copy import load_copy
 
 logger = logging.getLogger(__name__)
 
@@ -14,12 +16,9 @@ logger = logging.getLogger(__name__)
 @require_safe
 def home(request: HttpRequest) -> HttpResponse:
     book = load_factbook()
-    show_drafts = settings.FACTS_SHOW_DRAFTS
-    context = {
-        "projects": book.visible_projects(show_drafts=show_drafts),
-        "career": book.section("career", show_drafts=show_drafts),
-        "education": book.section("education", show_drafts=show_drafts),
-    }
+    context = services.home_context(
+        book, load_copy(book=book), show_drafts=settings.FACTS_SHOW_DRAFTS
+    )
     return render(request, "core/home.html", context)
 
 

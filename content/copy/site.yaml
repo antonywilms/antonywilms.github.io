@@ -1,0 +1,55 @@
+# Copy shared by every page: header, footer, actions and interface labels (ADR-0009).
+#
+# Loaded by apps/core/page_copy.py together with the other files in this folder. Every
+# sentence is quoted word for word from a fact-checked page script in docs/copy/ (a test
+# checks it) and names the facts it relies on; a bare string is interface text that makes
+# no claim. Nothing about Antony is typed here that a fact does not already say: values that
+# change with the facts are placeholders, filled when the page renders.
+
+shared:
+  skip: Skip to content
+  wordmark: {verbatim: profile.name}
+  nav_work: Work
+  nav_about: About
+  nav_resume: Résumé
+  nav_contact: Contact
+  email_me: Email me
+  book_call: Book a call
+  github: GitHub
+  linkedin: LinkedIn
+  how_built: How this site is built
+  resume_pdf: Download my résumé (PDF)
+  footer_copyright:
+    text: "© {current_year} Antony Wilms"
+    facts: [profile.name]
+  # "Last deploy: {deploy_date}" (home.md) as a title-block cell: the label here, the date
+  # from the build (settings.DEPLOY_DATE), never typed.
+  footer_deploy: Last deploy
+  source_code: Source code
+
+# Labels that make no claim and are not in the page scripts. They may cite no fact and hold
+# no digit (numbers come from facts or from the replay).
+interface:
+  page:
+    nav: Main
+    stack: Stack
+    placeholder: "(not available yet)"
+    draft: draft
+    site_cell: Site
+    built_cell: Colophon
+  replay:
+    question: Question
+    of_total: "{n} of {total}"
+    time_left: Time left
+    seconds: "{n} s"
+    answered_of: "{answered} of {total} answered"
+    correct: Correct
+    wrong: Wrong
+    no_answer: No answer
+    your_answer: Your answer
+    board_after: "Leaderboard after question {n}"
+    col_rank: Rank
+    col_player: Player
+    col_result: This question
+    col_points: Points
+    points: Points

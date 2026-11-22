@@ -12,11 +12,14 @@ exist only in the tests, which call ``build_site`` directly.
 """
 
 import secrets
+from datetime import UTC, datetime
 
 from .base import *  # noqa: F403
 from .base import BASE_DIR, MIDDLEWARE, STATIC_BUILD_DIR
 
 STATIC_BUILD = True
+# The footer's "Last deploy" date: the day of this build, in UTC, never typed.
+DEPLOY_DATE = datetime.now(UTC).date()
 
 DEBUG = False
 # The generated site uses no signing, so the key lives for one build only.

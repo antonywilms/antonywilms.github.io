@@ -107,8 +107,8 @@ with the access date. Screenshots, if any, stay out of git.
     not repeat that gap.
 11. **A generated site, no server (ADR-0008).** Every page is built ahead of time by
     `manage.py build_static` and served as files by GitHub Pages. Nothing is computed per request:
-    what changes by date (today's US hours) is in the HTML for both US seasons, and a small script
-    may pick today's. The CSP is a `<meta>` tag. The 200 KB budget of rule 7 holds for every page. In this plan and in the design system,
+    what changes with the facts (the weekly hours, the UTC offset) is read from them at build time,
+    and only Contact converts the clock hours to the reader's time zone, with a small script (D11). The CSP is a `<meta>` tag. The 200 KB budget of rule 7 holds for every page. In this plan and in the design system,
     "demo" still names the QuizLive panel in design discussion; site copy never calls it a demo.
     In v1 the QuizLive panel is the scripted simulation with invented data, never called a demo;
     the real QuizLive demo and the AI assistant come in v2, hosted elsewhere.
@@ -152,8 +152,8 @@ exists as a fact (11.5).
 - **One sentence:** a Python/Django developer building real-time web apps [`profile.headline`], who
   brings mechanical product-development experience since 2011, including the product lifecycle and
   engineering changes coordinated across plants [`career-product-development-since-2011`,
-  `career-electrolux-scope`]. Available for remote contract work on weekday evenings in Brasília
-  time [`profile.availability`].
+  `career-electrolux-scope`]. Available for remote contract work, for the weekly hours the
+  availability fact gives (D11: no clock hours on Home) [`profile.availability`].
 - **Short:** real-time Django apps, built by someone who has spent his career in mechanical product
   development
   [`profile.headline`, `career-product-development-since-2011`].
@@ -174,17 +174,19 @@ exists as a fact (11.5).
   Manufacturing, Quality, Purchasing and Design [`career-electrolux-scope`]; teams in Sweden and
   Mexico [`career-volvo`]; a CI pipeline and a pull-request workflow on this site's code
   [`skills-ci-pipeline`, `skills-pr-workflow`].
-- **Support 3 — working with me:** Monday to Friday, 18:00–00:00 Brasília time (UTC-3), up to 20
-  hours a week, remote contract work [`profile.availability`];
+- **Support 3 — working with me:** Monday to Friday, 18:00–00:00, and Saturdays, 07:00–12:00,
+  Brasília time (UTC-3), up to 25 hours a week, remote contract work [`profile.availability`];
   contact by email and a booking link (D6).
 
-**The availability line, true all year.** Brazil has no daylight saving and the US does, so a fixed
-"4–10 pm ET" would be wrong for half the year. Facts store only the Brasília hours. The server
-converts them for the current date with `zoneinfo` (`America/Sao_Paulo` to `America/New_York` and
-`America/Los_Angeles`) and renders, for example, "Mon–Fri, 18:00–00:00 Brasília (UTC-3) · today
-4–10 pm ET / 1–7 pm PT · up to 20 h a week". No JavaScript; the fragment is never cached past the
-day; tests freeze one date in January and one in July. The PDF résumé is static, so it prints both
-seasons. The phrase "overlapping US afternoons" is retired.
+**The availability line, true all year (revised on 2026-11-21, D11).** Home shows the offer, the
+weekly capacity and the UTC offset — "Remote contract work · up to 25 h a week", then
+"Curitiba, Brazil (UTC-3)" — and no clock hours: a fixed window read before a first call filters
+out buyers whose hours could be negotiated, and clients come from Europe as well as the US, where
+the evening window does not overlap office hours. Both numbers are read from
+`profile.availability` when the page renders (ADR-0009), never typed. The clock hours, Saturday
+included, are on Contact in Brasília time; a later enhancement adds them in the reader's own time
+zone with a small script (the site is static, ADR-0008). The résumé prints the fact as written.
+The phrases "overlapping US afternoons" and the ET/PT conversion are retired.
 
 ### 6.4 Proofs we really have (approved facts)
 
@@ -224,7 +226,7 @@ anything internal to Electrolux.
 | # | Objection | Answer | Where |
 | --- | --- | --- | --- |
 | 1 | "He has never held a software job." | Not denied and not dressed up. The dated evidence line [`education-cs50x`, `education-cs50p`, `education-cs50w`, `quizlive-rebuild`]; a proof object in the first screen; code to read (D8); CI on this repository [`skills-ci-pipeline`]; a product-development career [`career-electrolux-scope`] | Hero panel, case study, About |
-| 2 | "Part-time, evenings — will he be reachable?" | The hours stated plainly with the US conversion for the day and the weekly capacity [`profile.availability`]. Written, asynchronous updates are shown by the pull requests, not claimed | Hero availability line, Contact |
+| 2 | "Part-time, evenings — will he be reachable?" | The weekly capacity and the UTC offset on Home, the clock hours on Contact [`profile.availability`]. Written, asynchronous updates are shown by the pull requests, not claimed | Hero availability line, Contact |
 | 3 | "Was this written by AI? Can he explain it?" | One block that speaks to both camps: it names the AI-assisted workflow and the plans Antony approved, the decisions he recorded (ADRs) and the automated checks that run before every commit [`skills-ai-assisted-workflow`]. Case studies explain decisions in his words | Case study "How it was built" |
 | 4 | "No React?" | A choice, not a gap: server-rendered Django (ADR-0001). The site is described as using HTMX and Alpine.js only after it ships an interaction built with them; Alpine.js is a listed skill [`skills-frontend`]. React is never listed as a skill | Case study, "How this site is built" |
 | 5 | "Is his English good enough?" | The writing on the site; a year of engineering taught in English; teams in Sweden and Mexico [`education-bme-exchange`, `career-volvo`, `skills-language-english`] | Whole site, About |
@@ -250,8 +252,8 @@ before V.4 uses them. Rules that apply to every page:
 
 - Only facts with `status: approved` render. Nothing about nutriapp appears anywhere until its facts
   are approved and the partner agrees (D7).
-- Every number comes from the server: years and dates from `content/facts.yaml`, the US hours from
-  `zoneinfo` for the current date, build data from build artifacts. No counters, no number typed in
+- Every number comes from the server: years and dates from `content/facts.yaml`, the weekly hours and
+  the UTC offset parsed from `profile.availability` for the build date, build data from build artifacts. No counters, no number typed in
   a template. The replay's points and timer are synthetic and live in the replay script only.
 - Contact is a labelled text action ("Email me") plus a booking link; no form (D6), no phone number,
   no icon-only links. The address and the booking link are the placeholders `{contact_email}` and
@@ -269,8 +271,8 @@ before V.4 uses them. Rules that apply to every page:
 | `/` Home | The 10-second answer (role, stack, hours, contact) and the 2-minute path (replay → case study → code) | `home.md` | v1 |
 | `/work/quizlive` | Flagship case study: status, replay with two clients and a server log, numbered architecture figure, decisions, limits, how it was built | `work-quizlive.md` | v1 |
 | `/about` | Career story, software timeline with certificates, how this site is built, education, languages; the 640 px portrait (D3) | `about.md` | v1 |
-| `/contact` | Email, booking link, availability with today's US hours, what to send in a first email | `contact.md` | v1 |
-| `/resume` | HTML résumé and a PDF from the same facts; the PDF prints both US seasons | `resume.md` | v1 |
+| `/contact` | Email, booking link, availability in the reader's time zone (D11), what to send in a first email | `contact.md` | v1 |
+| `/resume` | HTML résumé and a PDF from the same facts; the hours in Brasília time with the UTC offset (D11) | `resume.md` | v1 |
 | `/work/nutriapp` | Case study, after the nutriapp facts are approved and the partner agrees (D7) | — | v2 |
 | `/engineering` | How this site is built, with numbers from build artifacts (coverage, Lighthouse, CI) | — | v2 |
 | Real QuizLive demo | Replaces the scripted replay; only then "Try it" and "you can try one now" | — | v2 (F4) |
@@ -282,7 +284,7 @@ Until `/engineering` exists, "How this site is built" links to a section of `/ab
 | # | Section | Content (source) |
 | --- | --- | --- |
 | 0 | Header | Name as wordmark (`profile.name`) · Work · About · Résumé · Contact. Text links only; no toggle, no ⌘K |
-| 1 | Hero | Line 1: a small portrait (192 px WebP), the name and the headline (`profile.headline`; B and C only in the prototype toolbar), then the one-line bridge to the replay. Line 2: "Remote contract work" and the availability line with today's US hours rendered by the server (`profile.availability`); **"Email me"** (primary, text label) and "Book a call"; GitHub and LinkedIn as text links; then the location and the English level (`profile.location`, `skills-language-english`). The portrait has empty alt text, because the name is beside it |
+| 1 | Hero | Line 1: a small portrait (192 px WebP), the name and the headline (`profile.headline`; B and C only in the prototype toolbar), then the one-line bridge to the replay. Line 2: "Remote contract work" and "up to 25 h a week", read from `profile.availability` (no clock hours, D11); **"Email me"** (primary, text label) and "Book a call"; GitHub and LinkedIn as text links; then the location with the UTC offset and the English level (`profile.location`, `profile.availability`, `skills-language-english`). The portrait has empty alt text, because the name is beside it |
 | 2 | Proof panel | The QuizLive replay: question, timer, answers arriving, leaderboard. The host pane is drawn as a laptop and the player pane as a phone, labelled "Host · laptop" and "Player · Kofi's phone" (Kofi answers one right and two wrong, so the phone shows both outcomes). State label **"Simulated replay · synthetic players"** first in the panel header (level with the headline in the V.5 directions); caption on how the server keeps the answer (`quizlive-server-authority`); action "Read how it works" → `/work/quizlive`. The correct answer has a green fill and a ✓; the player's choice has its own border. Pause control; final state rendered on the server without script; no "Try it" until F4 |
 | 3 | Work | **Feature rows**, not a card grid. First, QuizLive: name, status "In development", one line on what it is (`quizlive-what`), one line on the decision with the authorship of the 2023 prototype (`quizlive-origin`, `quizlive-rebuild`), the stack from `projects.quizlive.stack`, "Read the case study". Second, shorter: "CS50 final projects", status "Coursework", one line from `education-cs50-final-projects`, "Read about the courses" → `/work/cs50` |
 | 4 | How I work | **One habit per sentence**, each from one approved fact, in this one place. The process first: the AI-assisted workflow (`skills-ai-assisted-workflow`), pull requests (`skills-pr-workflow`), CI (`skills-ci-pipeline`); then the career: product lifecycle and cross-plant changes (`career-electrolux-scope`), teams in Sweden and Mexico (`career-volvo`). Link "How this site is built" |
@@ -418,8 +420,8 @@ measurements and the comparison of the three directions.
   `home.md`. Interface labels that are not in the page scripts (table headers, state words, the
   toolbar) sit in a separate `interface` list for the `fact-checker`; they may hold no digit.
   Templates and parts are linted: they contain no words of their own, in text or in attributes.
-- **Placeholders.** The US hours are computed with `zoneinfo` for the build date from a strict
-  parse of `profile.availability`. Nothing links to `#`. `{deploy_date}` shows as its name in a
+- **Placeholders.** The weekly hours and the UTC offset come from a strict parse of
+  `profile.availability` for the build date (`apps/core/availability.py`). Nothing links to `#`. `{deploy_date}` shows as its name in a
   dashed box. Every destination the plan has not decided ("Email me" `{contact_email}`, "Book a
   call" `{booking_url}`, "Download my résumé (PDF)", GitHub, About, Résumé, "More about me",
   "How this site is built") is drawn like the control it will be, with a dashed edge or
@@ -689,7 +691,7 @@ Decided on 2026-11-16 unless marked open or dated.
 | D8 | Which repositories are public at launch | This portfolio and `cs50-final-projects`; QuizLive as a condition for the code link in the replay panel | Open |
 | D9 | Spanish and German on the site | Résumé only, as stated in facts | **Résumé only** |
 | D10 | Domain and wordmark text | Domain first, then the wordmark matches it | **Domain first** (the name itself is open) |
-| D11 | Clock hours and weekly capacity in the availability line | Yes, as a fact | **Monday to Friday, 18:00–00:00 Brasília time (UTC-3), up to 20 hours a week; US hours shown converted** |
+| D11 | Clock hours and weekly capacity in the availability line | Yes, as a fact | **Monday to Friday, 18:00–00:00, and Saturdays, 07:00–12:00, Brasília time (UTC-3), up to 25 hours a week** (revised on 2026-11-21; was weekdays only, up to 20 hours). Home shows the weekly capacity and the UTC offset, not the clock hours; Contact shows the hours, converted to the reader's time zone by a later script; no ET/PT conversion |
 | D12 | First reader of the site | The direct buyer; vetted marketplaces after a first paid contract | **Direct buyer** |
 | D13 | Direction B in V.5 | Reduced: no dark-first full skin, no ⌘K | **Reduced** |
 | D14 | A fact for the CI and pull-request workflow that already exists | Yes, as a draft for Antony to approve | **Yes** |

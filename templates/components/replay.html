@@ -1,0 +1,83 @@
+{% comment %} The QuizLive replay's panes (home.md, section 2), in their final state: question 3
+   revealed and the final leaderboard. The server renders it, so the page is complete without
+   script; the replay script (V.7 part 1b) re-renders the same elements through the data-ql
+   hooks. A mark exists only where it applies ("Correct" on the right option, "Your answer" on
+   the player's choice), so nothing false shows without CSS. The laptop and phone frames are
+   CSS only. Context: c (home copy), replay (services.replay_final_state), replay_ui.
+{% endcomment %}
+
+{% partialdef correct-mark %}<span class="outcome outcome-correct ql-mark" data-ql="mark-correct"><span aria-hidden="true">✓</span> {{ replay_ui.correct }}</span>{% endpartialdef %}
+
+{% partialdef mine-mark %}<span class="ql-mark ql-mark-mine" data-ql="mark-mine">{{ replay_ui.your_answer }}</span>{% endpartialdef %}
+
+{% partialdef state-label %}<p class="state-label">{{ c.state_label }}</p>{% endpartialdef %}
+
+{% partialdef host-screen %}
+<div class="ql-pane ql-host" role="group" aria-labelledby="host-label">
+  <p class="ql-pane-label" id="host-label">{{ c.host_label }}</p>
+  <div class="device device-laptop"><div class="device-screen">
+    <div class="ql-meta">
+      <dl class="kv ql-kv">
+        <div class="kv-item"><dt class="kv-key">{{ replay_ui.question }}</dt><dd class="kv-value" data-ql="label">{{ replay.label }}</dd></div>
+        <div class="kv-item"><dt class="kv-key">{{ replay.pin_key }}</dt><dd class="kv-value ql-pin">{{ replay.pin_value }}</dd></div>
+      </dl>
+    </div>
+    <p class="ql-question" data-ql="question">{{ replay.question }}</p>
+    <div class="ql-clock">
+      <dl class="kv ql-timer">
+        <div class="kv-item"><dt class="kv-key">{{ replay_ui.time_left }}</dt><dd class="kv-value readout ql-timer-value" data-ql="timer">{{ replay.timer }}</dd></div>
+      </dl>
+      <p class="outcome ql-status {{ replay.status.cls }}" data-ql="status"><span aria-hidden="true" data-ql="glyph">{{ replay.status.glyph }}</span> <span data-ql="text">{{ replay.status.text }}</span></p>
+    </div>
+    <ol class="ql-options" role="list" data-ql-options="host">
+      {% for option in replay.options %}<li class="ql-option{% if option.correct %} is-correct{% endif %}"><span data-ql="option-text">{{ option.text }}</span>{% if option.correct %}{% partial correct-mark %}{% endif %}</li>{% endfor %}
+    </ol>
+    <table class="ql-board">
+      <caption class="ql-board-caption" data-ql="caption">{{ replay.caption }}</caption>
+      <thead>
+        <tr><th scope="col" class="ql-rank">{{ replay_ui.col_rank }}</th><th scope="col">{{ replay_ui.col_player }}</th><th scope="col">{{ replay_ui.col_result }}</th><th scope="col" class="ql-num">{{ replay_ui.col_points }}</th></tr>
+      </thead>
+      <tbody>
+        {% for row in replay.rows %}<tr data-ql-row><td class="ql-rank">{{ row.rank }}</td><th scope="row" class="ql-name" data-ql="name">{{ row.name }}</th><td><span class="outcome ql-result {{ row.result.cls }}" data-ql="result"><span aria-hidden="true" data-ql="glyph">{{ row.result.glyph }}</span> <span data-ql="text">{{ row.result.text }}</span></span></td><td class="ql-num readout" data-ql="points">{{ row.points }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div></div>
+</div>
+{% endpartialdef %}
+
+{% partialdef player-screen %}
+<div class="ql-pane ql-player" role="group" aria-labelledby="player-label">
+  <p class="ql-pane-label" id="player-label">{{ c.player_label }}</p>
+  <div class="device device-phone"><div class="device-screen">
+    <dl class="kv ql-kv">
+      <div class="kv-item"><dt class="kv-key">{{ replay_ui.question }}</dt><dd class="kv-value" data-ql="label">{{ replay.label }}</dd></div>
+    </dl>
+    <div class="ql-device">
+      <p class="ql-question ql-question-sm" data-ql="question">{{ replay.question }}</p>
+      <ol class="ql-options ql-options-player" role="list" data-ql-options="player">
+        {% for option in replay.options %}<li class="ql-option{% if option.correct %} is-correct{% endif %}{% if option.mine %} is-mine{% endif %}"><span data-ql="option-text">{{ option.text }}</span>{% if option.correct %}{% partial correct-mark %}{% endif %}{% if option.mine %}{% partial mine-mark %}{% endif %}</li>{% endfor %}
+      </ol>
+      <p class="outcome ql-status {{ replay.player.status.cls }}" data-ql="player-status"><span aria-hidden="true" data-ql="glyph">{{ replay.player.status.glyph }}</span> <span data-ql="text">{{ replay.player.status.text }}</span></p>
+      <dl class="kv ql-points">
+        <div class="kv-item"><dt class="kv-key">{{ replay_ui.points }}</dt><dd class="kv-value readout" data-ql="player-points">{{ replay.player.points }}</dd></div>
+      </dl>
+    </div>
+  </div></div>
+</div>
+{% endpartialdef %}
+
+{% comment %} The log has a fixed height and scrolls, so it is a focusable, labelled region: a
+   keyboard user can scroll it without a script. {% endcomment %}
+{% partialdef server-log %}
+<div class="ql-pane ql-log">
+  <h3 class="ql-log-title" id="log-heading">{{ c.log_title }}</h3>
+  <div class="ql-log-scroll" tabindex="0" role="region" aria-labelledby="log-heading" data-ql="log-scroll">
+    <ol class="log" role="list" data-ql="log">
+      {% for entry in replay.log %}<li class="log-entry{% if entry.key %} log-entry-key{% endif %}"><span class="log-seq">{{ entry.seq }}</span><span>{{ entry.text }}</span></li>{% endfor %}
+    </ol>
+  </div>
+  <p class="figure-caption ql-log-caption">{{ c.log_caption }}</p>
+</div>
+{% endpartialdef %}
+
+{% partialdef summary %}<p class="sr-only">{{ c.panel_summary }}</p>{% endpartialdef %}

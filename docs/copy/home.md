@@ -9,8 +9,9 @@ it. Placeholders in braces are filled by the server.
 
 - `<title>`: "Antony Wilms · Python/Django developer" [profile.name, profile.headline]
 - Meta description: "Python/Django developer building real-time web apps. Remote contract work,
-  Monday to Friday, 18:00–00:00 Brasília time, up to 20 hours a week." [profile.headline,
-  profile.availability]
+  up to {weekly_hours} hours a week." [profile.headline, profile.availability]
+  - `{weekly_hours}` is read from `profile.availability` when the page renders; it is never
+    typed (ADR-0009). The clock hours are not on Home: they are on Contact (plan decision D11).
 
 ## 0. Header
 
@@ -28,17 +29,18 @@ it. Placeholders in braces are filled by the server.
 - Bridge to the replay, right under the headline, one line at 390 px: "Watch a simulated game
   below." [ui]
 - Offer, first item of the availability line: "Remote contract work" [profile.availability]
-- Availability line (server-rendered; US hours computed for today's date with `zoneinfo`):
-  "Mon–Fri, 18:00–00:00 Brasília (UTC-3) · today {us_eastern_hours} ET / {us_pacific_hours} PT ·
-  up to 20 h a week" [profile.availability]
-  - Example in US winter: "today 4–10 pm ET / 1–7 pm PT". In US summer: "today 5–11 pm ET / 2–8 pm
-    PT". [profile.availability]
-  - The hours appear once on this page, here. "Work with me" does not repeat them.
+- Availability line, after the offer: "up to {weekly_hours} h a week" [profile.availability]
+  - `{weekly_hours}` is read from `profile.availability` when the page renders (ADR-0009).
+  - No clock hours and no time-zone conversion on Home (plan decision D11, revised on
+    2026-11-21): the clock hours, Saturday included, are on Contact. No "part-time" wording:
+    the weekly hours already say it.
 - Primary action: "Email me" → `mailto:{contact_email}` [ui]
 - Secondary action: "Book a call" → `{booking_url}` [ui]
 - Text links: "GitHub" → `{github_url}` · "LinkedIn" → `{linkedin_url}` [ui]
-- Location, after the actions: "Curitiba, Brazil · English: full professional proficiency"
-  [profile.location, skills-language-english]
+- Location, after the actions: "{location} ({utc_offset}) · English: full professional
+  proficiency" [profile.location, profile.availability, skills-language-english]
+  - `{location}` is `profile.location` and `{utc_offset}` is read from `profile.availability`
+    and checked against `profile.timezone` when the page renders: "Curitiba, Brazil (UTC-3)".
 
 ## 2. Proof panel (QuizLive replay)
 

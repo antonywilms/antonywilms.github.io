@@ -1,52 +1,159 @@
 {% extends "base.html" %}
-{# Foundation scaffold (phase F0), migrated to the V.4 tokens. The real layout comes in V.7. #}
-{# The project card below stays as utilities until it becomes a component in V.7. #}
-{% block content %}
-  <header class="space-y-4">
-    {% if profile %}
-      <p class="text-sm font-medium text-muted">
-        {{ profile.location }}{% if profile.is_draft %} <span class="draft-badge">draft</span>{% endif %}
-      </p>
-      <h1 class="text-3xl tracking-display sm:text-4xl">{{ profile.name }}</h1>
-      <p class="text-lg text-pretty text-muted">{{ profile.headline }}</p>
-      <p class="text-sm text-muted">{{ profile.availability }}</p>
-    {% else %}
-      <h1 class="text-3xl tracking-display sm:text-4xl">Portfolio</h1>
-      <p class="text-muted">Coming soon.</p>
-    {% endif %}
-  </header>
+{% comment %} Home (docs/copy/home.md), the combined direction of ADR-0006. Every word comes from
+   content/copy/home.yaml or site.yaml through apps.core.page_copy, which drops a sentence whose
+   facts may not be shown; each block below renders only what is left. {% endcomment %}
+{% load static %}
+{% block title %}{% if c.title %}{{ c.title.plain }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block description %}{% if c.description %}{{ c.description.plain }}{% else %}{{ block.super }}{% endif %}{% endblock %}
 
-  {% if projects %}
-    <section aria-labelledby="work-heading" class="mt-16">
-      <h2 id="work-heading" class="text-xl tracking-heading">Selected work</h2>
-      <div class="mt-6 grid gap-6">
-        {% for project in projects %}
-          <article class="rounded-card border border-line bg-surface p-6">
-            <div class="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 class="text-lg">{{ project.name }}</h3>
-              <span class="text-sm font-medium text-muted">{{ project.status_label }}</span>
-            </div>
-            <ul class="mt-3 list-disc space-y-2 pl-5">
-              {% for fact in project.facts %}{% include "partials/fact.html" %}{% endfor %}
-            </ul>
-            {% if project.stack %}
-              <ul class="mt-4 flex flex-wrap gap-2" role="list" aria-label="Tech stack">
-                {% for tech in project.stack %}<li class="chip">{{ tech }}</li>{% endfor %}
-              </ul>
-            {% endif %}
-          </article>
-        {% endfor %}
-      </div>
-    </section>
-  {% endif %}
-
-  {% if career or education %}
-    <section aria-labelledby="background-heading" class="mt-16">
-      <h2 id="background-heading" class="text-xl tracking-heading">Background</h2>
-      <ul class="mt-4 list-disc space-y-2 pl-5">
-        {% for fact in career %}{% include "partials/fact.html" %}{% endfor %}
-        {% for fact in education %}{% include "partials/fact.html" %}{% endfor %}
+{% partialdef hero %}
+<section class="hero" aria-labelledby="hero-name">
+  {% comment %} Line 1, who: the portrait (empty alt text: the <h1> beside it says the name; not
+     lazy, it is in the first screen), the name, the headline and the bridge. {% endcomment %}
+  <div class="hero-id">
+    {% if c.h1 %}<img class="hero-photo" src="{% static 'img/antony-192.webp' %}" width="192" height="192" alt="" decoding="async">{% endif %}
+    <h1 class="hero-name" id="hero-name">{% if c.h1 %}{{ c.h1 }}{% else %}Portfolio{% endif %}</h1>
+    <div class="hero-headline">
+      {% if c.headline %}<p>{{ c.headline }}</p>{% endif %}
+      {% if c.bridge and replay %}<p class="hero-bridge">{{ c.bridge }}</p>{% endif %}
+    </div>
+  </div>
+  {# Line 2, how to reach him: the offer and the weekly hours, the actions, the location. #}
+  <div class="hero-reach">
+    <ul class="kv avail" role="list">
+      {% if c.offer %}<li class="kv-item"><span class="kv-value">{{ c.offer }}</span></li>{% endif %}
+      {% if c.availability %}<li class="kv-item"><span class="kv-value">{{ c.availability }}</span></li>{% endif %}
+    </ul>
+    <div class="hero-actions">
+      <ul class="action-row" role="list">
+        <li>{% include "components/action.html" with target=links.email text=shared.email_me kind="btn btn-primary" %}</li>
+        <li>{% include "components/action.html" with target=links.booking text=shared.book_call kind="btn btn-secondary" %}</li>
       </ul>
-    </section>
-  {% endif %}
+      <ul class="hero-links" role="list">
+        <li>{% include "components/action.html" with target=links.github text=shared.github kind="link link-tap" %}</li>
+        <li>{% include "components/action.html" with target=links.linkedin text=shared.linkedin kind="link link-tap" %}</li>
+      </ul>
+    </div>
+    {% if c.location %}<p class="hero-location">{{ c.location }}</p>{% endif %}
+  </div>
+  {% if replay %}<div class="hero-proof">{% partial panel %}</div>{% endif %}
+</section>
+{% endpartialdef %}
+
+{% comment %} The proof panel: flat slots in reading order — label and heading, the host's laptop,
+   the player's phone, the server log, then the caption and the way to the case study. The grid
+   in assets/css/home.css places them; the order never changes. {% endcomment %}
+{% partialdef panel %}
+<section class="panel ql-panel ql-panel-home" aria-labelledby="panel-heading" data-ql-replay>
+  <div class="panel-header ql-panel-header ql-slot-head">
+    {% include "components/replay.html#state-label" %}
+    {% if c.panel_heading %}<h2 class="ql-panel-heading" id="panel-heading">{{ c.panel_heading }}</h2>{% endif %}
+  </div>
+  <div class="ql-slot ql-slot-host">{% include "components/replay.html#host-screen" %}</div>
+  <div class="ql-slot ql-slot-player">{% include "components/replay.html#player-screen" %}</div>
+  <div class="ql-slot ql-slot-log">{% include "components/replay.html#server-log" %}</div>
+  <div class="ql-panel-footer ql-slot-foot">
+    {% if c.panel_server %}<div class="ql-caption"><p>{{ c.panel_server }}</p></div>{% endif %}
+    <p class="ql-action">{% include "components/action.html" with target=links.case_quizlive text=c.panel_action kind="link link-tap" %}</p>
+  </div>
+  {% include "components/replay.html#summary" %}
+</section>
+{% endpartialdef %}
+
+{% partialdef work %}
+<section class="sec sec-work" id="work" aria-labelledby="work-heading">
+  <h2 class="sec-heading" id="work-heading">{{ c.work_h2 }}</h2>
+  <div class="sec-body">
+    {% if c.quizlive_name %}
+    <article class="work-row" aria-labelledby="work-quizlive">
+      <div class="work-row-head">
+        <h3 class="work-name" id="work-quizlive">{{ c.quizlive_name }}</h3>
+        {% if c.quizlive_status %}<p class="work-status">{{ c.quizlive_status }}</p>{% endif %}
+      </div>
+      <div class="work-row-body">
+        {% if c.work_what %}<p>{{ c.work_what }}</p>{% endif %}
+        {% if c.work_decision %}<p>{{ c.work_decision }}</p>{% endif %}
+        {% if quizlive_stack %}<ul class="stack" role="list" aria-label="{{ ui.stack }}">{% for item in quizlive_stack %}<li class="chip">{{ item }}</li>{% endfor %}</ul>{% endif %}
+        <p class="work-link">{% include "components/action.html" with target=links.case_quizlive text=c.work_link kind="link link-tap" %}</p>
+      </div>
+    </article>
+    {% endif %}
+    {% if c.cs50_name %}
+    <article class="work-row work-row-short" aria-labelledby="work-cs50">
+      <div class="work-row-head">
+        <h3 class="work-name" id="work-cs50">{{ c.cs50_name }}</h3>
+        {% if c.cs50_status %}<p class="work-status">{{ c.cs50_status }}</p>{% endif %}
+      </div>
+      <div class="work-row-body">
+        {% if c.cs50_what %}<p>{{ c.cs50_what }}</p>{% endif %}
+        <p class="work-link">{% include "components/action.html" with target=links.cs50 text=c.cs50_link kind="link link-tap" %}</p>
+      </div>
+    </article>
+    {% endif %}
+    {% if c.nutriapp_name %}
+    <article class="work-row work-row-short" aria-labelledby="work-nutriapp">
+      <div class="work-row-head">
+        <h3 class="work-name" id="work-nutriapp">{{ c.nutriapp_name }}</h3>
+        {% if c.nutriapp_status %}<p class="work-status">{{ c.nutriapp_status }}</p>{% endif %}
+      </div>
+      <div class="work-row-body">{% if c.nutriapp_what %}<p>{{ c.nutriapp_what }}</p>{% endif %}</div>
+    </article>
+    {% endif %}
+  </div>
+</section>
+{% endpartialdef %}
+
+{% partialdef how %}
+<section class="sec sec-how" id="how-i-work" aria-labelledby="how-heading">
+  <h2 class="sec-heading" id="how-heading">{{ c.how_h2 }}</h2>
+  <div class="sec-body">
+    <ul class="ruled-list" role="list">
+      {% if c.how_ai %}<li>{{ c.how_ai }}</li>{% endif %}
+      {% if c.how_checks %}<li>{{ c.how_checks }}</li>{% endif %}
+      {% if c.how_prs %}<li>{{ c.how_prs }}</li>{% endif %}
+      {% if c.how_ci %}<li>{{ c.how_ci }}</li>{% endif %}
+      {% if c.how_adrs %}<li>{{ c.how_adrs }}</li>{% endif %}
+      {% if c.how_lifecycle %}<li>{{ c.how_lifecycle }}</li>{% endif %}
+      {% if c.how_changes %}<li>{{ c.how_changes }}</li>{% endif %}
+      {% if c.how_teams %}<li>{{ c.how_teams }}</li>{% endif %}
+    </ul>
+    <p class="sec-link">{% include "components/action.html" with target=links.how_built text=shared.how_built kind="link link-tap" %}</p>
+  </div>
+</section>
+{% endpartialdef %}
+
+{% partialdef background %}
+<section class="sec sec-background" id="background" aria-labelledby="background-heading">
+  <h2 class="sec-heading" id="background-heading">{{ c.bg_h2 }}</h2>
+  <div class="sec-body">
+    <ul class="ruled-list" role="list">
+      {% if c.bg_career %}<li>{{ c.bg_career }}</li>{% endif %}
+      {% if c.bg_software %}<li>{{ c.bg_software }}</li>{% endif %}
+    </ul>
+    <p class="sec-link">{% include "components/action.html" with target=links.about text=c.bg_more kind="link link-tap" %}</p>
+  </div>
+</section>
+{% endpartialdef %}
+
+{% partialdef work-with-me %}
+<section class="sec sec-wwm" id="work-with-me" aria-labelledby="wwm-heading">
+  <h2 class="sec-heading" id="wwm-heading">{{ c.wwm_h2 }}</h2>
+  <div class="sec-body">
+    {% if c.wwm_intro %}<p class="wwm-intro">{{ c.wwm_intro }}</p>{% endif %}
+    {% if c.wwm_send %}<p>{{ c.wwm_send }}</p>{% endif %}
+    <ul class="action-row" role="list">
+      <li>{% include "components/action.html" with target=links.email text=shared.email_me kind="btn btn-primary" %}</li>
+      <li>{% include "components/action.html" with target=links.booking text=shared.book_call kind="btn btn-secondary" %}</li>
+      <li>{% include "components/action.html" with target=links.resume_pdf text=shared.resume_pdf kind="link link-tap" %}</li>
+    </ul>
+  </div>
+</section>
+{% endpartialdef %}
+
+{% block content %}
+  {% partial hero %}
+  {% partial work %}
+  {% partial how %}
+  {% partial background %}
+  {% partial work-with-me %}
 {% endblock %}
