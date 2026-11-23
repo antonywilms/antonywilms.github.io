@@ -3,334 +3,146 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <title>Design system specimen (V.4)</title>
+  <meta name="color-scheme" content="light">
+  <title>Design system specimen (direction C)</title>
   <!-- Build the CSS first: npm run build:css. Opens from disk; no script, no external origin. -->
   <link rel="stylesheet" href="../../static/dist/site.css">
   <link rel="stylesheet" href="specimen.css">
   <link rel="icon" href="../../static/favicon.svg" type="image/svg+xml">
 </head>
-<body class="bg-canvas text-ink">
+<body>
   <a href="#main" class="skip-link">Skip to content</a>
 
   <div class="sp-page">
     <header class="sp-masthead">
-      <a href="#main" class="wordmark">Antony Wilms</a>
+      <span class="wordmark">Specimen</span>
       <nav aria-label="Specimen navigation">
         <ul class="sp-nav" role="list">
           <li><a href="#colour" class="link link-tap">Colour</a></li>
           <li><a href="#type" class="link link-tap">Type</a></li>
+          <li><a href="#shape" class="link link-tap">Shape</a></li>
           <li><a href="#components" class="link link-tap">Components</a></li>
-          <li><a href="#motif" class="link link-tap">Motif</a></li>
         </ul>
       </nav>
     </header>
 
     <main id="main">
       <h1 class="sp-h1">Design system specimen</h1>
-      <p class="sp-note">Phase V.4: the shared base for the three V.5 directions. Neutral specimen text only; placeholders in braces are filled by the server, and every <span class="sp-code">href="#…"</span> is a placeholder target.</p>
-
-      <section class="sp-section" aria-labelledby="identity-heading">
-        <h2 id="identity-heading">Identity</h2>
-        <p class="sp-note">The wordmark is the name set in the text face at 600 with −0.01em tracking (−0.02em at display sizes). The monogram is drawn by geometry and is used only as the favicon and, later, the social card.</p>
-        <div class="sp-identity">
-          <div class="sp-pane">
-            <span class="kv-key">Wordmark · header · 17 px · 600 · −0.01em</span>
-            <span class="wordmark">Antony Wilms</span>
-            <span class="kv-key">Wordmark · display · 44 px · 600 · −0.02em</span>
-            <span class="sp-wordmark-display">Antony Wilms</span>
-          </div>
-          <div class="sp-pane">
-            <span class="kv-key">Monogram · static/img/monogram.svg</span>
-            <img class="sp-monogram-lg" src="../../static/img/monogram.svg" alt="AW monogram, large">
-            <img class="sp-monogram-sm" src="../../static/img/monogram.svg" alt="AW monogram at cap height">
-          </div>
-          <div class="sp-pane">
-            <span class="kv-key">Favicon · static/favicon.svg · 32 and 16 px</span>
-            <div class="sp-row">
-              <img class="sp-favicon-32" src="../../static/favicon.svg" alt="Favicon at 32 pixels">
-              <img class="sp-favicon-16" src="../../static/favicon.svg" alt="Favicon at 16 pixels">
-            </div>
-          </div>
-        </div>
-      </section>
+      <p class="sp-note">Direction C, "Blueprint to Product" (ADR-0010), V.7 item 2: the tokens and the base components, mobile-first. Neutral specimen text only: nothing here is a claim about anyone, and the page is never published. Check it at 360, 390 and 1440 px.</p>
 
       <section class="sp-section" id="colour" aria-labelledby="colour-heading">
         <h2 id="colour-heading">Colour</h2>
-        <p class="sp-note">Light is ink on paper; dark is blueprint ink, re-tuned rather than inverted. The theme follows the system setting. One accent, the redline, marks what to act on and what changed.</p>
+        <p class="sp-note">One light theme. Paper for the page, navy for the bands, blue for links and the product, amber for the brand accent on navy. Every pair in use is computed by <span class="sp-code">apps/core/tests/test_tokens.py</span>.</p>
         <ul class="sp-swatches" role="list">
-          <li class="sp-swatch"><span class="sp-chip sp-chip-canvas"></span><span class="kv-key">canvas</span></li>
-          <li class="sp-swatch"><span class="sp-chip sp-chip-surface"></span><span class="kv-key">surface</span></li>
-          <li class="sp-swatch"><span class="sp-chip sp-chip-inset"></span><span class="kv-key">inset</span></li>
-          <li class="sp-swatch"><span class="sp-chip sp-chip-ink"></span><span class="kv-key">ink</span></li>
-          <li class="sp-swatch"><span class="sp-chip sp-chip-muted"></span><span class="kv-key">muted</span></li>
-          <li class="sp-swatch"><span class="sp-chip sp-chip-line"></span><span class="kv-key">line</span></li>
-          <li class="sp-swatch"><span class="sp-chip sp-chip-line-strong"></span><span class="kv-key">line-strong</span></li>
-          <li class="sp-swatch"><span class="sp-chip sp-chip-accent"></span><span class="kv-key">accent</span></li>
-          <li class="sp-swatch"><span class="sp-chip sp-chip-accent-strong"></span><span class="kv-key">accent-strong</span></li>
-          <li class="sp-swatch"><span class="sp-chip sp-chip-accent-on"></span><span class="kv-key">accent-on</span></li>
-          <li class="sp-swatch"><span class="sp-chip sp-chip-focus"></span><span class="kv-key">focus</span></li>
-          <li class="sp-swatch"><span class="sp-chip sp-chip-correct"></span><span class="kv-key">correct</span></li>
-          <li class="sp-swatch"><span class="sp-chip sp-chip-incorrect"></span><span class="kv-key">incorrect</span></li>
-          <li class="sp-swatch"><span class="sp-chip sp-chip-pending"></span><span class="kv-key">pending</span></li>
-          <li class="sp-swatch"><span class="sp-chip sp-chip-selection"></span><span class="kv-key">selection</span></li>
-        </ul>
-
-        <h3>Contrast pairs</h3>
-        <p class="sp-note">Each element below carries <span class="sp-code">data-pair</span> and <span class="sp-code">data-min</span>. Text pairs are measured from the element's own colour on its nearest opaque background; non-text pairs name the measured property in <span class="sp-code">data-fg</span>.</p>
-        <ul class="sp-pairs" role="list">
-          <li class="sp-pair sp-on-canvas">
-            <span class="kv-key">on canvas</span>
-            <span class="sp-ink" data-pair="ink/canvas" data-min="4.5">Ink on canvas. 0123456789</span>
-            <span class="sp-muted" data-pair="muted/canvas" data-min="4.5">Muted on canvas. 0123456789</span>
-            <span class="draft-badge sp-accent" data-pair="accent/canvas" data-min="4.5">draft</span>
-            <span class="outcome outcome-correct" data-pair="correct/canvas" data-min="4.5"><span aria-hidden="true">✓</span> Correct</span>
-            <span class="outcome outcome-incorrect" data-pair="incorrect/canvas" data-min="4.5"><span aria-hidden="true">×</span> Wrong</span>
-            <span class="outcome outcome-pending" data-pair="pending/canvas" data-min="4.5"><span aria-hidden="true">…</span> Waiting</span>
-            <a href="#colour" class="btn btn-secondary" data-pair="line-strong/canvas" data-min="3" data-fg="borderTopColor">Secondary edge</a>
-            <a href="#colour" class="btn btn-secondary sp-focus" data-pair="focus/canvas" data-min="3" data-fg="outlineColor">Focus ring</a>
-            <a href="#colour" class="btn btn-primary" data-pair="accent-fill/canvas" data-min="3" data-fg="backgroundColor">Accent fill</a>
-          </li>
-          <li class="sp-pair sp-on-surface">
-            <span class="kv-key">on surface</span>
-            <span class="sp-ink" data-pair="ink/surface" data-min="4.5">Ink on surface. 0123456789</span>
-            <span class="sp-muted" data-pair="muted/surface" data-min="4.5">Muted on surface. 0123456789</span>
-            <span class="draft-badge sp-accent" data-pair="accent/surface" data-min="4.5">draft</span>
-            <span class="outcome outcome-correct" data-pair="correct/surface" data-min="4.5"><span aria-hidden="true">✓</span> Correct</span>
-            <span class="outcome outcome-incorrect" data-pair="incorrect/surface" data-min="4.5"><span aria-hidden="true">×</span> Wrong</span>
-            <span class="outcome outcome-pending" data-pair="pending/surface" data-min="4.5"><span aria-hidden="true">…</span> Waiting</span>
-            <a href="#colour" class="btn btn-secondary" data-pair="line-strong/surface" data-min="3" data-fg="borderTopColor">Secondary edge</a>
-            <a href="#colour" class="btn btn-secondary sp-focus" data-pair="focus/surface" data-min="3" data-fg="outlineColor">Focus ring</a>
-            <a href="#colour" class="btn btn-primary" data-pair="accent-fill/surface" data-min="3" data-fg="backgroundColor">Accent fill</a>
-            <span class="state-label state-label-live" data-pair="live-rule/surface" data-min="3" data-fg="borderTopColor">Live (from F4 only)</span>
-            <span class="sp-rule-ink" data-pair="ink-rule/surface" data-min="3" data-fg="borderTopColor"></span>
-          </li>
-          <li class="sp-pair sp-on-inset">
-            <span class="kv-key">on inset</span>
-            <span class="sp-ink" data-pair="ink/inset" data-min="4.5">Ink on inset. 0123456789</span>
-            <span class="sp-muted" data-pair="muted/inset" data-min="4.5">Muted on inset. 0123456789</span>
-            <span class="draft-badge sp-accent" data-pair="accent/inset" data-min="4.5">draft</span>
-            <span class="outcome outcome-correct" data-pair="correct/inset" data-min="4.5"><span aria-hidden="true">✓</span> Correct</span>
-            <span class="outcome outcome-incorrect" data-pair="incorrect/inset" data-min="4.5"><span aria-hidden="true">×</span> Wrong</span>
-            <span class="outcome outcome-pending" data-pair="pending/inset" data-min="4.5"><span aria-hidden="true">…</span> Waiting</span>
-            <a href="#colour" class="btn btn-secondary" data-pair="line-strong/inset" data-min="3" data-fg="borderTopColor">Secondary edge</a>
-            <a href="#colour" class="btn btn-secondary sp-focus" data-pair="focus/inset" data-min="3" data-fg="outlineColor">Focus ring</a>
-          </li>
-          <li class="sp-pair sp-on-canvas">
-            <span class="kv-key">on accent and selection</span>
-            <a href="#colour" class="btn btn-primary" data-pair="accent-on/accent" data-min="4.5">Email me</a>
-            <a href="#colour" class="btn btn-primary sp-hover" data-pair="accent-on/accent-strong" data-min="4.5">Email me (hover)</a>
-            <span><mark class="sp-selection" data-pair="ink/selection" data-min="4.5">Selected text</mark></span>
-          </li>
+          <li class="sp-swatch"><span class="sp-chip-colour sp-c-canvas"></span><span class="kv-key">canvas · #F6F7F9</span></li>
+          <li class="sp-swatch"><span class="sp-chip-colour sp-c-surface"></span><span class="kv-key">surface · #FFFFFF</span></li>
+          <li class="sp-swatch"><span class="sp-chip-colour sp-c-inset"></span><span class="kv-key">inset · #F0F3F8</span></li>
+          <li class="sp-swatch"><span class="sp-chip-colour sp-c-line"></span><span class="kv-key">line · #E1E5EC</span></li>
+          <li class="sp-swatch"><span class="sp-chip-colour sp-c-line-strong"></span><span class="kv-key">line-strong · #7D879B</span></li>
+          <li class="sp-swatch"><span class="sp-chip-colour sp-c-muted"></span><span class="kv-key">muted · #566074</span></li>
+          <li class="sp-swatch"><span class="sp-chip-colour sp-c-ink"></span><span class="kv-key">ink · #0B1324</span></li>
+          <li class="sp-swatch"><span class="sp-chip-colour sp-c-accent"></span><span class="kv-key">accent (blue) · #1749C9</span></li>
+          <li class="sp-swatch"><span class="sp-chip-colour sp-c-blue-tint"></span><span class="kv-key">blue-tint · #E7EEFF</span></li>
+          <li class="sp-swatch"><span class="sp-chip-colour sp-c-navy"></span><span class="kv-key">navy · #0A1A33</span></li>
+          <li class="sp-swatch"><span class="sp-chip-colour sp-c-navy-raised"></span><span class="kv-key">navy-raised · #0F2547</span></li>
+          <li class="sp-swatch"><span class="sp-chip-colour sp-c-on-navy-line"></span><span class="kv-key">on-navy-line · #7F94BD</span></li>
+          <li class="sp-swatch"><span class="sp-chip-colour sp-c-amber"></span><span class="kv-key">amber · #FFB224</span></li>
+          <li class="sp-swatch"><span class="sp-chip-colour sp-c-amber-ink"></span><span class="kv-key">amber-ink · #7A4A00</span></li>
+          <li class="sp-swatch"><span class="sp-chip-colour sp-c-correct"></span><span class="kv-key">correct · #007A48</span></li>
+          <li class="sp-swatch"><span class="sp-chip-colour sp-c-sheet-line"></span><span class="kv-key">sheet-line · #9EC1FF</span></li>
         </ul>
       </section>
 
       <section class="sp-section" id="type" aria-labelledby="type-heading">
         <h2 id="type-heading">Type</h2>
-        <p class="sp-note">Two families: AW Sans (IBM Plex Sans, variable 400–600) for every word you read, AW Mono (IBM Plex Mono 400 and 500) for annotations only. Figures are tabular by default in both.</p>
-        <ul class="sp-scale" role="list">
-          <li><span class="kv-key">5xl · 56/62 · 600 · −0.02em · reserved</span><span class="sp-t-5xl">Display 2,600</span></li>
-          <li><span class="kv-key">4xl · 44/52 · 600 · −0.02em · h1 from 640 px</span><span class="sp-t-4xl">Heading one</span></li>
-          <li><span class="kv-key">3xl · 36/44 · 600 · −0.02em · h1 below 640 px, timer readout</span><span class="sp-t-3xl">Heading 20 s</span></li>
-          <li><span class="kv-key">2xl · 30/38 · 600 · −0.01em · section opener</span><span class="sp-t-2xl">Section opener</span></li>
-          <li><span class="kv-key">xl · 24/32 · 600 · −0.01em · h2</span><span class="sp-t-xl">Second-level heading</span></li>
-          <li><span class="kv-key">lg · 20/30 · 400 · lead and headline</span><span class="sp-t-lg">A lead line, set one step above the body.</span></li>
-          <li><span class="kv-key">base · 17/28 · 400 · body</span><span class="sp-t-base">Body text reads at seventeen pixels on a twenty-eight pixel line.</span></li>
-          <li><span class="kv-key">base · 17/28 · 500 · labels and buttons</span><span class="sp-t-base-medium">Medium weight for actions and labels.</span></li>
-          <li><span class="kv-key">base · italic · the third voice</span><span class="sp-t-base sp-t-italic">Italic marks a title or a term, never a whole paragraph.</span></li>
-          <li><span class="kv-key">sm · 14/22 · 400 · captions</span><span class="sp-t-sm">Captions and secondary notes use the small size.</span></li>
-          <li><span class="kv-key">mono sm · 14/22 · 400 · log</span><span class="sp-t-mono-sm">Timer started on the server — 20 s</span></li>
-          <li><span class="kv-key">mono xs · 12/16 · 500 · labels</span><span class="sp-t-mono-xs">PIN <span class="sp-t-zero">000 000</span> · 0123456789</span></li>
-        </ul>
-
-        <h3>Reading column</h3>
-        <div class="sp-measure">
-          <p class="sp-lead">The reading column is set by the measure token, 42 rem, about 672 pixels.</p>
-          <p>This paragraph sits in the reading column. At the body size the measure holds between sixty and seventy-five characters a line, which keeps the eye's return short. Only the demo panel and diagrams go wider. Links inside running text look like <a href="#type" class="link">this inline link</a>: ink with an underline, never colour alone, and the <a href="#type" class="link sp-hover">underline turns to the accent on hover</a>.</p>
-          <p>Numbers that change sit in tabular figures, so 1,650 and 2,600 occupy the same width and nothing jumps when a score updates. Punctuation is typographic: an en dash in 18:00–00:00, an em dash — like this — and a middle dot · between items.</p>
+        <p class="sp-note">AW Sans (IBM Plex Sans, subset) at 400, 500, 600 and 700; AW Mono at 400 and 500. Headings 700, body 17/28.</p>
+        <div class="sp-stack">
+          <span class="kv-key">text-5xl · 700 · −0.02em</span>
+          <p class="sp-type-5xl">A display heading in 700.</p>
+          <span class="kv-key">text-3xl · 700</span>
+          <p class="sp-type-3xl">A section heading in 700.</p>
+          <span class="kv-key">text-xl · 600</span>
+          <p class="sp-type-xl">A section sub-heading in 600.</p>
+          <span class="kv-key">text-base · 400 · body</span>
+          <p class="sp-measure">Body text sits at 17 px on a 28 px line, so a paragraph reads comfortably on a 360 px phone and stays within the measure on a wide screen.</p>
+          <span class="kv-key">AW Mono · 12 px · labels and code</span>
+          <p class="sp-mono">.card { width: 380px; height: 200px; }</p>
         </div>
+      </section>
+
+      <section class="sp-section" id="shape" aria-labelledby="shape-heading">
+        <h2 id="shape-heading">Shape</h2>
+        <p class="sp-note">Large, soft radii and two soft shadows, all tokens.</p>
+        <ul class="sp-shapes" role="list">
+          <li class="sp-shape sp-r-tile"><span class="kv-key">tile · 16</span></li>
+          <li class="sp-shape sp-r-card"><span class="kv-key">card · 26</span></li>
+          <li class="sp-shape sp-r-sheet"><span class="kv-key">sheet · 28</span></li>
+          <li class="sp-shape sp-r-panel"><span class="kv-key">panel · 36</span></li>
+          <li class="sp-shape sp-shadow-soft"><span class="kv-key">shadow-soft</span></li>
+          <li class="sp-shape sp-shadow-lift"><span class="kv-key">shadow-lift</span></li>
+        </ul>
       </section>
 
       <section class="sp-section" id="components" aria-labelledby="components-heading">
         <h2 id="components-heading">Components</h2>
 
-        <h3>Hero pattern with the proof panel</h3>
-        <div class="sp-hero">
-          <div class="sp-hero-text">
-            <p class="sp-h1">Display heading</p>
-            <p class="sp-lead">A neutral headline at the lead size. The real copy comes from the facts file.</p>
-            <dl class="kv">
-              <div class="kv-item"><dt class="kv-key">Hours</dt><dd class="kv-value">{weekday_hours}</dd></div>
-              <div class="kv-item"><dt class="kv-key">Offset</dt><dd class="kv-value">{utc_offset}</dd></div>
-              <div class="kv-item"><dt class="kv-key">Capacity</dt><dd class="kv-value">{weekly_hours}</dd></div>
-            </dl>
-            <div class="sp-row">
-              <a href="#components" class="btn btn-primary">Email me</a>
-              <a href="#components" class="btn btn-secondary">Book a call</a>
-            </div>
-            <div class="sp-row">
-              <a href="#components" class="link link-tap">GitHub</a>
-              <a href="#components" class="link link-tap">LinkedIn</a>
-            </div>
-          </div>
-
-          <section class="panel" aria-labelledby="panel-heading">
-            <div class="panel-header">
-              <h4 id="panel-heading" class="sp-panel-heading">Geography warm-up (sample)</h4>
-              <span class="state-label">Simulated replay · synthetic players</span>
-            </div>
-            <div class="panel-body sp-panel-grid">
-              <div class="sp-pane">
-                <span class="annotation">Host screen</span>
-                <dl class="kv">
-                  <div class="kv-item"><dt class="kv-key">Question</dt><dd class="kv-value">1 of 3</dd></div>
-                  <div class="kv-item"><dt class="kv-key">PIN</dt><dd class="kv-value sp-t-zero">000 000</dd></div>
-                </dl>
-                <p class="sp-question">What is the capital of Canada?</p>
-                <p class="readout sp-timer">0 s</p>
-                <ul class="sp-options" role="list">
-                  <li class="sp-option"><span class="sp-option-wrong">Toronto</span><span class="outcome outcome-incorrect"><span aria-hidden="true">×</span> Wrong</span></li>
-                  <li class="sp-option"><span>Ottawa</span><span class="outcome outcome-correct"><span aria-hidden="true">✓</span> Correct</span></li>
-                  <li class="sp-option"><span>Vancouver</span></li>
-                  <li class="sp-option"><span>Montreal</span></li>
-                </ul>
-              </div>
-              <div class="sp-pane">
-                <span class="annotation">Leaderboard after question 1</span>
-                <ol class="sp-board" role="list">
-                  <li><span class="sp-rank">1</span><span>Priya</span><span class="readout">900</span></li>
-                  <li><span class="sp-rank">2</span><span>Tomas</span><span class="readout">850</span></li>
-                  <li><span class="sp-rank">3</span><span>Kofi</span><span class="readout">700</span></li>
-                  <li><span class="sp-rank">4</span><span>Ines</span><span class="readout">0</span></li>
-                  <li><span class="sp-rank">5</span><span>Lena</span><span class="readout">0</span></li>
-                </ol>
-                <div class="sp-inset-pane">
-                  <span class="annotation">Player screen · Priya</span>
-                  <p class="outcome outcome-correct"><span aria-hidden="true">✓</span> Correct · Ottawa</p>
-                </div>
-              </div>
-            </div>
-            <div class="sp-panel-footer">
-              <p class="figure-caption">A scripted replay. The players, questions and points are invented.</p>
-              <a href="#components" class="btn btn-secondary">Pause replay</a>
-            </div>
-          </section>
-        </div>
-
-        <h3>Buttons, links and focus</h3>
+        <h3>On paper</h3>
         <div class="sp-row">
-          <a href="#components" class="btn btn-primary">Primary</a>
-          <a href="#components" class="btn btn-primary sp-hover">Primary, hover</a>
-          <a href="#components" class="btn btn-primary sp-focus">Primary, focus</a>
-        </div>
-        <div class="sp-row">
+          <a href="#components" class="btn btn-primary">Primary action</a>
           <a href="#components" class="btn btn-secondary">Secondary</a>
-          <a href="#components" class="btn btn-secondary sp-hover">Secondary, hover</a>
-          <a href="#components" class="btn btn-secondary sp-focus">Secondary, focus</a>
+          <a href="#components" class="link link-tap">Text link</a>
         </div>
         <div class="sp-row">
-          <a href="#components" class="link link-tap">Standalone link</a>
-          <a href="#components" class="link link-tap sp-hover">Standalone link, hover</a>
-          <a href="#components" class="link link-tap sp-focus">Standalone link, focus</a>
+          <span class="pill">Pill label</span>
+          <span class="chip">Chip</span>
+          <span class="chip">Another chip</span>
         </div>
-
-        <h3>State labels, chips and badges</h3>
+        <p class="sp-note">A logo identifies an organisation and always sits beside its name in text (ADR-0010). The logos here show the tile only; nothing on this page says who worked or studied where.</p>
         <div class="sp-row">
-          <span class="state-label">Simulated replay · synthetic players</span>
-          <span class="state-label state-label-live">Live (from F4 only)</span>
+          <span class="sp-org"><span class="logo-tile"><img src="../../static/img/logos/volvo.svg" alt="Volvo Group"></span><span>Volvo Group</span></span>
+          <span class="sp-org"><span class="logo-tile"><img src="../../static/img/logos/ufpr.png" alt="UFPR"><img src="../../static/img/logos/bme.png" alt="BME"></span><span>UFPR · BME</span></span>
         </div>
-        <div class="sp-row">
-          <span class="outcome outcome-correct"><span aria-hidden="true">✓</span> Correct</span>
-          <span class="outcome outcome-incorrect"><span aria-hidden="true">×</span> Wrong</span>
-          <span class="outcome outcome-pending"><span aria-hidden="true">…</span> Waiting · 3 of 5 answered</span>
-        </div>
-        <ul class="sp-row sp-nav" role="list" aria-label="Chips">
-          <li class="chip">Label one</li>
-          <li class="chip">Label two</li>
-          <li class="chip">Label three</li>
-        </ul>
-        <p><span class="draft-badge">draft</span></p>
-      </section>
 
-      <section class="sp-section" id="motif" aria-labelledby="motif-heading">
-        <h2 id="motif-heading">Motif: annotation of software content</h2>
-        <p class="sp-note">The drawing motif annotates real parts of software and nothing else: numbered balloons with a parts list, labels that name a part of the demo, a log of what the server sent, and a title block filled with build data.</p>
-
-        <div class="sp-two-col">
-          <figure class="figure">
-            <div class="figure-frame">
-              <svg class="sp-figure-svg" viewBox="0 0 260 300" role="img" aria-label="Specimen diagram with five numbered parts">
-                <rect class="sp-fig-box" x="8" y="20" width="104" height="44" rx="2"/>
-                <rect class="sp-fig-box" x="140" y="20" width="104" height="44" rx="2"/>
-                <rect class="sp-fig-box" x="8" y="150" width="236" height="52" rx="2"/>
-                <rect class="sp-fig-box" x="66" y="250" width="120" height="44" rx="2"/>
-                <path class="sp-fig-line" d="M60 64V150M192 64V150M126 202V250"/>
-                <path class="sp-fig-leader" d="M60 107H115M137 107H192"/>
-                <circle class="sp-fig-dot" cx="60" cy="107" r="2"/>
-                <circle class="sp-fig-dot" cx="192" cy="107" r="2"/>
-                <text class="sp-fig-text" x="60" y="42" text-anchor="middle" dominant-baseline="central">Client A</text>
-                <text class="sp-fig-text" x="192" y="42" text-anchor="middle" dominant-baseline="central">Client B</text>
-                <text class="sp-fig-text" x="126" y="176" text-anchor="middle" dominant-baseline="central">Server</text>
-                <text class="sp-fig-text" x="126" y="272" text-anchor="middle" dominant-baseline="central">Store</text>
-                <circle class="sp-fig-balloon" cx="112" cy="20" r="11"/>
-                <text class="sp-fig-number" x="112" y="20" text-anchor="middle" dominant-baseline="central">1</text>
-                <circle class="sp-fig-balloon" cx="244" cy="20" r="11"/>
-                <text class="sp-fig-number" x="244" y="20" text-anchor="middle" dominant-baseline="central">2</text>
-                <circle class="sp-fig-balloon" cx="126" cy="107" r="11"/>
-                <text class="sp-fig-number" x="126" y="107" text-anchor="middle" dominant-baseline="central">3</text>
-                <circle class="sp-fig-balloon" cx="244" cy="150" r="11"/>
-                <text class="sp-fig-number" x="244" y="150" text-anchor="middle" dominant-baseline="central">4</text>
-                <circle class="sp-fig-balloon" cx="186" cy="250" r="11"/>
-                <text class="sp-fig-number" x="186" y="250" text-anchor="middle" dominant-baseline="central">5</text>
-              </svg>
+        <div class="sp-cards">
+          <article class="card">
+            <span class="logo-tile"><img src="../../static/img/logos/electrolux-group.png" alt="Electrolux Group"></span>
+            <span class="kv-key">YYYY — YYYY</span>
+            <h4>Card title</h4>
+            <span class="sp-org-line">Electrolux Group</span>
+            <p class="sp-muted">A card holds one item: a logo tile, a date line, a title, the organisation's name and a short paragraph.</p>
+          </article>
+          <article class="card card-focus">
+            <span class="logo-tile"><img src="../../static/img/logos/fgv.png" alt="FGV"></span>
+            <span class="kv-key">YYYY — YYYY</span>
+            <h4>Focus card</h4>
+            <span class="sp-org-line sp-amber">FGV · Fundação Getulio Vargas</span>
+            <p class="sp-muted">The navy variant marks one item to notice. Inside navy, secondary text and links change with the ground, and the focus ring turns amber.</p>
+            <div class="sp-row">
+              <span class="chip chip-on-navy">Chip on navy</span>
+              <a href="#components" class="link link-tap">Link on navy</a>
             </div>
-            <ol class="callout-list" role="list">
-              <li><span class="callout-marker">1</span><span>Client A — a specimen part name and what it does</span></li>
-              <li><span class="callout-marker">2</span><span>Client B — a second part, same pattern</span></li>
-              <li><span class="callout-marker">3</span><span>Connection — one balloon may point at two lines</span></li>
-              <li><span class="callout-marker">4</span><span>Server — the part that owns the state</span></li>
-              <li><span class="callout-marker">5</span><span>Store — the part behind the server</span></li>
-            </ol>
-            <figcaption class="figure-caption"><span class="figure-number">Figure 1.</span> Specimen figure: two clients connect to a server, which has a store behind it. Part names are placeholders.</figcaption>
-          </figure>
+          </article>
+        </div>
 
-          <div class="sp-pane">
-            <span class="annotation">Server log</span>
-            <h3>What the server sent</h3>
-            <ol class="log" role="list">
-              <li class="log-entry"><span class="log-seq">1</span><span>Question 1 sent to 5 players — 4 options, no correct answer</span></li>
-              <li class="log-entry"><span class="log-seq">2</span><span>Timer started on the server — 20 s</span></li>
-              <li class="log-entry"><span class="log-seq">3</span><span>Answer from Priya received — scored on the server</span></li>
-              <li class="log-entry"><span class="log-seq">4</span><span>Time is up</span></li>
-              <li class="log-entry log-entry-key" data-pair="log-key-rule/canvas" data-min="3" data-fg="borderLeftColor"><span class="log-seq">5</span><span>Reveal sent — correct answer: Ottawa</span></li>
-              <li class="log-entry"><span class="log-seq">6</span><span>Leaderboard sent</span></li>
-            </ol>
-            <p class="figure-caption">A simplified log of the messages in this replay. The key entry carries the redline.</p>
+        <h3>On navy: the band and the stats strip</h3>
+        <div class="band sp-band">
+          <div class="sp-band-inner">
+            <p class="sp-eyebrow">Eyebrow · mono · amber</p>
+            <p class="sp-band-heading">A heading on navy, with <span class="sp-amber">an amber accent.</span></p>
+            <div class="sp-row">
+              <a href="#components" class="btn btn-amber">Amber action</a>
+              <a href="#components" class="btn btn-outline-on-navy">Outline on navy</a>
+            </div>
+            <ul class="stats" role="list">
+              <li><span class="stats-value">0000</span><span class="stats-label">Label for the first cell</span></li>
+              <li><span class="stats-value">Value</span><span class="stats-label">A longer label that wraps on a phone</span></li>
+              <li><span class="stats-value">Two words</span><span class="stats-label">Third cell</span></li>
+              <li><span class="stats-value">0</span><span class="stats-label">Fourth cell</span></li>
+            </ul>
           </div>
         </div>
       </section>
     </main>
-
-    <footer class="sp-section" aria-label="Title block">
-      <dl class="title-block">
-        <div class="title-block-cell">
-          <dt class="title-block-label">Copyright</dt>
-          <dd class="title-block-value">© {current_year} {profile.name}</dd>
-        </div>
-        <div class="title-block-cell">
-          <dt class="title-block-label">Last deploy</dt>
-          <dd class="title-block-value">{deploy_date}</dd>
-        </div>
-        <div class="title-block-cell">
-          <dt class="title-block-label">Built</dt>
-          <dd class="title-block-value"><a href="#main" class="link link-tap">How this site is built</a></dd>
-        </div>
-        <div class="title-block-cell">
-          <dt class="title-block-label">Source</dt>
-          <dd class="title-block-value"><a href="#main" class="link link-tap">Source code</a></dd>
-        </div>
-      </dl>
-    </footer>
   </div>
 </body>
 </html>

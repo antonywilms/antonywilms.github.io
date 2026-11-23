@@ -43,9 +43,6 @@ jobs:
       - name: Build CSS
         run: npm run build:css
 
-      - name: Prototypes up to date (build.py --check)
-        run: uv run python docs/prototypes/visual-identity/build.py --check
-
       - name: Static build (build_static)
         env:
           DJANGO_SETTINGS_MODULE: config.settings.static

@@ -1,5 +1,10 @@
 """Generate the V.5/V.6 visual-identity prototypes through the site's own facts loader.
 
+FROZEN on 2026-11-23 (ADR-0010, V.7 item 2). The committed pages are the record of the combined
+direction. This generator is no longer run by scripts/check.py or CI, and its tests were retired:
+it reads the live tokens, facts and copy, which direction C changes. It last built and passed its
+tests at commit 3bf0d87; check that commit out to rebuild the prototypes as they were.
+
 Every sentence comes from ``copy.yaml``, which quotes the fact-checked page scripts in
 ``docs/copy/``; every claim is gated by ``apps.core.facts``, the loader the site uses.
 The build fails instead of rendering something the site could not say.

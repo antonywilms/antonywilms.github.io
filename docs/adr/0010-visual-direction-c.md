@@ -232,7 +232,9 @@ Antony on 2026-11-22:
   - software since 2022, `software-writing-code-since-2022`;
   - the spec-to-application line, `software-full-stack-spec-to-product`;
   - the QR code tool, `software-qr-code-generator-2024`;
-  - the Yellow Belt, `education-lean-six-sigma-yellow-belt`, until its certificate is recorded.
+  - the Yellow Belt, `education-lean-six-sigma-yellow-belt`. The certificate (Seta
+    Desenvolvimento Gerencial, 24 March 2026) records a 16-hour training, so the claim says
+    "training", not "certification"; the wording waits for Antony.
 - **Celery and Redis.** Antony added them to `skills-backend` (approved). They are in use in
   nutriapp's private repository, which is their evidence.
 - **The reference names nutriapp.** `reference.html`, its screenshots and this record describe

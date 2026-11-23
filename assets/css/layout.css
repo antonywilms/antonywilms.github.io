@@ -145,6 +145,21 @@
     background-color: transparent;
   }
 
+  /* On navy the dashed edge is white (an ink edge on navy is 1.07:1). */
+  :is(.band, .card-focus) .btn.is-unset,
+  :is(.band, .card-focus) .btn.is-unset:hover {
+    border-color: var(--color-on-navy);
+  }
+
+  .btn-amber.is-unset:hover {
+    background-color: var(--color-amber);
+    color: var(--color-amber-on);
+  }
+
+  .btn-outline-on-navy.is-unset:hover {
+    background-color: var(--color-navy);
+  }
+
   .link.is-unset,
   .link.is-unset:hover {
     text-decoration-style: dashed;

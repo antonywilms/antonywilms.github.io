@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% if profile %}{{ profile.name }}{% else %}Portfolio{% endif %}{% endblock %}</title>
   <meta name="description" content="{% block description %}{% if profile %}{{ profile.headline }}{% endif %}{% endblock %}">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="light">
   <link rel="preload" href="{% static 'fonts/aw-sans-roman.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'dist/site.css' %}">
   <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">

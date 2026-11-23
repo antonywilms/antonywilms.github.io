@@ -1,5 +1,10 @@
 # V.5 and V.6 prototypes: visual directions
 
+> **Frozen on 2026-11-23** ([ADR-0010](../../adr/0010-visual-direction-c.md), V.7 item 2).
+> Direction C replaced the combined direction. These pages and their copied CSS are kept as the
+> record; `build.py` is no longer run or tested, because it reads the live tokens, facts and
+> copy. It last built at commit `3bf0d87`.
+
 **Start here: the combined direction (V.6 round 2).**
 [`combined/index.html`](combined/index.html) (Home) and
 [`combined/work-quizlive.html`](combined/work-quizlive.html) (case study). It is described in
@@ -186,6 +191,12 @@ domain.
 
 ## How to rebuild
 
+**Frozen (2026-11-23).** Everything from here to the end of "How to change text" describes the
+generator as it worked up to commit `3bf0d87`, the last commit where it built and was tested. It
+reads the live `input.css`, facts and copy, which direction C changed, so it does not build
+on later commits. To rebuild the prototypes, check that commit out (`git worktree add <dir>
+3bf0d87`) and run these commands there.
+
 ```bash
 npm run build:css                                          # only after a change to input.css
 uv run python docs/prototypes/visual-identity/build.py     # approved facts only
@@ -232,11 +243,11 @@ no text: `build.py` lints the templates and fails if one contains a word of its 
      entry; a template holds literal text, in a text node or in an attribute that can carry words
      (`aria-*`, `alt`, `title`, `content`, `value`, `data-*`; hook values must be identifiers).
 
-Each of these refusals has a test in
-[`apps/core/tests/test_prototype_build.py`](../../../apps/core/tests/test_prototype_build.py)
-(it loads `build.py` by path and points its path constants at temporary copies, so no tracked
-file is touched). `build.py` stays outside the measured coverage source (`apps`, `config`).
-`build.py --check` runs in `scripts/check.py` (after the CSS build) and in CI. Not covered by
+Up to commit `3bf0d87`, each of these refusals had a test in
+`apps/core/tests/test_prototype_build.py` (it loaded `build.py` by path and pointed its path
+constants at temporary copies, so no tracked file was touched), and `build.py --check` ran in
+`scripts/check.py` and in CI. The tests were retired with the freeze: the generator no longer
+runs, so testing it would cover nothing that ships (ADR-0010). Not covered by
 pytest: the two `input.css` changes of V.5 (the 500 fallback face and the `link-tap` width) and
 the CSS of this folder; they are checked by the measurements below.
 

@@ -56,7 +56,7 @@ Plan, rules, strategy and research: [docs/visual-identity-plan.md](docs/visual-i
   - [x] Part 1a — base layout (header, footer) and Home with the replay's final state rendered on the server, from the copy layer (ADR-0009); availability fact revised (D11, 2026-11-21). Built in the combined direction (ADR-0006); the layout and the copy layer stay as the foundation
   - [ ] Part 1b — the replay script (play, pause, step, live region), built in the combined direction and parked (git stash on `feat/home-replay`); its engine is reused in item 6
   - [x] Item 1 — Direction C recorded: ADR-0010, the handoff and reference in `docs/design/direction-c/`, the new facts merged (three approved, five drafts), provisional logos in `static/img/logos/` (the static build refuses them and fails closed on an unreadable registry)
-  - [ ] Item 2 — Tokens and base components: colours, radii, shadows, pills, chips, logo tile, card, navy band with the grid, stats strip; contrast measured; `docs/design-system.md` rewritten; the V.5/V.6 prototypes frozen
+  - [x] Item 2 — Tokens and base components: colours, radii, shadows, pills, chips, logo tile, card, navy band with the grid, stats strip; contrast measured; `docs/design-system.md` rewritten; the V.5/V.6 prototypes frozen
   - [ ] Item 3 — Hero and the drawing sheet: the CSS-only loop in a size container, the CSS-only pause toggle (a checkbox, no JavaScript), reduced motion
   - [ ] Item 4 — Experience: the two-lane timeline from fact dates and the cards with logos; the MBA focus card
   - [ ] Item 5 — Skills, contact and footer

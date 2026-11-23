@@ -34,16 +34,7 @@ def steps(fast: bool) -> list[tuple[str, list[str], dict[str, str]]]:
     result: list[tuple[str, list[str], dict[str, str]]] = []
     if not fast:
         result.append(("Build CSS", [npm, "run", "build:css"], {}))
-    # The committed V.5 prototypes must match their sources (copy, facts, templates, CSS).
-    # --fast skips it only when the CSS has never been built here.
-    if not fast or (ROOT / "static" / "dist" / "site.css").exists():
-        result.append(
-            (
-                "Prototypes up to date (build.py --check)",
-                [*py, "docs/prototypes/visual-identity/build.py", "--check"],
-                {},
-            )
-        )
+    # The V.5/V.6 prototypes are frozen (ADR-0010): their generator is no longer checked.
     # The static build needs the built CSS (the manifest storage rejects a missing file).
     if not fast or (ROOT / "static" / "dist" / "site.css").exists():
         result.append(
