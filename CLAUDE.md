@@ -39,10 +39,11 @@ AGENTS.md        instructions for Codex (first review pass)
 ## Conventions
 
 - **Truth first (ADR-0002).** Every statement about Antony comes from `content/facts.yaml` through `apps.core.facts`. Never hardcode biography, skills, metrics or project claims in a template, view or test fixture. New claims start as `status: draft`; only Antony approves them. A claim with a result number needs `measurement`, `link` or `document` evidence.
-- Nothing internal to Electrolux (Antony's employer), no real patient or client data, anywhere — fixtures and demos are synthetic.
+- Nothing internal to Electrolux (Antony's employer), no real patient or client data, anywhere — fixtures and demos are synthetic. The one exception is a generic mention that he built internal tools at his engineering job, with no tool name, data, file format, image or figure (ADR-0010).
 - nutriapp is a commercial product with a business partner: its code stays private; only what Antony and his partner approve is shown.
 - Business logic in `services.py`; views stay thin. Type hints everywhere (mypy strict).
 - Every page extends `templates/base.html`. Colours, type, radii and motion only in `assets/css/input.css` tokens — never literals in templates, never `style=""`, never inline `<script>`.
+- **Mobile-first (ADR-0010):** the base CSS is the 360 px phone layout; larger screens add to it with `min-width` and container queries, never `max-width` overrides. Design and check every section at 360 and 390 px before 1440 px; touch targets ≥ 44 px, primary actions 48 px; nothing depends on hover.
 - Progressive enhancement: every page and form works without JavaScript.
 - Settings and secrets come from the environment (`.env.example` lists them). Nothing secret is committed.
 
