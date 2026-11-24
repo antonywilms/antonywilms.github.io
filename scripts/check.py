@@ -49,8 +49,7 @@ def steps(fast: bool) -> list[tuple[str, list[str], dict[str, str]]]:
         result.append(
             (
                 "Static build (build_static)",
-                # The gate builds with the provisional logos; publishing never does (ADR-0010).
-                [*py, "manage.py", "build_static", "--allow-provisional"],
+                [*py, "manage.py", "build_static"],
                 {"DJANGO_SETTINGS_MODULE": "config.settings.static"},
             )
         )
