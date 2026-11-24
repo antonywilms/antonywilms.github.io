@@ -27,9 +27,11 @@ schema_version: 1
 
 profile:
   name: Antony Wilms
+  # The text of profile-headline-full-stack (approved 2026-11-23), since V.7 item 3.
   headline: >-
-    Python/Django developer building real-time web apps, with a background
-    in mechanical product development since 2011.
+    Full-stack Python/Django developer building AI-powered and real-time
+    web apps, with a background in mechanical product development since
+    2011.
   location: Curitiba, Brazil
   timezone: America/Sao_Paulo
   availability: >-
@@ -115,7 +117,7 @@ facts:
       apps, from the database to the interface.
     evidence: {type: self, ref: "Positioning chosen by Antony, 2026-11-22 (direction C, ADR-0010)"}
     public: true
-    status: draft
+    status: approved  # by Antony, 2026-11-23 (V.7 item 3)
 
   # Generic on purpose (CLAUDE.md, ADR-0010): no tool name, data, file format,
   # image or figure from his employer, ever.
@@ -316,7 +318,7 @@ facts:
       then QuizLive, small tools and nutriapp.
     evidence: {type: link, ref: "https://cs50.harvard.edu/certificates/36fc8e19-10b9-4a82-bcf6-599bc2db30f1"}
     public: true
-    status: draft
+    status: approved  # by Antony, 2026-11-23 (V.7 item 3)
 
   # "From spec to production" waits for a project deployed and approved as a
   # fact: quizlive-how-built says QuizLive is not deployed.
@@ -327,7 +329,7 @@ facts:
       application: an AI-powered SaaS and a real-time app.
     evidence: {type: repo, ref: "QuizLive repository; nutriapp private repository"}
     public: true
-    status: draft
+    status: approved  # by Antony, 2026-11-23 (V.7 item 3)
 
   - id: skills-language-english
     section: skills

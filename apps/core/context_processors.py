@@ -24,12 +24,15 @@ def site(request: HttpRequest) -> dict[str, Any]:
     profile = book.profile if (show_drafts or not book.profile.is_draft) else None
     static_build = settings.STATIC_BUILD
     render = services.renderer(book, copy, show_drafts=show_drafts)
+    shared = render.group(copy, "shared")
+    links = services.destinations(book, show_drafts=show_drafts)
     return {
         "profile": profile,
-        "shared": render.group(copy, "shared"),
+        "shared": shared,
         "ui": copy.interface.get("page", {}),
         "replay_ui": copy.interface.get("replay", {}),
-        "links": services.destinations(book, show_drafts=show_drafts),
+        "links": links,
+        "header_nav": services.header_nav(links, shared),
         "deploy_date": settings.DEPLOY_DATE,
         "show_drafts": show_drafts,
         "static_build": static_build,

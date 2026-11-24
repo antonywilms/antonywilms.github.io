@@ -1,0 +1,37 @@
+{% load static %}{% comment %} The drawing sheet (home.md, "Drawing sheet"; ADR-0010): one 15 s CSS loop. First a
+   card is drawn to scale, then its code types in, then the card itself appears where the drawing
+   was. The geometry comes from apps/core/drawing_sheet.py and the words from the copy. It only
+   repeats content the page already says, so the whole sheet is aria-hidden; no script. {% endcomment %}
+<div class="sheet" aria-hidden="true">
+  <div class="sheet-paper">
+  <svg class="sheet-drawing" viewBox="{{ sheet.drawing.view_box }}" focusable="false">
+    <path class="sheet-stroke sheet-stroke-thin" pathLength="1" d="{{ sheet.drawing.centre_lines }}"/>
+    <path class="sheet-stroke" pathLength="1" d="{{ sheet.drawing.plate }}"/>
+    <path class="sheet-stroke sheet-step-2" pathLength="1" d="{{ sheet.drawing.avatar }}"/>
+    <path class="sheet-stroke sheet-step-2" pathLength="1" d="{{ sheet.drawing.button }}"/>
+    <path class="sheet-stroke sheet-step-3" pathLength="1" d="{{ sheet.drawing.text_lines }}"/>
+    <path class="sheet-stroke sheet-stroke-dimension sheet-step-4" pathLength="1" d="{{ sheet.drawing.dimensions }}"/>
+    {% for label in sheet.drawing.labels %}<text class="sheet-dimension" x="{{ label.x }}" y="{{ label.y }}" text-anchor="{{ label.anchor }}">{{ label.text }}</text>{% endfor %}
+  </svg>
+  <div class="sheet-code">
+    <p class="sheet-tabs"><span class="sheet-tab-active">{{ c.tab_html }}</span><span>{{ c.tab_css }}</span></p>
+    <code class="sheet-code-body">{% for line in sheet.code %}<span class="sheet-code-line">{% for kind, text in line %}<span class="sheet-token-{{ kind }}">{{ text }}</span>{% endfor %}</span>{% endfor %}</code>
+  </div>
+  <div class="sheet-card">
+    <span class="sheet-card-dots"><span></span><span></span><span></span></span>
+    <img class="sheet-avatar" src="{% static 'img/antony-192.webp' %}" width="192" height="192" alt="" decoding="async">
+    <div class="sheet-card-text">
+      <p class="sheet-card-name">{{ c.card_name }}</p>
+      <p class="sheet-card-role">{{ c.card_role }}</p>
+      <span class="sheet-card-action">{{ sheet.action }}</span>
+    </div>
+  </div>
+  <ol class="sheet-phases" role="list">
+    {% for number, word in sheet.phases %}<li class="sheet-phase">{{ number }} {{ word }}</li>{% endfor %}
+  </ol>
+  </div>
+  <dl class="sheet-title-block">
+    <div><dt>{{ c.drawn_by }}</dt><dd class="sheet-title-name">{{ c.drawn_name }}</dd></div>
+    {% for label, line in sheet.revisions %}<div><dt>{{ label }}</dt><dd>{{ line }}</dd></div>{% endfor %}
+  </dl>
+</div>

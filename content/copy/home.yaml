@@ -2,27 +2,103 @@
 
 home:
   title:
-    text: Antony Wilms · Python/Django developer
+    text: Antony Wilms · Full-stack Python/Django developer
     facts: [profile.name, profile.headline]
   description:
     text: >-
-      Python/Django developer building real-time web apps. Remote contract work,
-      up to {weekly_hours} hours a week.
+      Full-stack Python/Django developer building AI-powered and real-time web
+      apps. Remote contract work, up to {weekly_hours} hours a week.
     facts: [profile.headline, profile.availability]
 
-  # 1. Hero
-  h1: {verbatim: profile.name}
-  headline: {verbatim: profile.headline}
-  bridge: Watch a simulated game below.
-  offer:
-    text: Remote contract work
-    facts: [profile.availability]
+  # 1. Hero (direction C, ADR-0010)
+  portrait_alt:
+    text: Portrait of Antony Wilms
+    facts: [profile.name]
+  eyebrow:
+    text: "Full-stack developer · Python · JavaScript · {location}"
+    facts: [profile-headline-full-stack, skills-backend, skills-frontend, profile.location]
+  h1_engineered:
+    text: I've engineered products since 2011.
+    facts: [career-product-development-since-2011]
+  h1_software:
+    text: Now I build them as software.
+    facts: [profile-positioning-software]
+  lead:
+    text: >-
+      Product development at Volvo Group and Electrolux Group, and now
+      full-stack web apps, from the database to the interface: an AI-powered
+      SaaS and a real-time quiz platform.
+    facts:
+      - career-volvo
+      - career-electrolux
+      - profile-positioning-software
+      - software-full-stack-spec-to-product
+      - quizlive-what
+  see_work: See the work
   availability:
-    text: "up to {weekly_hours} h a week"
+    text: "Available for contract work · up to {weekly_hours} h/week · {utc_offset}"
     facts: [profile.availability]
-  location:
-    text: "{location} ({utc_offset}) · English: full professional proficiency"
-    facts: [profile.location, profile.availability, skills-language-english]
+  pause: Pause animation
+  stat_since_value:
+    text: "2011"
+    facts: [career-product-development-since-2011]
+  stat_since_label:
+    text: in product development since
+    facts: [career-product-development-since-2011]
+  stat_stack_value:
+    text: Full stack
+    facts: [software-full-stack-spec-to-product]
+  stat_stack_label:
+    text: AI SaaS and real-time apps, from spec to working application
+    facts: [software-full-stack-spec-to-product]
+  stat_role_value:
+    text: Global & Regional
+    facts: [career-electrolux]
+  stat_role_label:
+    text: Domain Manager at Electrolux Group
+    facts: [career-electrolux]
+  stat_cs50_value:
+    text: "3"
+    facts: [education-cs50x, education-cs50p, education-cs50w]
+  stat_cs50_label:
+    text: Harvard CS50 certificates
+    facts: [education-cs50x, education-cs50p, education-cs50w]
+
+  # The drawing sheet (aria-hidden): only its words; its numbers are geometry
+  # (apps/core/drawing_sheet.py).
+  phase_drawing: drawing
+  phase_code: code
+  phase_app: app
+  tab_html: card.html
+  tab_css: card.css
+  code_name:
+    text: Antony Wilms
+    facts: [profile.name]
+  code_role:
+    text: Product engineer → software
+    facts: [profile-positioning-software]
+  card_name:
+    text: Antony Wilms
+    facts: [profile.name]
+  card_role:
+    text: Product engineer → full-stack developer
+    facts: [profile-positioning-software, profile-headline-full-stack]
+  drawn_by: Drawn by
+  drawn_name:
+    text: Antony Wilms
+    facts: [profile.name]
+  rev_a: Rev A
+  rev_a_line:
+    text: drawing · 2011
+    facts: [career-product-development-since-2011]
+  rev_b: Rev B
+  rev_b_line:
+    text: code · 2022
+    facts: [software-writing-code-since-2022]
+  rev_c: Rev C
+  rev_c_line:
+    text: app · 2026
+    facts: [quizlive-rebuild]
 
   # 2. Proof panel
   state_label: Simulated replay · synthetic players

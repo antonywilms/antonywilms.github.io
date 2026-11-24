@@ -46,11 +46,11 @@ def test_healthz_answers_head_requests_from_uptime_monitors(client: Client) -> N
 
 def test_home_renders_every_section_in_order(client: Client) -> None:
     page = home(client)
-    ids = ["main", "hero-name", "panel-heading", "work", "how-i-work", "background"]
+    ids = ["main", "hero-heading", "panel-heading", "work", "how-i-work", "background"]
     positions = [page.index(f'id="{name}"') for name in [*ids, "work-with-me"]]
     assert positions == sorted(positions)
     for words in (
-        "Watch a simulated game below.",
+        "See the work",
         "Simulated replay · synthetic players",
         "Read the case study",
         "CS50 final projects",
@@ -63,9 +63,10 @@ def test_home_renders_every_section_in_order(client: Client) -> None:
 def test_home_availability_line_has_no_clock_window(client: Client) -> None:
     raw = home(client)
     page = text_of(raw)
-    assert "Remote contract work" in page
-    assert f"up to 25{NBSP}h a week" in raw  # the number and its unit never split
-    assert 'Curitiba, Brazil (<span class="nobr">UTC-3</span>)' in raw
+    assert "Available for contract work" in page
+    assert "up to 25 h/week" in raw.replace(NBSP, " ")  # weekly hours and offset only (D11)
+    assert '<span class="nobr">UTC-3</span>' in raw
+    assert "Curitiba, Brazil" in page
     # The clock hours live on Contact (plan decision D11); no US conversion anywhere.
     for absent in ("18:00", "07:00", " ET ", " PT ", "part-time", "Part-time"):
         assert absent not in page
@@ -76,13 +77,13 @@ def test_the_weekly_hours_come_from_the_fact(client: Client, settings: Any, tmp_
     use_content(settings, tmp_path)
     raw = home(client)
     assert f"up to 15{NBSP}h a week" in raw
-    assert '<p class="hero-location">Testville (<span class="nobr">UTC-3</span>)</p>' in raw
+    assert "Developer · Testville" in text_of(raw)
 
 
 def test_undecided_links_are_not_anchors(client: Client) -> None:
     page = home(client)
     assert 'href="#"' not in page
-    for words in ("Email me", "Book a call", "GitHub", "About", "Read how it works"):
+    for words in ("Email me", "Book a call", "Read how it works"):
         # Plain text, not a disabled link: a screen reader hears the words and "not available
         # yet", never a list of dead links (accessibility review, round 1).
         unset = re.compile(
@@ -92,9 +93,8 @@ def test_undecided_links_are_not_anchors(client: Client) -> None:
         )
         assert unset.search(page), words
         assert f">{words}</a>" not in page
-    assert '<a href="https://www.linkedin.com/in/antony-wilms/" class="link link-tap">' in page
-    assert '<a href="/#work" class="link link-tap">Work</a>' in page
-    assert '<a href="/#work-with-me" class="link link-tap">Contact</a>' in page
+    assert '<a href="/#work" class="site-nav-link">Work</a>' in page
+    assert '<a href="/#work" class="btn btn-outline-on-navy">See the work</a>' in page
 
 
 def test_the_skip_link_target_takes_focus(client: Client) -> None:
@@ -288,7 +288,7 @@ def test_a_draft_profile_is_not_shown_in_production(
     page = home(client)
     assert "Test Person" not in page
     assert "Testville" not in page
-    assert '<h1 class="hero-name" id="hero-name">Portfolio</h1>' in page
+    assert '<h1 class="hero-heading" id="hero-heading">Portfolio</h1>' in page
 
 
 def test_the_footer_shows_the_build_date_only_in_a_build(
@@ -349,3 +349,171 @@ def test_healthz_reports_database_failure(client: Client) -> None:
         response = client.get(reverse("healthz"))
     assert response.status_code == 503
     assert response.json() == {"status": "error"}
+
+
+# --- direction C header and hero (V.7 item 3) ----------------------------------------------
+
+
+def test_header_links_only_to_sections_on_the_page(client: Client) -> None:
+    """An anchor appears only once its section is built; every one has its target."""
+    from apps.core import services
+
+    page = home(client)
+    header = page[page.index('<header class="site-header') : page.index("</header>")]
+    anchors = re.findall(r'href="/#([^"]+)" class="site-nav-link"', header)
+    assert anchors == [name for name, _ in services.HEADER_NAV if name in services.HOME_SECTIONS]
+    for name in services.HOME_SECTIONS:
+        assert f'id="{name}"' in page
+    assert "#experience" not in header  # item 4
+    assert "#skills" not in header  # item 5
+    for gone in ("About", "Résumé", "Contact"):  # ADR-0010 page map
+        assert f">{gone}<" not in header
+
+
+def test_hero_renders_the_direction_c_copy(client: Client) -> None:
+    raw = home(client)
+    page = text_of(raw).replace(RSQUO, "'").replace(NBSP, " ")
+    for words in (
+        "Full-stack developer · Python · JavaScript · Curitiba, Brazil",
+        "I've engineered products since 2011. Now I build them as software.",
+        "Product development at Volvo Group and Electrolux Group, and now full-stack web apps",
+        "Global &amp; Regional Domain Manager at Electrolux Group",
+        "3 Harvard CS50 certificates",
+        "Pause animation",
+    ):
+        assert words in page, words
+    assert 'alt="Portrait of Antony Wilms"' in raw
+    assert '<span class="hero-heading-accent">Now I build them as software.</span>' in raw
+    assert "<title>Antony Wilms · Full-stack Python/Django developer</title>" in raw
+
+
+def test_the_hero_cites_no_draft_fact() -> None:
+    """The published hero must not lose a sentence: every fact it cites is approved."""
+    from apps.core.facts import load_factbook
+    from apps.core.page_copy import load_copy
+
+    book = load_factbook()
+    copy = load_copy(book=book)
+    status = {f.id: f.status for f in book.facts}
+    keys = list(copy.group("home"))
+    hero = keys[: keys.index("state_label")]  # section 1 ends where the proof panel starts
+    for key in hero:
+        for ref in copy.group("home")[key].facts:
+            assert status.get(ref, "approved") == "approved", f"{key} cites draft {ref}"
+
+
+def test_pause_toggle_needs_no_script(client: Client) -> None:
+    """The pause control is a native checkbox; CSS (:has) pauses the loops (ADR-0010)."""
+    page = home(client)
+    toggle = '<label class="motion-toggle"><input type="checkbox" class="motion-toggle-input">'
+    # Drawn as a toggle button; its words, the accessible name, never change.
+    assert "<span>Pause animation</span></label>" in page
+    assert toggle in page
+    assert "<script" not in page
+    css = (Path(__file__).resolve().parents[3] / "assets" / "css" / "layout.css").read_text("utf-8")
+    # The one rule that pauses: its selectors must reach all three loops (& is the .site body).
+    rule = css[: css.index("    animation-play-state: paused;")]
+    selectors = rule[rule.rindex("}") + 1 : rule.rindex("{")]
+    for loop in (
+        ":is(.band, .hero-dot)::before",
+        ":is(.band, .hero-dot)::after",
+        ".sheet *",
+    ):
+        assert f"&:has(.motion-toggle-input:checked) {loop}" in selectors, loop
+
+
+def test_the_drawing_sheet_is_hidden_from_assistive_tech(client: Client) -> None:
+    page = home(client)
+    sheet = page[page.index('<div class="sheet"') :]
+    assert sheet.startswith('<div class="sheet" aria-hidden="true">')
+    assert 'class="sheet-avatar" src=' in sheet
+    assert 'alt="" decoding="async">' in sheet
+
+
+def test_no_loop_runs_without_its_pause_control(client: Client) -> None:
+    """WCAG 2.2.2: the grid and the dot are animated only under :has(.motion-toggle)."""
+    root = Path(__file__).resolve().parents[3] / "assets" / "css"
+    css = (root / "input.css").read_text("utf-8") + (root / "layout.css").read_text("utf-8")
+    for name in ("band-pan", "hero-ping"):
+        uses = [line.strip() for line in css.splitlines() if f"animation: {name}" in line]
+        assert len(uses) == 1, name
+        before = css[: css.index(uses[0])]
+        selector = re.sub(r"/\*.*?\*/", "", before[before.rindex("}") + 1 :], flags=re.S)
+        assert selector.strip().rsplit("{", 2)[-2].strip().startswith("&:has(.motion-toggle)")
+    page = client.get("/does-not-exist/").content.decode()
+    assert "motion-toggle" not in page  # the 404 has no loop to pause
+
+
+def test_reduced_motion_never_declares_the_grid_or_the_dot() -> None:
+    """Review round 2: `&:has(...)` outranked the reduced-motion `animation-name: none`."""
+    from apps.core.tests.test_tokens import css_block
+
+    css = (Path(__file__).resolve().parents[3] / "assets" / "css" / "layout.css").read_text("utf-8")
+    welcome = css_block(css, "@media (prefers-reduced-motion: no-preference)")
+    for name in ("band-pan", "hero-ping"):
+        assert f"animation: {name}" in welcome, name
+    # The phase pills name their keyframes with (0,2,0) selectors; the override must match them.
+    reduce = css_block(css, "  @media (prefers-reduced-motion: reduce)")
+    assert ".sheet .sheet-phase" in reduce.split("animation-name: none")[0]
+
+
+def test_the_sheet_waits_for_its_pause_control() -> None:
+    from apps.core import services
+
+    words = {key: "word" for key in services.SHEET_KEYS}
+    shared = {"email_me": "Email me"}
+    assert services.sheet_context(words, shared) is not None  # type: ignore[arg-type]
+    del words["pause"]
+    assert services.sheet_context(words, shared) is None  # type: ignore[arg-type]
+
+
+def test_the_title_block_sits_under_the_paper(client: Client) -> None:
+    """Review rounds 1 and 2: on the paper, the block covered the code, then a dimension tick."""
+    from apps.core.tests.test_tokens import css_block
+
+    page = client.get("/").content.decode()
+    paper = page[
+        page.index('<div class="sheet-paper">') : page.index('<dl class="sheet-title-block">')
+    ]
+    assert paper.count("<div") == paper.count("</div>")  # the paper is closed before the block
+    css = (Path(__file__).resolve().parents[3] / "assets" / "css" / "layout.css").read_text("utf-8")
+    block = css_block(css, "  .sheet-title-block {")
+    assert "position: absolute" not in block
+    assert "display: none" not in block  # shown on every screen
+    assert "aspect-ratio: 4 / 3;" in css_block(css, "  .sheet-paper {")
+
+
+def test_the_card_waits_for_the_code_to_leave() -> None:
+    """Review: at 9.5 s the card faded in over the code panel, both half visible."""
+    from apps.core.tests.test_tokens import css_block
+
+    css = (Path(__file__).resolve().parents[3] / "assets" / "css" / "layout.css").read_text("utf-8")
+
+    def stops(name: str) -> list[tuple[int, str]]:
+        """(percent, opacity) at each stop of a keyframes block."""
+        block = css_block(css, f"@keyframes {name} {{")
+        found: list[tuple[int, str]] = []
+        for keys, body in re.findall(r"([^{}]+)\{([^{}]*)\}", block.split("{", 1)[1]):
+            opacity = re.search(r"opacity:\s*([\d.]+)", body)
+            for key in keys.replace("\n", " ").split(","):
+                key = key.strip()
+                at = {"from": 0, "to": 100}[key] if key in ("from", "to") else int(key[:-1])
+                if opacity:
+                    found.append((at, opacity.group(1)))
+        return found
+
+    code_gone = max(at for at, opacity in stops("sheet-code") if opacity == "1")
+    code_gone = min(at for at, opacity in stops("sheet-code") if opacity == "0" and at > code_gone)
+    card_starts = max(at for at, opacity in stops("sheet-card") if opacity == "0" and at < 90)
+    assert card_starts >= code_gone
+
+
+def test_the_replay_keeps_its_compact_phone_spacing() -> None:
+    """Review round 1: item 3 had dropped these rules with the old hero's."""
+    css = (Path(__file__).resolve().parents[3] / "assets" / "css" / "layout.css").read_text("utf-8")
+    block = css[css.index("  @media (width < 40rem) {\n    .ql-panel-home .ql-host,") :]
+    assert "gap: calc(var(--spacing) * 2);" in block[:200]
+    assert (
+        ".ql-panel-home .device-screen {\n      padding-top: calc(var(--spacing) * 2);"
+        in block[:400]
+    )
