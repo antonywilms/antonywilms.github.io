@@ -266,6 +266,9 @@ before V.4 uses them. Rules that apply to every page:
 
 ### 7.1 Pages
 
+> **Superseded (2026-11-22):** this page map (About and Contact are absorbed into Home). [ADR-0010](adr/0010-visual-direction-c.md) and
+> [`docs/design/direction-c/`](design/direction-c/) replace it for V.7. Kept as history.
+
 | Page | Purpose | Copy | Ships in |
 | --- | --- | --- | --- |
 | `/` Home | The 10-second answer (role, stack, hours, contact) and the 2-minute path (replay → case study → code) | `home.md` | v1 |
@@ -280,6 +283,9 @@ before V.4 uses them. Rules that apply to every page:
 Until `/engineering` exists, "How this site is built" links to a section of `/about`.
 
 ### 7.2 Home — section order
+
+> **Superseded (2026-11-22):** this section order. [ADR-0010](adr/0010-visual-direction-c.md) and
+> [`docs/design/direction-c/`](design/direction-c/) replace it for V.7. Kept as history.
 
 | # | Section | Content (source) |
 | --- | --- | --- |
@@ -323,6 +329,9 @@ software", which implies Antony left mechanical work) are retired. B and C are p
 only; the winner after the 10-second tests (D2) replaces `profile.headline` once Antony approves it.
 
 ## 8. Visual identity brief (V.4)
+
+> **Superseded (2026-11-22):** this brief's composition, colour, radii, motion and motif rules; the fonts stay. [ADR-0010](adr/0010-visual-direction-c.md) and
+> [`docs/design/direction-c/`](design/direction-c/) replace it for V.7. Kept as history.
 
 Decided in V.4 (2026-11-16) and applied from the 11.6 table "Section 8 — visual brief (V.4)". The
 tokens, files, contrast table, sources and hashes are in
@@ -668,7 +677,7 @@ fact first.
 | Risk | Mitigation |
 | --- | --- |
 | Text that must stay private (employer-internal context, personal notes) once sat in this repository, which goes public at launch | Done on 2026-11-16: the text left the files, the history was rewritten and the GitHub repository was recreated from the clean history. The loader now refuses hidden entries, unknown keys and non-text values in `content/facts.yaml`. **Before going public:** Antony repeats the private term scan over every commit |
-| `status: draft` hides a fact from the pages, not from a public repository: the nutriapp draft facts would be readable on GitHub at launch | **Blocking for launch:** the partner agrees (D7), or the nutriapp drafts move out of the repository and its history before it becomes public. Antony decided on 2026-11-16 to keep the drafts in the repository for the local preview, so this check stays on the launch gate |
+| `status: draft` hides a fact from the pages, not from a public repository: the nutriapp draft facts would be readable on GitHub at launch | **Blocking for launch:** the partner agrees (D7), or the nutriapp drafts move out of the repository and its history before it becomes public. Antony decided on 2026-11-16 to keep the drafts in the repository for the local preview, so this check stays on the launch gate. Since 2026-11-23 it also covers `docs/design/direction-c/` (the reference, its screenshots and the handoff) and ADR-0010, which describe nutriapp (ADR-0010) |
 | Over-design: effects that read as "junior trying hard" | Rule 7 budget, the "interaction must prove engineering" rule, `recruiter-persona` passes |
 | The drawing motif becomes a gimmick | It annotates real content only (diagrams, specs), never decoration on every section |
 | nutriapp not approved by the partner in time | v1 ships with QuizLive alone; nutriapp in v2 |

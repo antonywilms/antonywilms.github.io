@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Any
 
 from django.conf import settings
-from django.core.management.base import BaseCommand, CommandError
+from django.core.management.base import BaseCommand, CommandError, CommandParser
 
 from apps.core.static_build import PUBLISH_SETTINGS_MODULE, BuildError, build_site
 
@@ -14,6 +14,16 @@ class Command(BaseCommand):
         "Render every published page and the hashed static files into build/. Run with "
         f"DJANGO_SETTINGS_MODULE={PUBLISH_SETTINGS_MODULE}."
     )
+
+    def add_arguments(self, parser: CommandParser) -> None:
+        parser.add_argument(
+            "--allow-provisional",
+            action="store_true",
+            help=(
+                "Build even with files marked provisional (static/img/logos/README.md). For the "
+                "quality gate only: a tree built this way must not be published."
+            ),
+        )
 
     def handle(self, *args: Any, **options: Any) -> None:
         # One way in: the publishing settings, which read nothing from the environment. Builds
@@ -27,7 +37,9 @@ class Command(BaseCommand):
             )
         try:
             report = build_site(
-                Path(settings.STATIC_BUILD_DIR), allowed_dir=settings.BASE_DIR / "build"
+                Path(settings.STATIC_BUILD_DIR),
+                allowed_dir=settings.BASE_DIR / "build",
+                allow_provisional=options["allow_provisional"],
             )
         except BuildError as exc:
             raise CommandError(str(exc)) from exc
@@ -36,3 +48,10 @@ class Command(BaseCommand):
         self.stdout.write(
             self.style.SUCCESS(f"Built {len(report.pages)} pages, {report.file_count} files.")
         )
+        if report.provisional:
+            self.stdout.write(
+                self.style.WARNING(
+                    "NOT PUBLISHABLE: built with provisional files: "
+                    + ", ".join(report.provisional)
+                )
+            )

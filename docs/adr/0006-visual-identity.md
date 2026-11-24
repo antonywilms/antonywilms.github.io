@@ -1,6 +1,8 @@
 # ADR-0006: Visual identity: the combined direction, its tokens and its fonts
 
-- **Status:** Accepted
+- **Status:** Accepted; superseded in part by [ADR-0010](0010-visual-direction-c.md) (composition,
+  colour, radii, shadows, motion, motif, icons and logos). The fonts, the contrast method, the
+  replay's honesty rules and the raster-file generator stay.
 - **Date:** 2026-11-18
 
 ## Context

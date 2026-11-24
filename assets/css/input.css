@@ -13,7 +13,8 @@
  * source(none): Tailwind scans only the folders named below, never the whole
  * repository, so class-like words in docs and agent prompts never become CSS.
  * Tests are excluded for the same reason: words like "table" in a test's prose
- * would otherwise ship as utility classes.
+ * would otherwise ship as utility classes. The static build module is build
+ * logic that renders no markup, so its prose ("table") is excluded too.
  */
 @import "tailwindcss" source(none);
 /* Page layout and the Home components (V.7), in the components layer. */
@@ -22,6 +23,7 @@
 @source "../../templates";
 @source "../../apps";
 @source not "../../apps/*/tests";
+@source not "../../apps/core/static_build.py";
 
 /* ------------------------------------------------------------------------
  * Fonts. Self-hosted subsets of IBM Plex Sans (variable, wght 400-600) and
