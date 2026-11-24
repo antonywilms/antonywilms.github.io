@@ -44,14 +44,12 @@ SITE_COPY = """
 shared:
   skip: Skip to content
   wordmark: {verbatim: profile.name}
+  monogram: AW
   nav_work: Work
-  nav_about: About
-  nav_resume: Résumé
-  nav_contact: Contact
+  nav_experience: Experience
+  nav_skills: Skills
   email_me: Email me
   book_call: Book a call
-  github: GitHub
-  linkedin: LinkedIn
   how_built: How this site is built
   resume_pdf: Download my résumé (PDF)
   footer_copyright:
@@ -74,13 +72,15 @@ home:
   title:
     text: Test Person · test page
     facts: [profile.name]
-  h1: {verbatim: profile.name}
+  h1_engineered:
+    text: Test Person builds things.
+    facts: [profile.name]
   availability:
     text: "up to {weekly_hours} h a week"
     facts: [profile.availability]
-  location:
-    text: "{location} ({utc_offset})"
-    facts: [profile.location, profile.availability]
+  eyebrow:
+    text: "Developer · {location}"
+    facts: [profile.location]
   how_h2: How I work
   how_ai:
     text: Approved claim text.

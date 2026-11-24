@@ -57,6 +57,27 @@ def test_copy_entries_appear_in_home_md() -> None:
                 assert entry.text in script, f"{group}.{key}: {entry.text!r} is not in home.md"
 
 
+def test_a_one_digit_count_is_the_number_of_facts_it_cites() -> None:
+    """Review round 2: the layer checks numbers of two or more digits; a count has one."""
+    copy = load_copy(COPY_DIR, load_factbook(ROOT / "content" / "facts.yaml"))
+    counts = {
+        f"{group}.{key}": entry
+        for group in ("shared", "home")
+        for key, entry in copy.group(group).items()
+        if entry.text.isdigit() and len(entry.text) == 1
+    }
+    assert set(counts) == {"home.stat_cs50_value"}  # a new count must be added here on purpose
+    for name, entry in counts.items():
+        assert int(entry.text) == len(set(entry.facts)), name
+    # And each fact it counts is one Harvard certificate.
+    approved = {
+        fact.id: fact
+        for fact in load_factbook(ROOT / "content" / "facts.yaml").visible_facts(show_drafts=False)
+    }
+    for fact_id in counts["home.stat_cs50_value"].facts:
+        assert "cs50.harvard.edu/certificates/" in approved[fact_id].evidence.ref, fact_id
+
+
 def test_replay_content_appears_in_home_md() -> None:
     script = normalise(HOME_MD.read_text(encoding="utf-8"))
     replay = load_copy(COPY_DIR, load_factbook(ROOT / "content" / "facts.yaml")).replay

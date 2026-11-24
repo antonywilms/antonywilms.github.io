@@ -1,5 +1,6 @@
 {% extends "base.html" %}
-{% comment %} Home (docs/copy/home.md), the combined direction of ADR-0006. Every word comes from
+{% comment %} Home (docs/copy/home.md): direction C (ADR-0010) from the hero down to V.7 item 3; the
+   sections below the proof panel are still the combined direction of ADR-0006. Every word comes from
    content/copy/home.yaml or site.yaml through apps.core.page_copy, which drops a sentence whose
    facts may not be shown; each block below renders only what is left. {% endcomment %}
 {% load static %}
@@ -7,36 +8,35 @@
 {% block description %}{% if c.description %}{{ c.description.plain }}{% else %}{{ block.super }}{% endif %}{% endblock %}
 
 {% partialdef hero %}
-<section class="hero" aria-labelledby="hero-name">
-  {% comment %} Line 1, who: the portrait (empty alt text: the <h1> beside it says the name; not
-     lazy, it is in the first screen), the name, the headline and the bridge. {% endcomment %}
-  <div class="hero-id">
-    {% if c.h1 %}<img class="hero-photo" src="{% static 'img/antony-192.webp' %}" width="192" height="192" alt="" decoding="async">{% endif %}
-    <h1 class="hero-name" id="hero-name">{% if c.h1 %}{{ c.h1 }}{% else %}Portfolio{% endif %}</h1>
-    <div class="hero-headline">
-      {% if c.headline %}<p>{{ c.headline }}</p>{% endif %}
-      {% if c.bridge and replay %}<p class="hero-bridge">{{ c.bridge }}</p>{% endif %}
-    </div>
-  </div>
-  {# Line 2, how to reach him: the offer and the weekly hours, the actions, the location. #}
-  <div class="hero-reach">
-    <ul class="kv avail" role="list">
-      {% if c.offer %}<li class="kv-item"><span class="kv-value">{{ c.offer }}</span></li>{% endif %}
-      {% if c.availability %}<li class="kv-item"><span class="kv-value">{{ c.availability }}</span></li>{% endif %}
-    </ul>
-    <div class="hero-actions">
+{% comment %} The hero band (home.md, section 1; ADR-0010): who and what on the left, the drawing
+   sheet on the right, the stats strip under both. The portrait is in the first screen, so it is
+   not lazy. The pause control is a native checkbox drawn as a toggle button (a real <button>
+   would need a script to hold its state): CSS (:has) stops every loop on the page; its words stay
+   "Pause animation" and the pressed look says it is on. Under reduced motion nothing moves, so it
+   is hidden. {% endcomment %}
+<section class="hero band" aria-labelledby="hero-heading">
+  <div class="hero-inner">
+    <div class="hero-copy">
+      {% if c.eyebrow %}<p class="hero-eyebrow">
+        {% if c.portrait_alt %}<img class="hero-portrait" src="{% static 'img/antony-192.webp' %}" width="192" height="192" alt="{{ c.portrait_alt.plain }}" decoding="async">{% endif %}
+        <span>{{ c.eyebrow }}</span>
+      </p>{% endif %}
+      <h1 class="hero-heading" id="hero-heading">{% if c.h1_engineered %}{{ c.h1_engineered }}{% if c.h1_software %} <span class="hero-heading-accent">{{ c.h1_software }}</span>{% endif %}{% else %}Portfolio{% endif %}</h1>
+      {% if c.lead %}<p class="hero-lead">{{ c.lead }}</p>{% endif %}
       <ul class="action-row" role="list">
-        <li>{% include "components/action.html" with target=links.email text=shared.email_me kind="btn btn-primary" %}</li>
-        <li>{% include "components/action.html" with target=links.booking text=shared.book_call kind="btn btn-secondary" %}</li>
+        <li>{% include "components/action.html" with target=links.email text=shared.email_me kind="btn btn-amber" %}</li>
+        <li>{% include "components/action.html" with target=links.work text=c.see_work kind="btn btn-outline-on-navy" %}</li>
       </ul>
-      <ul class="hero-links" role="list">
-        <li>{% include "components/action.html" with target=links.github text=shared.github kind="link link-tap" %}</li>
-        <li>{% include "components/action.html" with target=links.linkedin text=shared.linkedin kind="link link-tap" %}</li>
-      </ul>
+      {% if c.availability %}<p class="hero-availability"><span class="hero-dot" aria-hidden="true"></span><span>{{ c.availability }}</span></p>{% endif %}
     </div>
-    {% if c.location %}<p class="hero-location">{{ c.location }}</p>{% endif %}
+    {% if sheet %}<div class="hero-sheet">
+      {% include "components/drawing-sheet.html" %}
+      <label class="motion-toggle"><input type="checkbox" class="motion-toggle-input"><span class="motion-toggle-glyph" aria-hidden="true"></span><span>{{ c.pause }}</span></label>
+    </div>{% endif %}
+    {% if stats %}<ul class="stats hero-stats" role="list">
+      {% for value, label in stats %}<li><span class="stats-value">{{ value }}</span><span class="stats-label">{{ label }}</span></li>{% endfor %}
+    </ul>{% endif %}
   </div>
-  {% if replay %}<div class="hero-proof">{% partial panel %}</div>{% endif %}
 </section>
 {% endpartialdef %}
 
@@ -152,6 +152,8 @@
 
 {% block content %}
   {% partial hero %}
+  {# The V.6 proof panel, below the hero until V.7 item 6 replaces it with Selected work. #}
+  {% if replay %}<div class="home-proof">{% partial panel %}</div>{% endif %}
   {% partial work %}
   {% partial how %}
   {% partial background %}

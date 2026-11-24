@@ -4,7 +4,7 @@
 //     through the site's own loader (apps.core.facts, run with `uv run python`); the profile
 //     must be approved;
 //   - colours, type sizes, tracking, weights and rules from the @theme block of
-//     assets/css/input.css (light theme only: social platforms do not follow the system theme);
+//     assets/css/input.css (direction C has one theme, ADR-0010);
 //   - the fonts from static/fonts/ and the monogram from static/favicon.svg and
 //     static/img/monogram.svg.
 // It refuses to write if the hex colours inside the two SVGs no longer mirror the tokens, if
@@ -79,15 +79,14 @@ function declarations(text) {
 }
 
 const theme = declarations(block("@theme static"));
-const dark = { ...theme, ...declarations(block("@media (prefers-color-scheme: dark)")) };
 
 // Tailwind's spacing unit. input.css keeps Tailwind's default 4 px rhythm and so does not
 // declare it (docs/design-system.md, section 5); the card uses it for its padding and gaps.
 const SPACING = "0.25rem";
 
 // ------------------------------------------------------------------ colour (WCAG 2.2)
-// Same method as docs/design-system.md, section 11 and measure-contrast.mjs:
-// OKLCH -> OKLab -> linear sRGB -> 8-bit sRGB (what the browser paints) -> luminance -> ratio.
+// Same method as apps/core/tests/test_tokens.py: the hex token, as the browser paints it, ->
+// luminance -> ratio. Direction C's tokens are hex (ADR-0010); a translucent one is refused here.
 
 function rgb(tokens, name, seen = new Set()) {
   const value = tokens[`--color-${name}`];
@@ -97,22 +96,9 @@ function rgb(tokens, name, seen = new Set()) {
     if (seen.has(name)) throw new Error(`alias loop at ${name}`);
     return rgb(tokens, alias[1], seen.add(name));
   }
-  const m = value.match(/^oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\)$/);
-  if (!m) throw new Error(`"${name}" is not an opaque oklch() value: ${value}`);
-  const [L, C, H] = m.slice(1).map(Number);
-  const a = C * Math.cos((H * Math.PI) / 180);
-  const b = C * Math.sin((H * Math.PI) / 180);
-  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
-  const mm = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
-  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
-  return [
-    4.0767416621 * l - 3.3077115913 * mm + 0.2309699292 * s,
-    -1.2684380046 * l + 2.6097574011 * mm - 0.3413193965 * s,
-    -0.0041960863 * l - 0.7034186147 * mm + 1.707614701 * s,
-  ].map((v) => {
-    const c = Math.min(1, Math.max(0, v));
-    return Math.round((c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055) * 255);
-  });
+  const m = value.match(/^#([0-9a-f]{6})$/i);
+  if (!m) throw new Error(`"${name}" is not an opaque hex value: ${value}`);
+  return [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16));
 }
 
 const hex = (c) => "#" + c.map((v) => v.toString(16).padStart(2, "0")).join("");
@@ -131,26 +117,19 @@ const ratio = (fg, bg) => {
 // SVG files cannot read CSS custom properties, so their hex values mirror the tokens
 // (docs/design-system.md, section 8). Refuse to rasterise a mark that has drifted.
 const MIRRORS = {
-  "static/favicon.svg": { light: { tile: "ink", mark: "surface" }, dark: { tile: "ink", mark: "canvas" } },
-  "static/img/monogram.svg": { light: { mark: "ink", bar: "accent" }, dark: { mark: "ink", bar: "accent" } },
+  "static/favicon.svg": { tile: "navy", mark: "amber" },
+  "static/img/monogram.svg": { mark: "amber" },
 };
 
 function checkMirrors() {
-  for (const [file, themes] of Object.entries(MIRRORS)) {
+  for (const [file, classes] of Object.entries(MIRRORS)) {
     const svg = readFileSync(at(file), "utf8");
-    const split = svg.indexOf("@media (prefers-color-scheme: dark)");
-    if (split < 0) throw new Error(`${file}: no dark block`);
-    const parts = { light: svg.slice(0, split), dark: svg.slice(split) };
-    for (const [name, classes] of Object.entries(themes)) {
-      const tokens = name === "light" ? theme : dark;
-      for (const [cls, token] of Object.entries(classes)) {
-        const m = parts[name].match(new RegExp(`\\.${cls}\\s*\\{\\s*(?:fill|stroke):\\s*(#[0-9a-f]{6})`, "i"));
-        if (!m) throw new Error(`${file}: .${cls} not found (${name})`);
-        const want = hex(rgb(tokens, token));
-        if (m[1].toLowerCase() !== want) {
-          throw new Error(`${file}: .${cls} is ${m[1]} in ${name}, token ${token} is ${want}`);
-        }
-      }
+    if (svg.includes("prefers-color-scheme")) throw new Error(`${file}: a second theme (ADR-0010 has one)`);
+    for (const [cls, token] of Object.entries(classes)) {
+      const m = svg.match(new RegExp(`\\.${cls}\\s*\\{\\s*(?:fill|stroke):\\s*(#[0-9a-f]{6})`, "i"));
+      if (!m) throw new Error(`${file}: .${cls} not found`);
+      const want = hex(rgb(theme, token));
+      if (m[1].toLowerCase() !== want) throw new Error(`${file}: .${cls} is ${m[1]}, token ${token} is ${want}`);
     }
   }
 }
@@ -328,24 +307,24 @@ const rootTokens = () =>
 // Only the roman: the card sets no italic and no mono text.
 const ROMAN = dataUrl("static/fonts/aw-sans-roman.woff2", "font/woff2");
 const FONTS = `@font-face{font-family:"AW Sans";src:url(${ROMAN}) format("woff2");
-  font-weight:400 600;font-style:normal}`;
+  font-weight:400 700;font-style:normal}`;
 
 function cardHtml() {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>
 ${FONTS}
 ${rootTokens()}
 html,body{margin:0}
-body{width:600px;height:315px;overflow:hidden;background-color:var(--color-canvas);color:var(--color-ink);
+body{width:600px;height:315px;overflow:hidden;background-color:var(--color-navy);color:var(--color-on-navy);
   font-family:"AW Sans";font-synthesis:none;font-kerning:normal}
 .card{box-sizing:border-box;width:100%;height:100%;display:flex;flex-direction:column;justify-content:space-between;
   padding:calc(var(--spacing)*10) calc(var(--spacing)*12)}
 .mark{display:block;align-self:flex-start;height:calc(var(--spacing)*6);width:auto}
 .nowrap{white-space:nowrap}
-.text{border-top:var(--rule) solid var(--color-line);padding-top:calc(var(--spacing)*5)}
-h1{margin:0;font-size:var(--text-4xl);line-height:var(--text-4xl--line-height);font-weight:var(--font-weight-semibold);
-  letter-spacing:var(--tracking-display)}
+.text{border-top:var(--rule) solid var(--color-on-navy-line);padding-top:calc(var(--spacing)*5)}
+h1{margin:0;font-size:var(--text-4xl);line-height:var(--text-4xl--line-height);font-weight:var(--font-weight-bold);
+  letter-spacing:var(--tracking-hero)}
 p{margin:calc(var(--spacing)*2) 0 0;font-size:var(--text-lg);line-height:var(--text-lg--line-height);
-  font-weight:var(--font-weight-normal);text-wrap:balance}
+  font-weight:var(--font-weight-normal);color:var(--color-on-navy-muted);text-wrap:balance}
 </style></head><body><div class="card">
 <img class="mark" alt="" src="${dataUrl("static/img/monogram.svg", "image/svg+xml")}">
 <div class="text"><h1></h1><p></p></div>
@@ -402,10 +381,9 @@ checkMirrors();
 const facts = profile();
 const light = (n) => rgb(theme, n);
 const pairs = [
-  ["ink", "canvas", "text", 4.5, "name and headline"],
-  ["ink", "canvas", "graphic", 3, "monogram strokes"],
-  ["accent", "canvas", "graphic", 3, "monogram crossbar"],
-  ["surface", "ink", "graphic", 3, "favicon strokes on the ink tile"],
+  ["on-navy", "navy", "text", 4.5, "the name on the card"],
+  ["on-navy-muted", "navy", "text", 4.5, "the headline on the card"],
+  ["amber", "navy", "graphic", 3, "monogram strokes on the card and the favicon tile"],
 ];
 const contrast = pairs.map(([fg, bg, kind, min, use]) => {
   const r = ratio(light(fg), light(bg));
@@ -414,7 +392,7 @@ const contrast = pairs.map(([fg, bg, kind, min, use]) => {
 });
 
 // apple-touch-icon: iOS ignores transparency and applies its own rounded mask, so the icon is
-// an opaque ink square with the favicon tile drawn at 80 % (its corners vanish into the ink).
+// an opaque navy square with the favicon tile drawn at 80 % (its corners vanish into the navy).
 const APPLE_SCALE = 0.8;
 
 const browser = await chromium.launch({ channel: "chrome", headless: true });
@@ -455,7 +433,7 @@ try {
   const i32 = await icon(32);
   const i48 = await icon(48);
   outputs.push(["static/img/favicon-32.png", encode(i32)]);
-  const apple = await icon(180, { scale: APPLE_SCALE, ground: "ink" });
+  const apple = await icon(180, { scale: APPLE_SCALE, ground: "navy" });
   outputs.push(["static/img/apple-touch-icon.png", encode(apple)]);
   outputs.push(["static/img/icon-192.png", encode(await icon(192))]);
   outputs.push(["static/img/icon-512.png", encode(await icon(512))]);
@@ -472,7 +450,7 @@ try {
 }
 
 console.log(`Card text from content/facts.yaml (profile, ${facts.status}):\n  ${facts.name}\n  ${facts.headline}`);
-console.log(`Contrast (light tokens):\n  ${contrast.join("\n  ")}`);
+console.log(`Contrast (tokens):\n  ${contrast.join("\n  ")}`);
 let stale = 0;
 for (const [file, bytes, report] of outputs) {
   const sha = createHash("sha256").update(bytes).digest("hex");

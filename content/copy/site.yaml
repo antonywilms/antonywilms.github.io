@@ -9,14 +9,12 @@
 shared:
   skip: Skip to content
   wordmark: {verbatim: profile.name}
+  monogram: AW
   nav_work: Work
-  nav_about: About
-  nav_resume: Résumé
-  nav_contact: Contact
+  nav_experience: Experience
+  nav_skills: Skills
   email_me: Email me
   book_call: Book a call
-  github: GitHub
-  linkedin: LinkedIn
   how_built: How this site is built
   resume_pdf: Download my résumé (PDF)
   footer_copyright:

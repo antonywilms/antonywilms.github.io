@@ -26,30 +26,21 @@
     width: 100%;
   }
 
+  /*
+   * The page column. <main> is full width so a band (the hero) can run edge to edge; every
+   * other child of <main> sits in the column.
+   */
   .site-header-inner,
-  .page,
+  .page > :not(.band),
+  .hero-inner,
   .site-footer-inner {
     margin-inline: auto;
     max-width: var(--container-wide);
     padding-inline: calc(var(--spacing) * 4);
   }
 
-  .site-header {
-    border-bottom: var(--rule) solid var(--color-line);
-  }
-
-  .site-header-inner {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    column-gap: calc(var(--spacing) * 3);
-    min-height: calc(var(--spacing) * 14);
-  }
-
   .site-nav,
   .action-row,
-  .hero-links,
   .stack,
   .ruled-list,
   .ql-options {
@@ -58,63 +49,96 @@
     list-style: none;
   }
 
-  /* Each link is at least 44 px wide (link-tap), so the gap stays small on a phone. */
-  .site-nav {
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: calc(var(--spacing) * 1.5);
-  }
-
   .site-footer {
     padding-block: 0 calc(var(--spacing) * 10);
   }
 
-  /*
-   * Below xs (25rem, 400 px) the header keeps one row: name and links at text-sm, each still
-   * a 44 x 44 px target. Below 2xs (22.5rem, 360 px) the page margin narrows to 12 px
-   * (docs/design-system.md, section 5). Media queries cannot read custom properties.
-   */
-  @media (width < 25rem) {
-    .site-header-inner {
-      column-gap: calc(var(--spacing) * 2);
-    }
-
-    .site-header .wordmark,
-    .site-nav {
-      font-size: var(--text-sm);
-      line-height: var(--text-sm--line-height);
-    }
-
-    .site-nav {
-      column-gap: 0;
-    }
-
-    .site-nav .link {
-      padding-inline: calc(var(--spacing) * 1);
-    }
-  }
-
-  @media (width < 22.5rem) {
-    .site-header-inner,
-    .page,
-    .site-footer-inner {
-      padding-inline: calc(var(--spacing) * 3);
-    }
-
-    .site-nav .link {
-      padding-inline: calc(var(--spacing) * 0.5);
-    }
-  }
-
   @media (min-width: 40rem) {
     .site-header-inner,
-    .page,
+    .page > :not(.band),
+    .hero-inner,
     .site-footer-inner {
       padding-inline: calc(var(--spacing) * 6);
     }
+  }
 
+  /* ------------------------------------------------------------------ header (ADR-0010) */
+
+  /*
+   * A navy band, 96 px tall: one tile of the grid, so the hero below continues it without a
+   * seam. Rounded at the bottom on pages without a hero; square where the hero takes over.
+   */
+  &:has(.hero) .site-header {
+    border-radius: 0;
+  }
+
+  .site-header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: calc(var(--spacing) * 3);
+    height: calc(var(--spacing) * 24);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 3);
+    min-height: var(--spacing-tap);
+    color: var(--color-on-navy);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: none;
+  }
+
+  .brand-mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: calc(var(--spacing) * 9);
+    height: calc(var(--spacing) * 9);
+    border: 1.5px solid var(--color-amber);
+    border-radius: var(--radius-mark);
+    color: var(--color-amber);
+  }
+
+  .brand-glyph {
+    width: calc(var(--spacing) * 5);
+    height: auto;
+  }
+
+  .site-nav-wrap {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+  }
+
+  /* On a phone only the monogram, the name and "Email me" (ADR-0010). */
+  .site-nav {
+    display: none;
+  }
+
+  .site-nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--spacing-tap);
+    min-width: var(--spacing-tap);
+    padding-inline: calc(var(--spacing) * 3.5);
+    border-radius: var(--radius-pill);
+    color: var(--color-on-navy-muted);
+    text-decoration: none;
+    transition-property: color, background-color;
+    transition-duration: var(--duration-instant);
+  }
+
+  .site-nav-link:hover {
+    background-color: var(--color-navy-raised);
+    color: var(--color-on-navy);
+  }
+
+  @media (min-width: 37.5rem) {
     .site-nav {
-      column-gap: calc(var(--spacing) * 6);
+      display: flex;
+      gap: calc(var(--spacing) * 1);
     }
   }
 
@@ -167,190 +191,537 @@
     text-decoration-thickness: var(--rule);
   }
 
-  /* ------------------------------------------------------------------ hero */
+  /* ------------------------------------------------------------------ hero (ADR-0010) */
 
-  .hero {
+  /* One column on a phone: copy, the sheet, the stats strip. Two columns from the desktop step. */
+  .hero-inner {
     display: grid;
-    gap: calc(var(--spacing) * 4);
-    padding-block: calc(var(--spacing) * 3) calc(var(--spacing) * 10);
+    gap: calc(var(--spacing) * 10);
+    padding-block: calc(var(--spacing) * 6) calc(var(--spacing) * 10);
   }
 
-  /* Line 1: who. On a phone the portrait and the name share a row; the headline follows. */
-  .hero-id {
+  .hero-copy {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    align-content: center;
+    justify-items: start;
+    min-width: 0;
+  }
+
+  .hero-eyebrow {
+    display: flex;
     align-items: center;
-    gap: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+    gap: calc(var(--spacing) * 3);
+    color: var(--color-amber);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
   }
 
-  .hero-photo {
-    display: block;
+  .hero-portrait {
+    flex: none;
     width: calc(var(--spacing) * 14);
     height: calc(var(--spacing) * 14);
-    border-radius: var(--radius-card);
-    background-color: var(--color-inset);
+    border: 1.5px solid var(--color-amber);
+    border-radius: var(--radius-tile);
     object-fit: cover;
   }
 
-  .hero-name {
-    font-size: var(--text-2xl);
-    line-height: var(--text-2xl--line-height);
-    letter-spacing: var(--tracking-display);
+  .hero-heading {
+    margin-top: calc(var(--spacing) * 5);
+    color: var(--color-on-navy);
+    font-size: var(--text-display);
+    line-height: var(--text-display--line-height);
+    letter-spacing: var(--tracking-hero);
   }
 
-  .hero-headline {
-    grid-column: 1 / -1;
+  .hero-heading-accent {
+    color: var(--color-amber);
+  }
+
+  .hero-lead {
+    margin-top: calc(var(--spacing) * 5);
     max-width: var(--container-measure);
-    font-size: var(--text-base);
-    line-height: var(--text-base--line-height);
+    color: var(--color-on-navy-muted);
   }
 
-  .hero-bridge {
-    margin-top: calc(var(--spacing) * 1);
-    color: var(--color-muted);
-    font-size: var(--text-sm);
-    line-height: var(--text-sm--line-height);
-  }
-
-  /* Line 2: how to reach him, set apart by a hairline and space. */
-  .hero-reach {
-    display: grid;
-    gap: calc(var(--spacing) * 2);
-    border-top: var(--rule) solid var(--color-line);
-    padding-top: calc(var(--spacing) * 4);
-  }
-
-  .avail {
-    padding: 0;
-    list-style: none;
-  }
-
-  .avail,
-  .hero-location {
-    font-size: var(--text-sm);
-    line-height: var(--text-sm--line-height);
-  }
-
-  .hero-location {
-    color: var(--color-muted);
-  }
-
-  .hero-actions {
-    display: grid;
-    gap: calc(var(--spacing) * 1);
-  }
-
-  .action-row {
+  .hero-copy .action-row {
     display: flex;
     flex-wrap: wrap;
+    gap: calc(var(--spacing) * 2.5);
+    margin-top: calc(var(--spacing) * 7);
+  }
+
+  /* The dashed edge says "a status, not a button"; the opaque fill keeps it off the grid. */
+  .hero-availability {
+    display: flex;
     align-items: center;
-    gap: calc(var(--spacing) * 3);
+    gap: calc(var(--spacing) * 2.5);
+    margin-top: calc(var(--spacing) * 5);
+    padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 3.5);
+    border: var(--rule) dashed var(--color-on-navy-line);
+    border-radius: var(--radius-tile);
+    background-color: var(--color-navy);
+    color: var(--color-on-navy);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
   }
 
-  .hero-links {
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: calc(var(--spacing) * 6);
+  /* The ping is a ring that grows and fades: transform and opacity only. */
+  .hero-dot {
+    position: relative;
+    flex: none;
+    width: calc(var(--spacing) * 2.25);
+    height: calc(var(--spacing) * 2.25);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-correct-fill);
   }
 
-  .hero-proof {
-    margin-top: calc(var(--spacing) * 1);
+  .hero-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: var(--color-correct-fill);
   }
 
-  /* On a phone the actions and the two text links share one row, so the panel follows. */
-  @media (width < 40rem) {
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      column-gap: calc(var(--spacing) * 2);
+
+  .hero-sheet {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: calc(var(--spacing) * 2);
+    min-width: 0;
+  }
+
+  .hero-sheet .sheet {
+    width: 100%;
+  }
+
+  /*
+   * The pause control: a native checkbox drawn as a toggle button, one 44 px pill. The box is
+   * invisible but stays focusable and covers the pill; the pill shows the focus ring. Pressed
+   * (checked) it turns amber and the pause glyph becomes a play triangle; the words stay "Pause
+   * animation", as on any toggle button, so the visible label is always the accessible name.
+   */
+  .motion-toggle {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    min-height: var(--spacing-tap);
+    padding-inline: calc(var(--spacing) * 4);
+    border: 1.5px solid var(--color-on-navy-line);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-navy);
+    color: var(--color-on-navy);
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+    transition-property: color, background-color, border-color;
+    transition-duration: var(--duration-instant);
+  }
+
+  .motion-toggle:hover {
+    border-color: var(--color-on-navy);
+    background-color: var(--color-navy-raised);
+  }
+
+  .motion-toggle-input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .motion-toggle:has(.motion-toggle-input:focus-visible) {
+    outline: var(--rule-strong) solid var(--color-focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  .motion-toggle:has(.motion-toggle-input:checked) {
+    border-color: var(--color-amber);
+    background-color: var(--color-amber);
+    color: var(--color-amber-on);
+  }
+
+  /* Two bars (pause); pressed, one triangle (play). */
+  .motion-toggle-glyph {
+    flex: none;
+    width: calc(var(--spacing) * 2.5);
+    height: calc(var(--spacing) * 3);
+    background-image: linear-gradient(
+      90deg,
+      currentColor 35%,
+      transparent 35%,
+      transparent 65%,
+      currentColor 65%
+    );
+  }
+
+  .motion-toggle:has(.motion-toggle-input:checked) .motion-toggle-glyph {
+    background-image: none;
+    background-color: currentColor;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+
+  /*
+   * The grid and the dot loop only on a page with the pause control (WCAG 2.2.2): the 404 and a
+   * Home whose sheet is not drawn keep them still. The sheet is drawn only with its control
+   * (services.SHEET_KEYS includes it). Under reduced motion they are never declared at all.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    &:has(.motion-toggle) .band::before {
+      animation: band-pan var(--duration-grid) linear infinite;
     }
 
-    .hero-actions .action-row {
-      gap: calc(var(--spacing) * 2);
-    }
-
-    .hero-links {
-      column-gap: calc(var(--spacing) * 1);
-      font-size: var(--text-sm);
-      line-height: var(--text-sm--line-height);
-    }
-
-    /* The label, the question and the timer must be in the first screen. */
-    .ql-panel-home .ql-host,
-    .ql-panel-home .device-screen {
-      gap: calc(var(--spacing) * 2);
-    }
-
-    .ql-panel-home .device-screen {
-      padding-top: calc(var(--spacing) * 2);
+    &:has(.motion-toggle) .hero-dot::after {
+      animation: hero-ping var(--duration-ping) var(--ease-out) infinite;
     }
   }
 
-  @media (min-width: 40rem) {
-    .hero-name {
-      font-size: var(--text-3xl);
-      line-height: var(--text-3xl--line-height);
+  /* Paused: every loop on the page holds its frame (WCAG 2.2.2), with no script. */
+  &:has(.motion-toggle-input:checked) :is(.band, .hero-dot)::before,
+  &:has(.motion-toggle-input:checked) :is(.band, .hero-dot)::after,
+  &:has(.motion-toggle-input:checked) .sheet * {
+    animation-play-state: paused;
+  }
+
+  @media (min-width: 37.5rem) {
+    .hero-inner {
+      padding-block: calc(var(--spacing) * 10) calc(var(--spacing) * 12);
     }
 
-    .hero-headline {
+    .hero-lead {
       font-size: var(--text-lg);
       line-height: var(--text-lg--line-height);
     }
   }
 
-  @media (min-width: 64rem) {
-    .hero {
-      gap: calc(var(--spacing) * 5);
-      padding-block: calc(var(--spacing) * 5) calc(var(--spacing) * 14);
+  @media (min-width: 65rem) {
+    .hero-inner {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: calc(var(--spacing) * 10);
+      row-gap: calc(var(--spacing) * 12);
+      padding-block: calc(var(--spacing) * 14) calc(var(--spacing) * 12);
     }
 
-    /* Portrait | name | headline and bridge, one row. */
-    .hero-id {
-      grid-template-columns: auto auto minmax(0, 1fr);
-      column-gap: calc(var(--spacing) * 6);
+    .hero-stats {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* ------------------------------------------------------------------ drawing sheet */
+
+  /*
+   * The sheet is a frame: the 4:3 paper (560 x 420 SVG units) on top and the title block, a strip,
+   * under it, so the block never covers the drawing. The paper is a size container, so everything
+   * on it is sized in cqi and scales from 1440 px down to a 360 px phone. The rendered card sits
+   * exactly on the drawn plate: the fractions below are apps/core/drawing_sheet.py's numbers
+   * (apps/core/tests/test_drawing_sheet.py checks them).
+   */
+  .sheet {
+    overflow: hidden;
+    container-type: inline-size;
+    border: var(--rule) solid var(--color-on-navy-line);
+    border-radius: var(--radius-sheet);
+    background-color: var(--color-navy-raised);
+  }
+
+  .sheet-paper {
+    position: relative;
+    container-type: inline-size;
+    aspect-ratio: 4 / 3;
+  }
+
+  .sheet-drawing {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* 01 drawing: each stroke draws itself (pathLength="1"), holds, then fades. */
+  .sheet-stroke {
+    fill: none;
+    stroke: var(--color-sheet-line);
+    stroke-width: 1.6;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: sheet-draw var(--duration-sheet) var(--ease-in-out) infinite;
+  }
+
+  .sheet-stroke-thin {
+    stroke: var(--color-sheet-line-dim);
+    stroke-width: 1;
+  }
+
+  .sheet-stroke-dimension {
+    stroke: var(--color-amber);
+  }
+
+  .sheet-step-2 {
+    animation-delay: var(--duration-sheet-step);
+  }
+
+  .sheet-step-3 {
+    animation-delay: calc(var(--duration-sheet-step) * 2);
+  }
+
+  .sheet-step-4 {
+    animation-delay: calc(var(--duration-sheet-step) * 3);
+  }
+
+
+  .sheet-dimension {
+    fill: var(--color-sheet-line);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    opacity: 0;
+    animation: sheet-dimension var(--duration-sheet) linear infinite;
+  }
+
+
+  /* 02 code: the panel fades in and each line types in (a clip-path reveal). */
+  /* Under the phase pills, clear of the paper's edges. */
+  .sheet-code {
+    position: absolute;
+    inset: max(11%, calc(var(--spacing) * 12)) 6% 14%;
+    overflow: hidden;
+    padding: 3.4cqi 4cqi;
+    border: var(--rule) solid var(--color-sheet-line-dim);
+    border-radius: var(--radius-sheet-code);
+    background-color: var(--color-code-ground);
+    color: var(--color-on-navy-muted);
+    font-family: var(--font-mono);
+    font-size: 2.55cqi;
+    line-height: 1.5;
+    opacity: 0;
+    animation: sheet-code var(--duration-sheet) linear infinite;
+  }
+
+
+  .sheet-tabs {
+    display: flex;
+    gap: 1.6cqi;
+    margin-bottom: 1.8cqi;
+    color: var(--color-sheet-line-dim);
+    font-size: 2.1cqi;
+  }
+
+  .sheet-tab-active {
+    padding-bottom: 0.4cqi;
+    border-bottom: 1.5px solid var(--color-amber);
+    color: var(--color-on-navy);
+  }
+
+  .sheet-code-body {
+    display: block;
+    font: inherit;
+  }
+
+  .sheet-code-line {
+    display: block;
+    white-space: pre;
+    clip-path: inset(0 100% 0 0);
+    animation: sheet-type var(--duration-sheet) steps(28, end) infinite;
+  }
+
+  .sheet-code-line:nth-child(2) { animation-delay: var(--duration-sheet-line); }
+  .sheet-code-line:nth-child(3) { animation-delay: calc(var(--duration-sheet-line) * 2); }
+  .sheet-code-line:nth-child(4) { animation-delay: calc(var(--duration-sheet-line) * 3); }
+  .sheet-code-line:nth-child(5) { animation-delay: calc(var(--duration-sheet-line) * 4); }
+  .sheet-code-line:nth-child(6) { animation-delay: calc(var(--duration-sheet-line) * 5); }
+  .sheet-code-line:nth-child(7) { animation-delay: calc(var(--duration-sheet-line) * 6); }
+  .sheet-code-line:nth-child(8) { animation-delay: calc(var(--duration-sheet-line) * 7); }
+  .sheet-code-line:nth-child(9) { animation-delay: calc(var(--duration-sheet-line) * 8); }
+
+
+  .sheet-token-tag { color: var(--color-on-navy); }
+  .sheet-token-attr { color: var(--color-sheet-line); }
+  .sheet-token-string { color: var(--color-correct-fill); }
+  .sheet-token-number { color: var(--color-amber); }
+  .sheet-token-comment { color: var(--color-sheet-line-dim); }
+
+  /* 03 app: the card itself, where the drawing was. */
+  .sheet-card {
+    position: absolute;
+    top: calc(110 / 420 * 100%);
+    left: calc(90 / 560 * 100%);
+    width: calc(380 / 560 * 100%);
+    height: calc(200 / 420 * 100%);
+    border-radius: calc(20 / 560 * 100cqi);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-lift);
+    color: var(--color-ink);
+    opacity: 0;
+    animation: sheet-card var(--duration-sheet) linear infinite;
+  }
+
+
+  .sheet-avatar {
+    position: absolute;
+    top: calc(66 / 200 * 100%);
+    left: calc(46 / 380 * 100%);
+    width: calc(68 / 380 * 100%);
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: var(--radius-pill);
+    outline: 0.5cqi solid var(--color-blue-tint);
+    object-fit: cover;
+  }
+
+  .sheet-card-text {
+    position: absolute;
+    top: calc(28 / 200 * 100%);
+    right: 4cqi;
+    left: calc(140 / 380 * 100%);
+  }
+
+  .sheet-card-name {
+    font-size: 3.7cqi;
+    font-weight: var(--font-weight-bold);
+    line-height: 1.15;
+  }
+
+  .sheet-card-role {
+    margin-block: 0.6cqi 2.2cqi;
+    color: var(--color-paper-muted);
+    font-size: 2.5cqi;
+    line-height: 1.3;
+  }
+
+  .sheet-card-action {
+    display: inline-block;
+    padding: 1.2cqi 3cqi;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-accent);
+    color: var(--color-accent-on);
+    font-size: 2.4cqi;
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .sheet-card-dots {
+    position: absolute;
+    top: 2.6cqi;
+    right: 3cqi;
+    display: flex;
+    gap: 1cqi;
+  }
+
+  .sheet-card-dots > span {
+    width: 1.4cqi;
+    height: 1.4cqi;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-line-strong);
+  }
+
+  /* The phase pills, top left, in one row; the active one turns amber. */
+  .sheet-phases {
+    position: absolute;
+    top: calc(var(--spacing) * 3);
+    left: calc(var(--spacing) * 3);
+    right: calc(var(--spacing) * 3);
+    display: flex;
+    gap: calc(var(--spacing) * 1.5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+  }
+
+  .sheet-phase {
+    padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2.25);
+    border: var(--rule) solid var(--color-on-navy-line);
+    border-radius: var(--radius-pill);
+    color: var(--color-on-navy-line);
+    animation: var(--duration-sheet) linear infinite;
+  }
+
+  .sheet-phase:nth-child(1) { animation-name: sheet-phase-1; }
+  .sheet-phase:nth-child(2) { animation-name: sheet-phase-2; }
+  .sheet-phase:nth-child(3) { animation-name: sheet-phase-3; }
+
+
+
+
+  /*
+   * The title block: a strip under the paper, on every screen, four cells (two by two on a
+   * narrow sheet). The rules between cells are the line colour showing through a 1 px gap.
+   */
+  .sheet-title-block {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--rule);
+    margin: 0;
+    border-top: var(--rule) solid var(--color-on-navy-line);
+    background-color: var(--color-on-navy-line);
+    color: var(--color-on-navy-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+  }
+
+  .sheet-title-block > div {
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+    background-color: var(--color-navy);
+  }
+
+  .sheet-title-block dd {
+    margin: 0;
+  }
+
+  .sheet-title-block dt {
+    text-transform: uppercase;
+  }
+
+  .sheet-title-name {
+    color: var(--color-amber);
+    text-transform: uppercase;
+  }
+
+  @container (min-width: 34rem) {
+    .sheet-title-block {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  /*
+   * Reduced motion: nothing moves. The finished card sits on its faint drawing; no code panel,
+   * no phase pills, no pause control (there is nothing to pause).
+   */
+  @media (prefers-reduced-motion: reduce) {
+    .sheet *,
+    .sheet .sheet-phase {
+      animation-name: none;
     }
 
-    .hero-photo {
-      width: calc(var(--spacing) * 18);
-      height: calc(var(--spacing) * 18);
+    .sheet-stroke {
+      opacity: 0.35;
+      stroke-dashoffset: 0;
     }
 
-    .hero-headline {
-      grid-column: 3;
+    .sheet-dimension {
+      opacity: 0.6;
     }
 
-    /* Offer and hours over the location on the left, the actions on the right. */
-    .hero-reach {
-      grid-template-columns: minmax(0, 1fr) auto;
-      grid-template-areas:
-        "avail actions"
-        "where actions";
-      align-items: center;
-      column-gap: calc(var(--spacing) * 6);
-      row-gap: calc(var(--spacing) * 1);
+    .sheet-card {
+      opacity: 1;
     }
 
-    .avail {
-      grid-area: avail;
-      column-gap: calc(var(--spacing) * 4);
+    .sheet-code,
+    .sheet-phases,
+    .motion-toggle {
+      display: none;
     }
+  }
 
-    .hero-location {
-      grid-area: where;
-    }
-
-    .hero-actions {
-      grid-area: actions;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      column-gap: calc(var(--spacing) * 4);
-    }
-
-    .hero-links {
-      column-gap: calc(var(--spacing) * 4);
-    }
+  .home-proof {
+    padding-top: calc(var(--spacing) * 12);
   }
 
   /* ------------------------------------------------------------------ sections */
@@ -826,6 +1197,21 @@
 
   /* ------------------------------------------------------------------ Home panel grid */
 
+  /*
+   * On a phone the label, the question and the timer must be in the first screen of the panel
+   * (V.7 part 1a). Kept as it was until item 6 replaces the panel.
+   */
+  @media (width < 40rem) {
+    .ql-panel-home .ql-host,
+    .ql-panel-home .device-screen {
+      gap: calc(var(--spacing) * 2);
+    }
+
+    .ql-panel-home .device-screen {
+      padding-top: calc(var(--spacing) * 2);
+    }
+  }
+
   /* Flat slots (head, host, player, log, foot), stacked on a phone in that order. */
   .ql-panel-home {
     display: grid;
@@ -913,5 +1299,160 @@
       border-color: CanvasText;
     }
   }
+  }
+}
+
+/* The loops of direction C (ADR-0010); used by the hero and the drawing sheet above. */
+@keyframes hero-ping {
+  from {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+
+  70%,
+  to {
+    opacity: 0;
+    transform: scale(3.2);
+  }
+}
+
+@keyframes sheet-draw {
+  from {
+    opacity: 1;
+    stroke-dashoffset: 1;
+  }
+
+  17% {
+    stroke-dashoffset: 0;
+  }
+
+  30% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+
+  36%,
+  to {
+    opacity: 0;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes sheet-dimension {
+  from,
+  11% {
+    opacity: 0;
+  }
+
+  16%,
+  30% {
+    opacity: 1;
+  }
+
+  36%,
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-code {
+  from,
+  32% {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+
+  37%,
+  62% {
+    opacity: 1;
+    transform: none;
+  }
+
+  67%,
+  to {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+}
+
+@keyframes sheet-type {
+  from,
+  36% {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  40%,
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* The card comes in only once the code panel has gone (sheet-code ends at 67 %): no cross-fade. */
+@keyframes sheet-card {
+  from,
+  67% {
+    opacity: 0;
+    transform: translateY(2cqi) scale(0.96);
+  }
+
+  72%,
+  95% {
+    opacity: 1;
+    transform: none;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-phase-1 {
+  from,
+  33% {
+    border-color: var(--color-amber);
+    background-color: var(--color-amber);
+    color: var(--color-navy);
+  }
+
+  35%,
+  to {
+    background-color: transparent;
+  }
+}
+
+@keyframes sheet-phase-2 {
+  from,
+  34% {
+    background-color: transparent;
+  }
+
+  36%,
+  63% {
+    border-color: var(--color-amber);
+    background-color: var(--color-amber);
+    color: var(--color-navy);
+  }
+
+  65%,
+  to {
+    background-color: transparent;
+  }
+}
+
+@keyframes sheet-phase-3 {
+  from,
+  64% {
+    background-color: transparent;
+  }
+
+  66%,
+  98% {
+    border-color: var(--color-amber);
+    background-color: var(--color-amber);
+    color: var(--color-navy);
+  }
+
+  to {
+    background-color: transparent;
   }
 }

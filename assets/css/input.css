@@ -222,6 +222,9 @@
   --text-4xl--line-height: 3.25rem;
   --text-5xl: 3.5rem;
   --text-5xl--line-height: 3.875rem;
+  /* The hero's heading (ADR-0010): fluid from 42 px on a phone to 68 px at 1480 px. */
+  --text-display: clamp(2.625rem, 4.6vw, 4.25rem);
+  --text-display--line-height: 1.04;
 
   /* Leading: the scale above carries its own line heights; this is for one-line controls. */
   --leading-*: initial;
@@ -229,6 +232,7 @@
 
   --tracking-*: initial;
   --tracking-display: -0.02em;
+  --tracking-hero: -0.03em;
   --tracking-heading: -0.01em;
   --tracking-label: 0.04em;
 
@@ -265,8 +269,12 @@
   --radius-sm: 2px;
   --radius-pill: 999px;
   --radius-tile: 16px;
+  /* The header's monogram square. */
+  --radius-mark: 12px;
   --radius-card: 26px;
   --radius-sheet: 28px;
+  /* The code panel on the drawing sheet scales with the paper (a cqi of the sheet container). */
+  --radius-sheet-code: 4.2cqi;
   --radius-panel: 36px;
   --radius-band: 48px;
 
@@ -283,7 +291,12 @@
   --text-shadow-*: initial;
   --blur-*: initial;
 
-  /* Motion: ease-out only, UI feedback at most 250 ms, nothing on load. */
+  /*
+   * Motion: ease-out only, UI feedback at most 250 ms. Direction C adds three loops (ADR-0010):
+   * the band's grid pan, the drawing sheet and the availability ping. Each uses transform,
+   * opacity or clip-path only, stops with the hero's pause toggle, and never runs under reduced
+   * motion.
+   */
   --ease-*: initial;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
@@ -292,6 +305,11 @@
   --duration-fast: 150ms;
   --duration-base: 200ms;
   --duration-slow: 250ms;
+  --duration-grid: 40s;
+  --duration-sheet: 15s;
+  --duration-sheet-step: 0.3s;
+  --duration-sheet-line: 0.35s;
+  --duration-ping: 2.4s;
   --default-transition-duration: var(--duration-fast);
   --default-transition-timing-function: var(--ease-out);
 }
@@ -463,12 +481,23 @@
   /* ---- Direction C surfaces (ADR-0010) -------------------------------------------------- */
 
   /*
-   * Navy band with the blueprint grid: two scales, 96 px and 24 px lines, in `grid`. The grid
-   * pans in item 3 (with its pause toggle); here it is still. On navy the focus ring is amber.
+   * Navy band with the blueprint grid: two scales, 96 px and 24 px lines, in `grid`. The grid is
+   * a ::before layer one 96 px tile larger than the band; it pans by one tile with transform (no
+   * repaint), so the loop is seamless, but only on a page that has the pause control
+   * (layout.css, WCAG 2.2.2): elsewhere it is still. The header is a band too: at 96 px tall it
+   * hands the same grid on to the hero. On navy the focus ring is amber.
    */
   .band {
     --color-focus: var(--color-focus-on-navy);
     @apply relative isolate overflow-hidden rounded-b-band bg-navy text-on-navy;
+  }
+
+  .band::before {
+    content: "";
+    position: absolute;
+    inset: -96px 0 0 -96px;
+    z-index: -1;
+    pointer-events: none;
     background-image:
       linear-gradient(var(--color-grid) 1px, transparent 1px),
       linear-gradient(90deg, var(--color-grid) 1px, transparent 1px),
@@ -479,6 +508,12 @@
       96px 96px,
       24px 24px,
       24px 24px;
+  }
+
+  @keyframes band-pan {
+    to {
+      transform: translate(96px, 96px);
+    }
   }
 
   /* Card: white, hairline edge, large radius. "card card-focus" is the navy focus card (MBA). */

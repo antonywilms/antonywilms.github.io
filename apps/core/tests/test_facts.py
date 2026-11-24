@@ -251,3 +251,11 @@ def test_loader_rereads_the_file_when_it_changes(tmp_path: Any) -> None:
     stat = path.stat()
     os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns + 1_000_000))
     assert load_factbook(path).profile.name == "Renamed Person"
+
+
+def test_the_profile_headline_is_the_approved_full_stack_fact() -> None:
+    """Fact-check of V.7 item 3: the two texts are kept equal by hand, so a test holds them."""
+    book = load_factbook(settings.BASE_DIR / "content" / "facts.yaml")
+    fact = next(f for f in book.facts if f.id == "profile-headline-full-stack")
+    assert fact.status == "approved"
+    assert book.profile.headline == fact.claim

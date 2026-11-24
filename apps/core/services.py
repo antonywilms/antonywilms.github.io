@@ -11,9 +11,10 @@ from zoneinfo import ZoneInfo
 from django.conf import settings
 from django.urls import NoReverseMatch, reverse
 
+from . import drawing_sheet
 from .availability import parse_availability
 from .facts import FactBook
-from .page_copy import CopyBook, Renderer, evidence_href
+from .page_copy import CopyBook, Rendered, Renderer, evidence_href
 
 # Where every action and navigation link goes. ``page:`` is a URL name (with an optional
 # fragment), ``fact:`` an approved fact's https evidence (``evidence_href``), ``setting:`` a
@@ -22,6 +23,8 @@ from .page_copy import CopyBook, Renderer, evidence_href
 DESTINATIONS: dict[str, str] = {
     "home": "page:home",
     "work": "page:home#work",
+    "experience": "page:home#experience",
+    "skills": "page:home#skills",
     "contact": "page:home#work-with-me",
     "about": "page:about",
     "how_built": "page:about#how-this-site-is-built",
@@ -50,6 +53,29 @@ _OUTCOMES: dict[str, tuple[str, str, str]] = {
 class Destination:
     name: str
     href: str | None
+
+
+# The header's anchors on Home, in order: (destination, shared copy key). One appears only once
+# its section is built (HOME_SECTIONS), so the header never links to a section that is not there.
+HEADER_NAV: tuple[tuple[str, str], ...] = (
+    ("work", "nav_work"),
+    ("experience", "nav_experience"),
+    ("skills", "nav_skills"),
+)
+# The ids of the sections templates/core/home.html renders. Experience arrives in V.7 item 4,
+# Skills in item 5; a test checks every id here is on the rendered page.
+HOME_SECTIONS: frozenset[str] = frozenset({"work"})
+
+
+def header_nav(
+    links: Mapping[str, Destination], shared: Mapping[str, Rendered]
+) -> list[tuple[Destination, Rendered]]:
+    """The header's section links whose section is on Home and whose word may be shown."""
+    return [
+        (links[name], shared[key])
+        for name, key in HEADER_NAV
+        if name in HOME_SECTIONS and key in shared and links[name].href
+    ]
 
 
 def build_day() -> dt.date:
@@ -202,4 +228,61 @@ def home_context(book: FactBook, copy: CopyBook, *, show_drafts: bool) -> dict[s
         "c": c,
         "quizlive_stack": projects["quizlive"].stack if "quizlive" in projects else (),
         "replay": replay,
+        "sheet": sheet_context(c, render.group(copy, "shared")),
+        "stats": hero_stats(c),
     }
+
+
+# The sheet's words (docs/copy/home.md, "Drawing sheet"). The sheet repeats real content, so it
+# renders whole or not at all: a missing word would leave a hole in the drawing. Its pause
+# control's word is one of them: a loop never runs without a way to stop it (WCAG 2.2.2).
+SHEET_KEYS: tuple[str, ...] = (
+    "pause",
+    "phase_drawing",
+    "phase_code",
+    "phase_app",
+    "tab_html",
+    "tab_css",
+    "code_name",
+    "code_role",
+    "card_name",
+    "card_role",
+    "drawn_by",
+    "drawn_name",
+    "rev_a",
+    "rev_a_line",
+    "rev_b",
+    "rev_b_line",
+    "rev_c",
+    "rev_c_line",
+)
+
+
+def sheet_context(
+    c: Mapping[str, Rendered], shared: Mapping[str, Rendered]
+) -> dict[str, Any] | None:
+    """The drawing sheet: its geometry and its words, or None when a word may not be shown."""
+    if any(key not in c for key in SHEET_KEYS) or "email_me" not in shared:
+        return None
+    phases = [
+        (f"{index:02d}", c[key])
+        for index, key in enumerate(("phase_drawing", "phase_code", "phase_app"), start=1)
+    ]
+    revisions = [(c[f"rev_{r}"], c[f"rev_{r}_line"]) for r in "abc"]
+    return {
+        "drawing": drawing_sheet.drawing(),
+        "code": drawing_sheet.code_lines(c["code_name"], c["code_role"], shared["email_me"]),
+        "phases": phases,
+        "revisions": revisions,
+        "action": shared["email_me"],
+    }
+
+
+def hero_stats(c: Mapping[str, Rendered]) -> list[tuple[Rendered, Rendered]]:
+    """The stats strip: each cell whose value and label may both be shown."""
+    cells = ("since", "stack", "role", "cs50")
+    return [
+        (c[f"stat_{cell}_value"], c[f"stat_{cell}_label"])
+        for cell in cells
+        if f"stat_{cell}_value" in c and f"stat_{cell}_label" in c
+    ]

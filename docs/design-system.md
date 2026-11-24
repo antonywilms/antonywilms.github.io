@@ -33,7 +33,7 @@ are 48 px tall. Nothing depends on hover.
 | `assets/css/layout.css` | Page layout and the Home sections (V.7), in the components layer |
 | `static/fonts/aw-*.woff2` | Four subset font files (section 4) |
 | `static/fonts/LICENSE-IBM-Plex-Sans.txt`, `LICENSE-IBM-Plex-Mono.txt` | SIL Open Font License 1.1, verbatim from the packages |
-| `static/favicon.svg`, `static/img/monogram.svg` and the raster files | The monogram and its fallbacks (section 7); redrawn for direction C in item 3 |
+| `static/favicon.svg`, `static/img/monogram.svg` and the raster files | The monogram and its fallbacks (section 7), in direction C's navy and amber since item 3 |
 | `docs/design-system/specimen.html` + `specimen.css` | Static specimen of the tokens and components; neutral text, never published |
 | `docs/design-system/contrast-pairs.json` | Every colour pair the site paints, with its kind (section 8) |
 | `apps/core/tests/test_tokens.py` | The palette, the contrast gate, no colour literals, the shapes and weight 700 |
@@ -221,8 +221,9 @@ Rem values at a 16 px root. Body is 17/28.
 
 | Token | Size / line height | Use |
 | --- | --- | --- |
-| `text-5xl` | 56 / 62 px | The hero's H1 from the desktop step (item 3 may extend the scale for the reference's 78 px) |
-| `text-4xl` | 44 / 52 px | The hero's H1 on phones |
+| `text-display` | 42 → 68 px, line height 1.04, tracking −0.03em | The hero's H1, fluid (`clamp(2.625rem, 4.6vw, 4.25rem)`); 68 px instead of the reference's 78 px keeps it to four lines in the 1440 px column |
+| `text-5xl` | 56 / 62 px | Large display text |
+| `text-4xl` | 44 / 52 px | The social card's name |
 | `text-3xl` | 36 / 44 px | Section headings; stats values from the wide-phone step |
 | `text-2xl` | 30 / 38 px | Stats values on phones |
 | `text-xl` | 24 / 32 px | Card titles |
@@ -238,13 +239,16 @@ Rem values at a 16 px root. Body is 17/28.
 
 - **Breakpoints (mobile-first):** the base is the phone. `wide-phone:` is 37.5 rem (600 px) and
   `desktop:` 65 rem (1040 px), the reference's two breakpoints turned into `min-width` steps.
-  Tailwind's `sm` to `2xl` and the V.5 narrow-phone tokens (`xs`, `2xs`) remain for the current
-  header until item 3 rebuilds it.
+  Tailwind's `sm` to `2xl` and the V.5 narrow-phone tokens (`xs`, `2xs`) remain for the sections
+  below the hero until items 4 to 6 rebuild them.
+- **The page column:** `<main>` is full width so the hero band runs edge to edge; every other
+  child of `<main>` sits in the `--container-wide` column (`layout.css`).
 - **Measure and page:** `--container-measure` 42 rem; `--container-wide` 76 rem.
 - **Spacing:** Tailwind's 4 px rhythm, plus `--spacing-tap` (44 px, `min-h-tap`, `min-w-tap`) and
   `--spacing-action` (48 px, `min-h-action`) for primary actions.
-- **Radii:** `pill` 999 px (buttons, chips, pills), `tile` 16 px (logo tiles), `card` 26 px,
-  `sheet` 28 px (the drawing sheet), `panel` 36 px (project panels), `band` 48 px (the hero
+- **Radii:** `pill` 999 px (buttons, chips, pills), `mark` 12 px (the header's monogram square), `tile` 16 px (logo tiles), `card` 26 px,
+  `sheet` 28 px (the drawing sheet), `sheet-code` 4.2 cqi (the code panel on the sheet, which
+  scales with the paper), `panel` 36 px (project panels), `band` 48 px (the hero
   band's bottom corners). `sm` 2 px stays for the replay's small controls until item 6.
 - **Shadows:** `shadow-soft` (`0 30px 60px -48px`, ink at 50 %) and `shadow-lift` (`0 30px 60px
   -24px`, ink at 60 %). Allowed, soft and few (ADR-0010); never a literal shadow in a template.
@@ -260,10 +264,27 @@ Rem values at a 16 px root. Body is 17/28.
 | `--duration-slow` | 250 ms | Leaderboard rows re-sorting |
 | `--ease-out`, `--ease-in-out` | `cubic-bezier(0.22, 1, 0.36, 1)`, `cubic-bezier(0.65, 0, 0.35, 1)` | Responding; travelling |
 
-Direction C's loops (the grid pan, the drawing sheet, the availability dot, the replays) arrive in
-items 3 and 6, with ADR-0010's rules: a CSS-only pause toggle in the hero (a checkbox, no
-JavaScript), nothing moving under `prefers-reduced-motion: reduce` (every duration token is 0 and
-every animation ends at once), and nothing that only works on hover.
+| `--duration-grid` | 40 s | The band's grid pan, one 96 px tile per loop |
+| `--duration-sheet` | 15 s | The drawing sheet's loop: drawing, code, app |
+| `--duration-sheet-step` | 0.3 s | The delay between one drawn stroke and the next |
+| `--duration-sheet-line` | 0.35 s | The delay between one typed line of code and the next |
+| `--duration-ping` | 2.4 s | The availability dot's ring |
+
+Direction C's loops (item 3; the replays come in item 6) follow ADR-0010's rules:
+
+- **What moves:** the grid is a `::before` layer one tile larger than the band, panned with
+  `transform` (no repaint, and the band's focus rings are never clipped by a moving background);
+  the dot's ring grows and fades with `transform` and `opacity`; the sheet uses `opacity`,
+  `transform`, a `clip-path` reveal for the code lines and `stroke-dashoffset` for the drawing
+  (the one property that repaints, on a small SVG, during the first 2.5 s of each loop).
+- **Pause:** the hero's "Pause animation" is a native checkbox drawn as a toggle button (a 44 px
+  pill with a pause glyph; pressed, amber with a play triangle; the words never change, so the
+  visible label is the accessible name). `.site:has(:checked)` holds every loop on the page with
+  `animation-play-state: paused`. No JavaScript: a real `<button>` would need a script to hold
+  its state. Keyboard and screen reader as any checkbox (WCAG 2.2.2).
+- **Reduced motion:** nothing moves (`animation-name: none`); the sheet shows the finished card on
+  its faint drawing, without the code panel, the phase pills or the pause control.
+- Nothing works only on hover.
 
 `:focus-visible` draws a 2 px solid outline in `--color-focus`, offset 2 px: an outline, not a
 box-shadow, so forced-colours mode keeps it. On paper the ring is the blue; `.band` and
@@ -282,18 +303,16 @@ white with an `on-navy-line` underline that turns amber on hover. A white surfac
 
 ## 7. Wordmark, monogram and raster files
 
-Unchanged in item 2. Direction C draws the monogram "AW" in an amber outlined square in the
-header; item 3 redraws `static/favicon.svg` and `static/img/monogram.svg` and regenerates the
-raster files and the social card with
-[`design-system/raster-assets.mjs`](design-system/raster-assets.mjs), together with the new
-headline (`profile-headline-full-stack`). Until then they use the combined direction's colours.
-The generator's rules stand: text only from `profile.name` and `profile.headline`, tokens read from
-`input.css`, deterministic PNGs without metadata, and a contrast check before writing.
-
-**The generator does not run on today's tokens.** It reads a `prefers-color-scheme: dark` block
-and expects every colour as `oklch()`; item 2 removed the dark block and wrote the tokens in hex.
-Item 3 updates it together with the SVGs: hex tokens, one theme, and a test of the token reading
-before any file is written.
+The header draws the monogram "AW" in an amber outlined square (`--radius-mark`), inline from
+`templates/components/monogram.svg` in `currentColor`, beside the name. Since item 3
+`static/favicon.svg` is amber on a navy tile and `static/img/monogram.svg` is amber, both in one
+theme; [`design-system/raster-assets.mjs`](design-system/raster-assets.mjs) regenerates the
+raster files and the social card (navy, the name in `on-navy`, the headline of
+`profile-headline-full-stack` in `on-navy-muted`). Its rules stand: text only from `profile.name`
+and `profile.headline`, hex tokens read from `input.css` (a translucent or non-hex token is
+refused), each SVG's hex values checked against its tokens, deterministic PNGs without metadata,
+and a contrast check before writing (on-navy 17.38:1, on-navy-muted 10.20:1, amber 9.64:1 on
+navy).
 
 ## 8. Contrast (WCAG 2.2, computed and enforced)
 
@@ -368,7 +387,7 @@ Direction C components (item 2):
 | `chip`, `chip chip-on-navy` | A mono label in a pill (stack, skills, MBA subjects) |
 | `logo-tile` | A white tile, 64 px tall, 16 px radius, holding an organisation's logo beside its name in text; the image's `alt` is the name (ADR-0010) |
 | `card`, `card card-focus` | White card, `line` edge, 26 px radius; the navy focus card turns the focus ring amber |
-| `band` | The navy band with the two-scale blueprint grid (96 and 24 px lines), 48 px bottom radius, amber focus ring. Still in item 2; the pan arrives with its pause toggle in item 3 |
+| `band` | The navy band with the two-scale blueprint grid (96 and 24 px lines) on a panning `::before`, 48 px bottom radius, amber focus ring. The header is a 96 px band, so it hands the same grid to the hero without a seam |
 | `stats`, `stats-value`, `stats-label` | One rounded panel of four cells with hairline dividers: 2 × 2 on phones, four across from `desktop:` |
 
 Carried over until the items that rebuild them: `skip-link`, `wordmark`, `link`, `link-tap`,

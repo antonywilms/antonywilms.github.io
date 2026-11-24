@@ -1,20 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="3.5 8 25 16" role="img" aria-label="AW">
   <!-- AW monogram, large version (no tile): same geometry as static/favicon.svg with a lighter
-       stroke for sizes above 48 px. The A's crossbar is the one accent stroke, drawn under the
-       legs. The view box is cropped to the cap and base lines so the mark aligns with text. -->
+       stroke for sizes above 48 px, cropped to the cap and base lines so it aligns with text.
+       Direction C (ADR-0010): amber, for navy grounds (the header, the social card). The hex
+       value mirrors the amber token (docs/design-system/raster-assets.mjs). -->
   <style>
-    .mark { stroke: #1c222a; }
-    .bar { stroke: #c12b09; }
-    @media (prefers-color-scheme: dark) {
-      .mark { stroke: #ebe7df; }
-      .bar { stroke: #f27f5c; }
-    }
+    .mark { stroke: #ffb224; }
   </style>
-  <defs>
-    <clipPath id="band"><rect x="0" y="8" width="32" height="16"/></clipPath>
-  </defs>
-  <g clip-path="url(#band)" fill="none" stroke-width="2.4" stroke-linejoin="bevel">
-    <path class="bar" d="M6.94 19H13.81"/>
-    <path class="mark" d="M3.81 29 11.94 3M8.81 3 16.94 29M13.81 29 18.5 14 23.19 29M20.06 29 28.19 3"/>
-  </g>
+  <path class="mark" fill="none" stroke-width="2.4" stroke-linejoin="bevel"
+        d="M6.94 19H13.81M3.81 29 11.94 3M8.81 3 16.94 29M13.81 29 18.5 14 23.19 29M20.06 29 28.19 3"/>
 </svg>

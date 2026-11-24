@@ -54,6 +54,18 @@
     ["choice", "surface", "ui", "the player's choice edge on a screen"],
     ["choice", "correct-fill", "ui", "the player's choice edge on the revealed option"],
     ["replay", "surface", "text", "the replay's state label"],
-    ["live", "surface", "ui", "a live state label's edge and dot (F4)"]
+    ["live", "surface", "ui", "a live state label's edge and dot (F4)"],
+    ["sheet-line", "navy-raised", "text", "dimension text on the drawing sheet"],
+    ["sheet-line", "navy-raised", "ui", "drawing strokes on the sheet"],
+    ["sheet-line-dim", "navy-raised", "ui", "centre lines on the sheet"],
+    ["amber", "navy-raised", "ui", "dimension lines on the sheet"],
+    ["on-navy-line", "navy-raised", "text", "inactive phase pills on the sheet"],
+    ["navy", "amber", "text", "the active phase pill"],
+    ["on-navy-muted", "code-ground", "text", "code text on the code panel"],
+    ["on-navy", "code-ground", "text", "tags and the active file tab on the code panel"],
+    ["correct-fill", "code-ground", "text", "strings on the code panel"],
+    ["amber", "code-ground", "text", "numbers on the code panel"],
+    ["sheet-line-dim", "code-ground", "text", "comments and file tabs on the code panel"],
+    ["correct-fill", "navy", "ui", "the availability dot on navy"]
   ]
 }
