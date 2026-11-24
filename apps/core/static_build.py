@@ -54,24 +54,6 @@ NON_LOADING_RELS: frozenset[str] = frozenset(
     {"canonical", "alternate", "prev", "next", "author", "me", "license", "help"}
 )
 
-# Logos are third-party files: each one's source and status is a row of this README, inside a
-# static directory. A row marked "provisional" (a file not cleared for publication) stops the
-# build until the official file replaces it (ADR-0010). The registry fails closed: a logo
-# without a row, a row the gate cannot read or an unknown status also stops the build.
-LOGO_DIR = Path("img/logos")
-LOGO_README = LOGO_DIR / "README.md"
-LOGO_COLUMNS: tuple[str, ...] = (
-    "File",
-    "Organisation",
-    "Source",
-    "Added",
-    "Before launch",
-    "Status",
-)
-LOGO_STATUSES: frozenset[str] = frozenset({"official", "provisional"})
-_LOGO_FILE_CELL = re.compile(r"^`([^`]+)`$")
-_TABLE_SEPARATOR_CELL = re.compile(r"^:?-{3,}:?$")
-
 _DEFAULT_PORTS: dict[str, int] = {"http": 80, "https": 443}
 # ASCII whitespace as the HTML standard defines it (srcset parsing).
 _HTML_SPACE = " \t\n\f\r"
@@ -112,8 +94,6 @@ class PageReport:
 class BuildReport:
     pages: tuple[PageReport, ...]
     file_count: int
-    # Files built only because the caller allowed provisional files (never for publishing).
-    provisional: tuple[str, ...] = ()
 
 
 @dataclass
@@ -207,98 +187,6 @@ def _require_static_settings(output_dir: Path) -> None:
         raise BuildError("The build must run with DEBUG off and without draft facts.")
     if Path(settings.STATIC_ROOT) != output_dir / "static":
         raise BuildError("STATIC_ROOT must be the 'static' directory inside the build directory.")
-
-
-@dataclass(frozen=True)
-class LogoRegistry:
-    """What a static directory's logo README says, and why it cannot be trusted, if it cannot."""
-
-    provisional: tuple[str, ...] = ()
-    errors: tuple[str, ...] = ()
-
-
-def _table_cells(line: str) -> list[str] | None:
-    """The cells of a Markdown table row written with both outer pipes, else None."""
-    stripped = line.strip()
-    if len(stripped) < 2 or not (stripped.startswith("|") and stripped.endswith("|")):
-        return None
-    return [cell.strip() for cell in stripped[1:-1].split("|")]
-
-
-def _parse_logo_table(text: str) -> tuple[dict[str, str], list[str]]:
-    """Each file's status by name, and every line of the table the gate could not read.
-
-    Every line that contains a pipe is part of the table: the header with exactly
-    ``LOGO_COLUMNS``, the separator, then one row per file.
-    """
-    statuses: dict[str, str] = {}
-    errors: list[str] = []
-    lines = [line for line in text.splitlines() if "|" in line]
-    if len(lines) < 2 or _table_cells(lines[0]) != list(LOGO_COLUMNS):
-        return statuses, [f"the table must have the columns {' | '.join(LOGO_COLUMNS)}"]
-    separator = _table_cells(lines[1]) or []
-    if len(separator) != len(LOGO_COLUMNS) or not all(
-        _TABLE_SEPARATOR_CELL.match(cell) for cell in separator
-    ):
-        errors.append(f"line {lines[1].strip()!r} is not the table's separator row")
-    for line in lines[2:]:
-        cells = _table_cells(line)
-        file_cell = _LOGO_FILE_CELL.match(cells[0]) if cells else None
-        if cells is None or len(cells) != len(LOGO_COLUMNS) or file_cell is None:
-            errors.append(f"cannot read the row {line.strip()!r}")
-            continue
-        name, status = file_cell.group(1), cells[-1].lower()
-        if status not in LOGO_STATUSES:
-            errors.append(f"{name} has the unknown status {cells[-1]!r}")
-        elif name in statuses:
-            errors.append(f"{name} has two rows")
-        else:
-            statuses[name] = status
-    return statuses, errors
-
-
-def read_logo_registry(static_dir: Path) -> LogoRegistry:
-    """Read ``LOGO_README`` in one static directory against the logo files beside it."""
-    logo_dir = static_dir / LOGO_DIR
-    readme = static_dir / LOGO_README
-    files = (
-        sorted(
-            path.relative_to(logo_dir).as_posix()
-            for path in logo_dir.rglob("*")
-            if path.is_file() and path != readme
-        )
-        if logo_dir.is_dir()
-        else []
-    )
-    if not readme.is_file():
-        if files:
-            return LogoRegistry(
-                errors=(f"{static_dir}: logo files but no {LOGO_README.as_posix()}",)
-            )
-        return LogoRegistry()
-    where = (static_dir / LOGO_README).as_posix()
-    try:
-        text = readme.read_text(encoding="utf-8")
-    except UnicodeDecodeError:
-        return LogoRegistry(errors=(f"{where}: cannot read it as UTF-8",))
-    statuses, problems = _parse_logo_table(text)
-    problems += [f"{name} has no row" for name in files if name not in statuses]
-    problems += [f"{name} has a row but no file" for name in statuses if name not in files]
-    return LogoRegistry(
-        provisional=tuple(sorted(n for n, s in statuses.items() if s == "provisional")),
-        errors=tuple(f"{where}: {problem}" for problem in problems),
-    )
-
-
-def logo_registry() -> LogoRegistry:
-    """The logo registry of every ``STATICFILES_DIRS`` entry, merged."""
-    provisional: list[str] = []
-    errors: list[str] = []
-    for entry in settings.STATICFILES_DIRS:
-        registry = read_logo_registry(Path(entry[1] if isinstance(entry, tuple) else entry))
-        provisional += registry.provisional
-        errors += registry.errors
-    return LogoRegistry(provisional=tuple(sorted(provisional)), errors=tuple(errors))
 
 
 def collect_static() -> None:
@@ -568,25 +456,12 @@ def build_site(
     allowed_dir: Path | None = None,
     page_budget: int = PAGE_BUDGET_BYTES,
     lazy_image_limit: int = LAZY_IMAGE_LIMIT_BYTES,
-    allow_provisional: bool = False,
 ) -> BuildReport:
     """Build the site into ``output_dir`` or raise ``BuildError`` listing every problem.
 
     ``allowed_dir`` is the only directory the build may clean (see ``prepare_output_dir``).
-    ``allow_provisional`` lets the quality gate (check.py, CI) build a tree with provisional
-    files; the build that is published never passes it.
     """
     _require_static_settings(output_dir)
-    registry = logo_registry()
-    if registry.errors:
-        # Never skipped by ``allow_provisional``: an unreadable registry could hide anything.
-        raise BuildError("The logo registry cannot be read:\n- " + "\n- ".join(registry.errors))
-    provisional = registry.provisional
-    if provisional and not allow_provisional:
-        raise BuildError(
-            f"Provisional files are not cleared for publication ({LOGO_README.as_posix()}): "
-            + ", ".join(provisional)
-        )
     routes = classify_routes()
     prepare_output_dir(output_dir, allowed_dir)
     collect_static()
@@ -600,4 +475,4 @@ def build_site(
     if errors:
         raise BuildError("Static build failed:\n- " + "\n- ".join(errors))
     file_count = sum(1 for path in output_dir.rglob("*") if path.is_file())
-    return BuildReport(pages=tuple(reports), file_count=file_count, provisional=provisional)
+    return BuildReport(pages=tuple(reports), file_count=file_count)

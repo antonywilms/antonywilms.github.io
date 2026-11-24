@@ -91,44 +91,6 @@ facts:
     public: true
     status: approved
 
-  # Direction C (ADR-0010), proposed on 2026-11-22. Antony approved the
-  # headline; the positioning is a draft. In item 3, profile-headline-full-stack
-  # replaces profile.headline (meta description, social card, résumé); the
-  # hero's H1 is copy citing the facts.
-  - id: profile-headline-full-stack
-    section: career
-    claim: >-
-      Full-stack Python/Django developer building AI-powered and real-time
-      web apps, with a background in mechanical product development since
-      2011.
-    # "AI-powered": the apps call an AI model (skills-ai: the CS50W chatbot on
-    # the OpenAI API), not "built with AI help". Chosen over "AI-assisted",
-    # which reads both ways (fact-checker, 2026-11-23).
-    evidence: {type: self, ref: "Positioning chosen by Antony, 2026-11-22; \"AI-powered\" on 2026-11-23 (direction C, ADR-0010)"}
-    public: true
-    status: approved  # by Antony, 2026-11-23; replaces profile.headline in item 3
-
-  - id: profile-positioning-software
-    section: career
-    claim: >-
-      Product engineer since 2011 who now builds software: full-stack web
-      apps, from the database to the interface.
-    evidence: {type: self, ref: "Positioning chosen by Antony, 2026-11-22 (direction C, ADR-0010)"}
-    public: true
-    status: draft
-
-  # Generic on purpose (CLAUDE.md, ADR-0010): no tool name, data, file format,
-  # image or figure from his employer, ever.
-  - id: career-electrolux-internal-tools
-    section: career
-    claim: >-
-      2025–2026: built an internal Python tool that automates engineering
-      report preparation at Electrolux Group, as his Lean Six Sigma Yellow
-      Belt project.
-    evidence: {type: self, ref: "Confirmed by Antony, 2026-11-22; internal, nothing published"}
-    public: true
-    status: approved  # wording chosen by Antony, 2026-11-22
-
   # --- Education ----------------------------------------------------------
   - id: education-ufpr
     section: education
@@ -153,30 +115,6 @@ facts:
     evidence: {type: link, ref: "https://www.linkedin.com/in/antony-wilms/"}
     public: true
     status: approved
-
-  # The subjects are named in the course's curriculum, as Antony listed it on 2026-11-22:
-  # scope and quality; schedule and costs; risk; agile methods; negotiation and conflict;
-  # AI applied to projects. The MBA card's chips (Scope, Schedule & cost, Risk, Agile,
-  # AI in projects) each name one of them.
-  - id: education-mba-fgv-focus
-    section: education
-    claim: >-
-      The MBA covers the management side of delivery: scope, schedule and
-      cost, risk, agile methods, negotiation, and AI applied to projects.
-    evidence: {type: self, ref: "FGV MBA in Project Management curriculum, listed by Antony on 2026-11-22"}
-    public: true
-    status: approved  # by Antony, 2026-11-22
-
-  - id: education-lean-six-sigma-yellow-belt
-    section: education
-    # The certificate says he took part in the training ("participou do
-    # treinamento"), so the claim says training, not "certification".
-    claim: >-
-      Lean Six Sigma Yellow Belt training (16 hours), Seta Desenvolvimento
-      Gerencial, March 2026.
-    evidence: {type: document, ref: "Seta Desenvolvimento Gerencial certificate, 24 March 2026 (private copy)"}
-    public: true
-    status: draft  # issuer and date from the certificate, 2026-11-23; wording awaits Antony
 
   - id: education-cs50x
     section: education
@@ -226,8 +164,8 @@ facts:
     section: skills
     claim: >-
       Back end: Python, Django, Django Channels (WebSockets), PostgreSQL,
-      SQLite, Celery, Redis; Flask (CS50 coursework).
-    evidence: {type: repo, ref: "QuizLive and cs50-final-projects repositories; Celery and Redis: in use in nutriapp's private repository (added by Antony, 2026-11-22; confirmed in use, 2026-11-23)"}
+      SQLite; Flask (CS50 coursework).
+    evidence: {type: repo, ref: "QuizLive and cs50-final-projects repositories"}
     public: true
     status: approved
 
@@ -308,27 +246,6 @@ facts:
     status: approved
 
   # Languages live under `skills` until the site has a languages section.
-  # Direction C (ADR-0010), proposed on 2026-11-22. Drafts until Antony approves.
-  - id: software-writing-code-since-2022
-    section: skills
-    claim: >-
-      Writing code since 2022, alongside his engineering job: CS50 courses,
-      then QuizLive, small tools and nutriapp.
-    evidence: {type: link, ref: "https://cs50.harvard.edu/certificates/36fc8e19-10b9-4a82-bcf6-599bc2db30f1"}
-    public: true
-    status: draft
-
-  # "From spec to production" waits for a project deployed and approved as a
-  # fact: quizlive-how-built says QuizLive is not deployed.
-  - id: software-full-stack-spec-to-product
-    section: skills
-    claim: >-
-      Builds web apps end to end, from the specification to a working
-      application: an AI-powered SaaS and a real-time app.
-    evidence: {type: repo, ref: "QuizLive repository; nutriapp private repository"}
-    public: true
-    status: draft
-
   - id: skills-language-english
     section: skills
     claim: >-
@@ -360,16 +277,6 @@ facts:
     status: approved
 
   # --- Projects -----------------------------------------------------------
-  - id: software-qr-code-generator-2024
-    section: projects
-    claim: >-
-      2024: wrote a small QR code generator for a construction company that
-      needed codes encoding the exact destination links, without the
-      redirect service that online QR code generators add.
-    evidence: {type: self, ref: "Confirmed by Antony, 2026-11-22"}
-    public: true
-    status: draft
-
   # nutriapp stays `draft` (shown only locally) until the business partner
   # agrees on what can be public.
   - id: nutriapp-what

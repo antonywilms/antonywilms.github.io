@@ -49,8 +49,7 @@ jobs:
       - name: Static build (build_static)
         env:
           DJANGO_SETTINGS_MODULE: config.settings.static
-        # Quality gate only: the publishing job must run build_static without this flag (ADR-0010).
-        run: uv run python manage.py build_static --allow-provisional
+        run: uv run python manage.py build_static
 
       - name: Lint (ruff)
         run: uv run ruff check .

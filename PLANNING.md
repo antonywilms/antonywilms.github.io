@@ -52,16 +52,10 @@ Plan, rules, strategy and research: [docs/visual-identity-plan.md](docs/visual-i
 - [x] V.4 — Visual identity: wordmark, palette with measured contrast, type, grid, motion, motif (plan section 8, `docs/design-system.md`)
 - [x] V.5 — Three prototypes (Home + one case study each) in `docs/prototypes/visual-identity/`
 - [x] V.6 — Review and choice: reviewers, `recruiter-persona` 10 s / 30 s / 2 min test, prototype round 2 (one combined direction), ADR-0006. The tests with 3 real people and Safari move to F3, on the final domain (Antony, 2026-11-18)
-- [ ] V.7 — Build the chosen direction in Django (part of F3). **Direction C, "Blueprint to Product"** (ADR-0010, chosen by Antony on 2026-11-22), mobile-first; reference in `docs/design/direction-c/`
-  - [x] Part 1a — base layout (header, footer) and Home with the replay's final state rendered on the server, from the copy layer (ADR-0009); availability fact revised (D11, 2026-11-21). Built in the combined direction (ADR-0006); the layout and the copy layer stay as the foundation
-  - [ ] Part 1b — the replay script (play, pause, step, live region), built in the combined direction and parked (git stash on `feat/home-replay`); its engine is reused in item 6
-  - [x] Item 1 — Direction C recorded: ADR-0010, the handoff and reference in `docs/design/direction-c/`, the new facts merged (three approved, five drafts), provisional logos in `static/img/logos/` (the static build refuses them and fails closed on an unreadable registry)
-  - [ ] Item 2 — Tokens and base components: colours, radii, shadows, pills, chips, logo tile, card, navy band with the grid, stats strip; contrast measured; `docs/design-system.md` rewritten; the V.5/V.6 prototypes frozen
-  - [ ] Item 3 — Hero and the drawing sheet: the CSS-only loop in a size container, the CSS-only pause toggle (a checkbox, no JavaScript), reduced motion
-  - [ ] Item 4 — Experience: the two-lane timeline from fact dates and the cards with logos; the MBA focus card
-  - [ ] Item 5 — Skills, contact and footer
-  - [ ] Item 6 — Selected work with the two replays: QuizLive first (part 1b's engine), nutriapp after the partner agrees (D7)
-  - [ ] Item 7 — Responsive QA at 360/390/768/1040/1440, axe, Lighthouse, `build_static` and the CSP `<meta>`; then `/resume` and the QuizLive case study
+- [ ] V.7 — Build the chosen direction in Django (part of F3)
+  - [x] Part 1a — base layout (header, footer) and Home with the replay's final state rendered on the server, from the copy layer (ADR-0009); availability fact revised (D11, 2026-11-21)
+  - [ ] Part 1b — the replay script (play, pause, step, live region) on Home
+  - [ ] QuizLive case study (`/work/quizlive`), then About, Contact (hours in the reader's time zone) and Résumé
 
 ## F3 — Core build
 
@@ -102,7 +96,7 @@ The site stays static (ADR-0008); the live demos and the assistant run on separa
 | Domain name | e.g. `<name>.dev` | Open — `antonywilms.github.io` until then |
 | Hosting | GitHub Pages for the site; demos elsewhere in v2 | **Decided** — ADR-0008 (site at `antonywilms.github.io`, no custom domain for now); demo hosting open |
 | nutriapp exposure | Case study only / + screenshots / + sandbox | Talk to partner |
-| Internal Electrolux projects | Leave out / generic mention with permission | **Generic mention** (Antony, 2026-11-22): "internal tools at his engineering job", no name, data, format, image or figure (ADR-0010) |
+| Internal Electrolux projects | Leave out / generic mention with permission | Leave out until permission |
 | Code licence | All rights reserved (default) / MIT for code only | Open |
 | Launch in two waves | v1 Dec 14 + v2 Jan 11 vs. single launch | Recommended two waves; v1 moved to Dec 14 (plan decision D1) |
 
@@ -115,8 +109,7 @@ The site stays static (ADR-0008); the live demos and the assistant run on separa
 | [0003](docs/adr/0003-english-only.md) | Site and repository in English only |
 | [0004](docs/adr/0004-uv-for-python-dependencies.md) | uv for Python version and dependency management |
 | [0005](docs/adr/0005-hosting-vps-docker-compose.md) | Hosting on one VPS with Docker Compose and Caddy (never accepted; superseded by 0008) |
-| [0006](docs/adr/0006-visual-identity.md) | Visual identity: the combined direction, tokens, IBM Plex as AW Sans and AW Mono, no icons (superseded in part by 0010; fonts and measurement stay) |
+| [0006](docs/adr/0006-visual-identity.md) | Visual identity: the combined direction, tokens, IBM Plex as AW Sans and AW Mono, no icons |
 | [0007](docs/adr/0007-claude-codex-cross-review.md) | Codex does the first review pass, critiques risky plans and takes small delegated tasks; Claude reviewers become the second layer; Opus only for taste and high-stakes judgement (30-day trial) |
 | [0008](docs/adr/0008-static-build-github-pages.md) | Static build with Django, hosted on GitHub Pages at `antonywilms.github.io` |
 | [0009](docs/adr/0009-copy-layer.md) | A copy layer in `content/copy/` between the facts and the templates: every sentence cites its facts; values that change with the facts are read from them |
-| [0010](docs/adr/0010-visual-direction-c.md) | Visual direction C, "Blueprint to Product": navy blueprint hero with the drawing → code → product loop, large radii, logos on the experience cards, mobile-first; About and Contact absorbed into Home |
