@@ -134,7 +134,10 @@ to pause motion that starts by itself, lasts more than 5 seconds and sits beside
 **The motif.** ADR-0006 forbade blueprint grids and dimension lines (design system, section 10).
 Direction C uses them once, in the hero, to tell the career as a story: engineering, then
 software. The dimensions on the drawing (380, 200, Ø 68) are the real CSS values of the card that
-follows, never invented numbers. Below the hero, no section uses the motif.
+follows, never invented numbers. Below the hero, no section uses the motif, with one exception
+recorded in V.7 item 5 (plan approved by Antony on 2026-11-24, following the handoff): the
+contact panel that ends Home is a navy band with the same grid, held still (`band-still`), so the
+page closes on the ground it opened with. It carries no dimension lines and never moves.
 
 **Selected work.** nutriapp and QuizLive appear as large panels. Each panel pairs copy, with
 numbered markers, with a scripted replay on synthetic data, labelled **"Replay"**, never "Live

@@ -49,8 +49,33 @@
     list-style: none;
   }
 
+  /* One line of real data (ADR-0010); it wraps on a phone. */
   .site-footer {
-    padding-block: 0 calc(var(--spacing) * 10);
+    padding-block: calc(var(--spacing) * 7) calc(var(--spacing) * 10);
+  }
+
+  .site-footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(var(--spacing) * 3);
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+
+  .site-footer-built {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: calc(var(--spacing) * 2);
+  }
+
+  /* A middle dot between the phrases, drawn only: its alternative text is empty. */
+  .site-footer-built > * + *::before {
+    content: "·" / "";
+    margin-inline-end: calc(var(--spacing) * 2);
   }
 
   @media (min-width: 40rem) {
@@ -373,7 +398,7 @@
    * (services.SHEET_KEYS includes it). Under reduced motion they are never declared at all.
    */
   @media (prefers-reduced-motion: no-preference) {
-    &:has(.motion-toggle) .band::before {
+    &:has(.motion-toggle) .band:not(.band-still)::before {
       animation: band-pan var(--duration-grid) linear infinite;
     }
 
@@ -1011,6 +1036,117 @@
     }
 
     .tl-band {
+      border: var(--rule) solid CanvasText;
+    }
+  }
+
+  /* ------------------------------------------------------------------ skills and contact */
+
+  /*
+   * Skills (V.7 item 5, ADR-0010): the kicker and heading of Experience, then one card per area
+   * with its chips. One column on a phone, two from 37.5rem, four from 72rem: narrower, a four-
+   * column card is too slim for "English · full professional" on one line.
+   */
+  .skills {
+    display: grid;
+    gap: calc(var(--spacing) * 6);
+    border-top: var(--rule) solid var(--color-line);
+    padding-block: calc(var(--spacing) * 12) calc(var(--spacing) * 16);
+  }
+
+  .skills-cards {
+    display: grid;
+    gap: calc(var(--spacing) * 4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .skills-name {
+    font-size: var(--text-lg);
+    line-height: var(--text-lg--line-height);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .skills-chips {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /*
+   * Contact: a navy panel with the band's grid, held still (band-still): the hero's loop and its
+   * pause control stay the only motion on the page.
+   */
+  /* The panel ends the page: the gap to the footer matches the gap between sections. */
+  .contact {
+    padding-bottom: calc(var(--spacing) * 9);
+  }
+
+  .contact-panel {
+    display: grid;
+    gap: calc(var(--spacing) * 4);
+    border-radius: var(--radius-panel);
+    padding: calc(var(--spacing) * 8) calc(var(--spacing) * 5);
+  }
+
+  .contact-label {
+    color: var(--color-amber);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  .contact-heading {
+    color: var(--color-on-navy);
+    font-size: var(--text-3xl);
+    line-height: var(--text-3xl--line-height);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--tracking-display);
+  }
+
+  .contact-body {
+    max-width: var(--container-measure);
+    color: var(--color-on-navy-muted);
+    font-size: var(--text-lg);
+    line-height: var(--text-lg--line-height);
+  }
+
+  .contact-panel .action-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--spacing) * 2.5);
+    margin-top: calc(var(--spacing) * 3);
+  }
+
+  @media (min-width: 37.5rem) {
+    .skills-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .contact-panel {
+      border-radius: var(--radius-band);
+      padding: calc(var(--spacing) * 14);
+    }
+
+    .contact-heading {
+      font-size: var(--text-4xl);
+      line-height: var(--text-4xl--line-height);
+    }
+  }
+
+  @media (min-width: 72rem) {
+    .skills-cards {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  /* High-contrast mode drops the navy fill: an edge keeps the panel one group. */
+  @media (forced-colors: active) {
+    .contact-panel {
       border: var(--rule) solid CanvasText;
     }
   }

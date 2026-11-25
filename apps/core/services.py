@@ -25,7 +25,7 @@ DESTINATIONS: dict[str, str] = {
     "work": "page:home#work",
     "experience": "page:home#experience",
     "skills": "page:home#skills",
-    "contact": "page:home#work-with-me",
+    "contact": "page:home#contact",
     "about": "page:about",
     "how_built": "page:about#how-this-site-is-built",
     "resume": "page:resume",
@@ -62,19 +62,31 @@ HEADER_NAV: tuple[tuple[str, str], ...] = (
     ("experience", "nav_experience"),
     ("skills", "nav_skills"),
 )
-# The ids of the sections templates/core/home.html renders. Experience arrives in V.7 item 4,
-# Skills in item 5; a test checks every id here is on the rendered page.
-HOME_SECTIONS: frozenset[str] = frozenset({"work", "experience"})
+# The ids of the sections templates/core/home.html can render; home_sections says which of them
+# a given Home draws, so the header never links to one that is not there.
+HOME_SECTIONS: frozenset[str] = frozenset({"work", "experience", "skills", "contact"})
+
+
+def home_sections(c: Mapping[str, Rendered]) -> frozenset[str]:
+    """The sections this Home draws: the same conditions as templates/core/home.html."""
+    drawn = {"work", "experience"}
+    if "skills_h2" in c and skill_cards(c):
+        drawn.add("skills")
+    if "contact_h2" in c:
+        drawn.add("contact")
+    return frozenset(drawn)
 
 
 def header_nav(
-    links: Mapping[str, Destination], shared: Mapping[str, Rendered]
+    links: Mapping[str, Destination],
+    shared: Mapping[str, Rendered],
+    sections: frozenset[str] = HOME_SECTIONS,
 ) -> list[tuple[Destination, Rendered]]:
-    """The header's section links whose section is on Home and whose word may be shown."""
+    """The header's section links whose section Home draws and whose word may be shown."""
     return [
         (links[name], shared[key])
         for name, key in HEADER_NAV
-        if name in HOME_SECTIONS and key in shared and links[name].href
+        if name in sections and key in shared and links[name].href
     ]
 
 
@@ -117,6 +129,8 @@ def page_values(book: FactBook, day: dt.date) -> dict[str, str]:
     values = {
         "weekly_hours": str(availability.weekly_hours),
         "utc_offset": availability.utc_offset,
+        "weekday_hours": availability.weekday_hours,
+        "saturday_hours": availability.saturday_hours,
         "location": book.profile.location,
         "current_year": str(day.year),
     }
@@ -231,8 +245,36 @@ def home_context(book: FactBook, copy: CopyBook, *, show_drafts: bool) -> dict[s
         "sheet": sheet_context(c, render.group(copy, "shared")),
         "stats": hero_stats(c),
         "timeline": experience.timeline(c, copy.group("home"), book),
-        "mba_chips": [c[key] for i in range(1, 6) if (key := f"card_mba_chip_{i}") in c],
+        "mba_chips": chips(c, "card_mba"),
+        "skills": skill_cards(c),
+        "sections": home_sections(c),
     }
+
+
+# The Skills cards, in order (docs/copy/home.md, section 6): each a name and its chips.
+SKILL_CARDS: tuple[str, ...] = ("backend", "frontend", "ai", "languages")
+MAX_CHIPS = 12
+
+
+def chips(c: Mapping[str, Rendered], prefix: str) -> list[Rendered]:
+    """``<prefix>_chip_1`` onwards; a chip whose fact may not be shown is already gone from c."""
+    return [c[key] for i in range(1, MAX_CHIPS + 1) if (key := f"{prefix}_chip_{i}") in c]
+
+
+@dataclass(frozen=True)
+class SkillCard:
+    name: Rendered
+    chips: tuple[Rendered, ...]
+
+
+def skill_cards(c: Mapping[str, Rendered]) -> list[SkillCard]:
+    """The cards whose name and at least one chip may be shown."""
+    cards = []
+    for card in SKILL_CARDS:
+        name, card_chips = c.get(f"skills_{card}_name"), chips(c, f"skills_{card}")
+        if name is not None and card_chips:
+            cards.append(SkillCard(name, tuple(card_chips)))
+    return cards
 
 
 # The sheet's words (docs/copy/home.md, "Drawing sheet"). The sheet repeats real content, so it

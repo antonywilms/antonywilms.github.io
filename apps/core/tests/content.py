@@ -49,22 +49,20 @@ shared:
   nav_experience: Experience
   nav_skills: Skills
   email_me: Email me
-  book_call: Book a call
   how_built: How this site is built
-  resume_pdf: Download my résumé (PDF)
+  resume_pdf: Résumé PDF
   footer_copyright:
     text: "© {current_year} Test Person"
     facts: [profile.name]
   footer_deploy: Last deploy
-  source_code: Source code
+  footer_built: Built with Django, published as a static site
+  source_on_github: Source on GitHub
 interface:
   page:
     nav: Main
     stack: Stack
     placeholder: "(not available yet)"
     draft: draft
-    site_cell: Site
-    built_cell: Colophon
 """
 
 HOME_COPY = """

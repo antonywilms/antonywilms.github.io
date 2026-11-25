@@ -32,7 +32,9 @@ def site(request: HttpRequest) -> dict[str, Any]:
         "ui": copy.interface.get("page", {}),
         "replay_ui": copy.interface.get("replay", {}),
         "links": links,
-        "header_nav": services.header_nav(links, shared),
+        "header_nav": services.header_nav(
+            links, shared, services.home_sections(render.group(copy, "home"))
+        ),
         "deploy_date": settings.DEPLOY_DATE,
         "show_drafts": show_drafts,
         "static_build": static_build,

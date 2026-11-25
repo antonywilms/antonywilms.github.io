@@ -404,6 +404,14 @@ years at 3:1 when the pale fill and the label do not; in forced-colors mode the 
 (`card card-focus` for the MBA) with a `logo-tile`; two logos in one tile are split by
 `logo-tile-rule`, and a project with no logo file shows its name as `logo-tile-word`.
 
+Skills and Contact (item 5, in `layout.css`): `skills` reuses Experience's kicker and heading
+(`exp-label`, `exp-heading`) over `skills-cards`, one `card skills-card` per area with its chips
+(`stack skills-chips` of `chip`): one column on a phone, two from 37.5rem, four from 72rem.
+`contact` holds a `band band-still contact-panel`: the navy band and its grid with all four corners
+rounded and no pan (`band-still` is left out of the loop's selector), the amber kicker, the heading,
+the hours from `profile.availability`, and a row of 48 px pills (`btn-amber`,
+`btn-outline-on-navy`). The footer (`site-footer`) is one wrapping line of muted text.
+
 Carried over until the items that rebuild them: `skip-link`, `wordmark`, `link`, `link-tap`,
 `draft-badge`, `state-label`, `panel`, `outcome-*`, `readout`, `annotation`, `figure-*`,
 `callout-*`, `log-*`, `title-block-*` and `kv-*` (the Home of part 1a uses them).
