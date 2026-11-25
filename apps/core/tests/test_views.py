@@ -46,7 +46,7 @@ def test_healthz_answers_head_requests_from_uptime_monitors(client: Client) -> N
 
 def test_home_renders_every_section_in_order(client: Client) -> None:
     page = home(client)
-    ids = ["main", "hero-heading", "panel-heading", "work", "how-i-work", "background"]
+    ids = ["main", "hero-heading", "panel-heading", "work", "how-i-work", "experience"]
     positions = [page.index(f'id="{name}"') for name in [*ids, "work-with-me"]]
     assert positions == sorted(positions)
     for words in (
@@ -147,9 +147,13 @@ def test_certificate_names_link_to_their_evidence(client: Client) -> None:
     assert re.search(
         r'<a href="https://cs50\.harvard\.edu/certificates/[^"]+" class="link">CS50x</a>', page
     )
-    # "QuizLive rebuilt" waits for the case study page: plain text, not a link.
-    assert "QuizLive rebuilt (2026)" in text_of(page)
-    assert ">QuizLive rebuilt</a>" not in page
+    # The certificates sit in the Experience software card (V.7 item 4). "QuizLive" there waits
+    # for the case study page: plain text, not a link.
+    card = page[page.index('class="card exp-card exp-card-wide"') :]
+    certificate = r'<a href="https://cs50\.harvard\.edu/certificates/[^"]+" class="link">'
+    for name in ("CS50x", "CS50P", "CS50W"):
+        assert re.search(certificate + name + "</a>", card), name
+    assert ">QuizLive</a>" not in card
 
 
 class _Replay(HTMLParser):
@@ -364,7 +368,7 @@ def test_header_links_only_to_sections_on_the_page(client: Client) -> None:
     assert anchors == [name for name, _ in services.HEADER_NAV if name in services.HOME_SECTIONS]
     for name in services.HOME_SECTIONS:
         assert f'id="{name}"' in page
-    assert "#experience" not in header  # item 4
+    assert "#experience" in header  # item 4
     assert "#skills" not in header  # item 5
     for gone in ("About", "Résumé", "Contact"):  # ADR-0010 page map
         assert f">{gone}<" not in header

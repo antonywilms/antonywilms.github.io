@@ -155,8 +155,8 @@ Since V.7 item 3 this panel sits right below the hero band, unchanged until V.7 
     [education-cs50-final-projects, education-cs50x, education-cs50p, education-cs50w]
   - Link: "Read about the courses" → `/work/cs50` [ui]
   - Link: "See the code" → `{cs50_repo_url}`, only when the repository is public (D8). [ui]
-  - The course names and years are not repeated here: Background lists them, with certificate
-    links.
+  - The course names and years are not repeated here: the software card in Experience lists
+    them, with certificate links.
 
 ## 4. How I work
 
@@ -178,19 +178,118 @@ Since V.7 item 3 this panel sits right below the hero band, unchanged until V.7 
 - "At Volvo Group, I worked with teams in Sweden and Mexico." [career-volvo]
 - Link: "How this site is built" → `/about#how-this-site-is-built` [ui]
 
-## 5. Background
+## 5. Experience
 
-- `<h2>`: "Background" [ui]
-- Two separate lines: the mechanical career, then software. "Since 2011" belongs to the first line
-  only and never sits in the software line.
-- "Mechanical product development since 2011: X1 Tecnologias (2011–2012), Volvo Group (2012–2014),
-  Electrolux Group (since 2016)." [career-product-development-since-2011, career-x1-internship,
-  career-volvo, career-electrolux]
-- "Software: CS50x (2022) → CS50P (2023) → CS50W (2023) → QuizLive rebuilt (2026)."
-  [education-cs50x, education-cs50p, education-cs50w, quizlive-rebuild]
-  - Each course name links to its certificate (the `evidence.ref` URL of its fact); "QuizLive
-    rebuilt" links to `/work/quizlive`. Years render from the facts. [ui]
-- Link: "More about me" → `/about` [ui]
+Direction C (ADR-0010), V.7 item 4. Replaces "Background". A two-lane timeline, then five cards
+with logo tiles. Two tracks, never merged: "since 2011" belongs to product engineering only, and
+the software lane is dated by course and project. nutriapp (waits for the partner, D7), the 2024
+QR code generator and the Yellow Belt (draft facts) are left out; the section reads whole without
+them.
+
+- Kicker: "Experience" [ui]
+- `<h2>`: "Two tracks, one engineer." [career-product-development-since-2011, career-electrolux,
+  software-writing-code-since-2022]
+  - Kept from the reference. "Engineer" is his job title at Electrolux Group ("Senior Product
+    Development Engineer"); it does not say "software engineer". The two tracks are the two lanes
+    below, and the software fact says they run alongside each other ("alongside his engineering
+    job").
+
+### Timeline
+
+Positions come from the dates of the one fact each segment cites (code, not copy). The years in
+the screen-reader list are read from those dates, never typed here.
+
+- Lane 1: "Product engineering" [career-product-development-since-2011]
+  - Note: "Mechanical · automotive · appliances" [career-product-development-since-2011,
+    career-x1-internship, career-volvo, career-electrolux, career-sectors]
+    - "Mechanical": `career-product-development-since-2011`. "Automotive" and "appliances":
+      `career-sectors` (Volvo Group, Electrolux Group), approved by Antony on 2026-11-24, who
+      chose "appliances" over "fabric care" as the word any reader understands.
+- Lane 2: "Software" [software-writing-code-since-2022]
+  - Note: "Writing code since 2022" [software-writing-code-since-2022]
+- Segments, product lane:
+  - "X1" [career-x1-internship]
+  - "Volvo Group" [career-volvo]
+  - "BME" [education-bme-exchange] — a one-year bar is about 50 px on a desktop, so the word
+    "exchange" does not fit; the bar is pale and dashed (study, not a job), screen readers hear
+    "BME exchange" [education-bme-exchange], and the school card says "exchange".
+  - "Electrolux Group" [career-electrolux], at every width. The bar runs from 2016, when he was an
+    analyst, so it carries no current title (review of item 4); the card gives the titles and
+    says "Analyst until I graduated in 2017".
+- Segments, software lane:
+  - "CS50x" [education-cs50x] — the segment is dated by CS50x alone (2022), so it names that
+    course, not "CS50"; the card lists all three.
+  - "Quiz" [quizlive-origin] — the 2023 prototype, named as in the reference. Not "QuizLive", so it
+    does not read as the 2026 rebuild.
+  - "Tool" [career-electrolux-internal-tools] — not "Tools": with the QR code generator out
+    (draft), one tool is backed. Short, to fit a one-year bar; the card says what it is.
+- After a year, for a period that has not ended: "now" [ui] (screen-reader text, e.g.
+  "Electrolux Group, 2016–now").
+
+### Cards
+
+Each card: dates, role (`<h3>`), organisation, body. Every logo tile has the organisation's name
+as its `alt` text and in text beside it (ADR-0010).
+
+- Electrolux Group
+  - "2016 — now" [career-electrolux] · "Senior Product Development Engineer" [career-electrolux] ·
+    "Electrolux Group · Fabric Care" [career-electrolux]
+  - "Analyst until I graduated in 2017. Now also Global & Regional Domain Manager. I manage the
+    new-product development lifecycle. I lead scope and strategy for global modularization and
+    standardization, and I coordinate engineering changes across multiple plants with
+    Manufacturing, Quality, Purchasing and Design." [career-electrolux, career-electrolux-scope]
+    - The analyst years are said, so "2016 — now" under the senior title does not read as senior
+      since 2016.
+  - Logo alt: "Electrolux Group" [ui]
+- Volvo Group
+  - "2012 — 2014" [career-volvo] · "Product Development Analyst" [career-volvo] · "Volvo Group"
+    [career-volvo]
+  - "I developed and validated repair methods and contributed to design reviews, working with
+    teams in Sweden and Mexico." [career-volvo]
+  - "Before that, 2011–2012: product development intern at X1 Tecnologias. 3D models and technical
+    drawings in Pro/ENGINEER and Creo for assembly fixtures and welded structures."
+    [career-x1-internship]
+    - Full years: the layer refuses "2011–12", whose "12" is in no fact.
+  - Logo alt: "Volvo Group" [ui] — the reference says "Volvo"; the alt is the name in the org line.
+- School (UFPR and BME logos)
+  - "2017 · exchange 2014–2015" [education-ufpr, education-bme-exchange] · "Bachelor's degree in
+    Mechanical Engineering" [education-ufpr] · "Federal University of Paraná (UFPR)"
+    [education-ufpr]
+    - The reference says "B.Sc."; the fact says "Bachelor's degree", so the card does too.
+  - "Graduated in 2017. In 2014–2015 I spent a one-year exchange in mechanical engineering at the
+    Budapest University of Technology and Economics (BME). It was taught in English, on a Science
+    without Borders (CAPES) scholarship." [education-ufpr, education-bme-exchange]
+  - Logo alts: "UFPR" [ui] · "BME" [education-bme-exchange] (the logo waits for the exchange fact)
+- MBA, the navy focus card (FGV logo)
+  - "2026 — now" [education-mba-fgv] · "MBA in Project Management" [education-mba-fgv] ·
+    "FGV · Fundação Getulio Vargas" [education-mba-fgv]
+    - The school's full name is added for readers abroad; it is the name of FGV, not a claim
+      about Antony.
+  - "In progress, until October 2027. It covers the management side of delivery: scope, schedule
+    and cost, risk, agile methods, negotiation, and AI applied to projects." [education-mba-fgv,
+    education-mba-fgv-focus]
+  - Chips, each one subject of the curriculum: "Scope" · "Schedule & cost" · "Risk" · "Agile" ·
+    "AI in projects" [education-mba-fgv-focus]
+  - Logo alt: "FGV" [ui]
+- Software, full width (QuizLive word mark)
+  - Word mark: "QuizLive" [projects.quizlive]
+  - "Writing code since 2022" [software-writing-code-since-2022] (not "2022 — now", which read
+    as a job title held since 2022; review of item 4) · "Full-stack developer"
+    [profile-headline-full-stack] · "Alongside my engineering job"
+    [software-writing-code-since-2022], the fact's own words.
+  - "Three Harvard CS50 certificates: CS50x in 2022, CS50P and CS50W in 2023. Then QuizLive, a live
+    quiz platform for sales-team training. Its first version, in 2023, was a prototype built with
+    a partner. In 2026 I rebuilt it from scratch with WebSockets. The rebuild is my own project,
+    built with Claude Code, an AI coding assistant." [education-cs50x, education-cs50p,
+    education-cs50w, quizlive-what, quizlive-origin, quizlive-rebuild, quizlive-role]
+    - Each course name links to its certificate (the `evidence.ref` URL of its fact); "QuizLive"
+      links to `/work/quizlive`. [ui]
+    - "My own project" is said together with Claude Code, in the words of `quizlive-role`, so it
+      never reads as unassisted work. The partner is not named.
+  - "At my engineering job at Electrolux Group, in 2025–2026, I also built an internal Python tool
+    that automates engineering report preparation." [career-electrolux-internal-tools]
+    - A separate sentence: the tool was built at his job, not independently. Generic (ADR-0010):
+      no tool name, data, file format or figure. "Yellow Belt" waits for its fact.
 
 ## 6. Work with me
 

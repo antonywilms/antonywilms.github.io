@@ -52,6 +52,7 @@ facts:
 
   - id: career-electrolux
     section: career
+    period: {from: 2016, to: now}  # the timeline (V.7 item 4)
     claim: >-
       At Electrolux Group (Fabric Care) since 2016 — analyst until graduating
       in 2017, now Senior Product Development Engineer and Global & Regional
@@ -73,6 +74,7 @@ facts:
 
   - id: career-volvo
     section: career
+    period: {from: 2012, to: 2014}  # the timeline (V.7 item 4)
     claim: >-
       Analyst in Product Development at Volvo Group (2012–2014): developed and
       validated repair methods and contributed to design reviews, working with
@@ -85,6 +87,7 @@ facts:
 
   - id: career-x1-internship
     section: career
+    period: {from: 2011, to: 2012}  # the timeline (V.7 item 4)
     claim: >-
       Product development intern at X1 Tecnologias (2011–2012): 3D models and
       technical drawings in Pro/ENGINEER and Creo for assembly fixtures and
@@ -92,6 +95,15 @@ facts:
     evidence: {type: link, ref: "https://www.linkedin.com/in/antony-wilms/"}
     public: true
     status: approved
+
+  - id: career-sectors
+    section: career
+    claim: >-
+      Product development in the automotive sector at Volvo Group and in home
+      appliances at Electrolux Group.
+    evidence: {type: self, ref: "Confirmed by Antony, 2026-11-24 (timeline lane note)"}
+    public: true
+    status: approved  # by Antony, 2026-11-24 (V.7 item 4)
 
   # Direction C (ADR-0010), proposed on 2026-11-22. Antony approved the
   # headline; the positioning is a draft. In item 3, profile-headline-full-stack
@@ -123,6 +135,7 @@ facts:
   # image or figure from his employer, ever.
   - id: career-electrolux-internal-tools
     section: career
+    period: {from: 2025, to: 2026}  # the timeline (V.7 item 4)
     claim: >-
       2025–2026: built an internal Python tool that automates engineering
       report preparation at Electrolux Group, as his Lean Six Sigma Yellow
@@ -141,6 +154,7 @@ facts:
 
   - id: education-bme-exchange
     section: education
+    period: {from: 2014, to: 2015}  # the timeline (V.7 item 4)
     claim: >-
       One-year exchange in mechanical engineering at the Budapest University of
       Technology and Economics (2014–2015), taught in English, on a Science
@@ -182,6 +196,7 @@ facts:
 
   - id: education-cs50x
     section: education
+    period: {from: 2022, to: 2022}  # the timeline (V.7 item 4)
     claim: >-
       Harvard CS50x — Introduction to Computer Science (2022): ten problem sets,
       eight labs and a final project.
@@ -313,6 +328,7 @@ facts:
   # Direction C (ADR-0010), proposed on 2026-11-22. Drafts until Antony approves.
   - id: software-writing-code-since-2022
     section: skills
+    period: {from: 2022, to: now}  # the timeline (V.7 item 4)
     claim: >-
       Writing code since 2022, alongside his engineering job: CS50 courses,
       then QuizLive, small tools and nutriapp.
@@ -421,6 +437,7 @@ facts:
 
   - id: quizlive-origin
     section: projects
+    period: {from: 2023, to: 2023}  # the timeline (V.7 item 4)
     claim: >-
       The first version (2023) was a prototype built together with a partner,
       both working across the whole app, for a construction company's sales

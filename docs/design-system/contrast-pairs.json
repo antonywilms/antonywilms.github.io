@@ -13,6 +13,9 @@
     ["accent", "canvas", "text", "links on the page"],
     ["accent", "surface", "text", "links in cards"],
     ["accent-strong", "blue-tint", "text", "pill labels"],
+    ["amber-ink", "inset", "ui", "the edge of an amber timeline bar on its track"],
+    ["accent-strong", "inset", "ui", "the edge of a blue timeline bar on its track"],
+    ["accent-strong", "blue-soft", "ui", "the edge of a blue timeline bar on the software band"],
     ["accent-on", "accent", "text", "text on a blue fill"],
     ["amber-ink", "canvas", "text", "amber-family text on the page"],
     ["amber-ink", "surface", "text", "amber-family text in cards"],
@@ -66,6 +69,15 @@
     ["correct-fill", "code-ground", "text", "strings on the code panel"],
     ["amber", "code-ground", "text", "numbers on the code panel"],
     ["sheet-line-dim", "code-ground", "text", "comments and file tabs on the code panel"],
-    ["correct-fill", "navy", "ui", "the availability dot on navy"]
+    ["correct-fill", "navy", "ui", "the availability dot on navy"],
+    ["amber-ink", "amber-pale", "text", "timeline: the exchange bar (BME)"],
+    ["amber-ink", "amber-soft", "text", "timeline: the internship bar (X1)"],
+    ["amber-ink", "amber-mid", "text", "timeline: the Volvo Group bar"],
+    ["amber-on", "amber", "text", "timeline: the Electrolux Group bar"],
+    ["amber-ink", "amber-pale", "ui", "timeline: the exchange bar's dashed edge"],
+    ["accent-strong", "blue-tint", "text", "timeline: the CS50 bar"],
+    ["accent-strong", "blue-soft", "text", "timeline: the Quiz and Tools bars"],
+    ["muted", "surface", "text", "timeline: lane notes and year ticks"],
+    ["on-navy-muted", "navy", "text", "the MBA focus card's dates and body"]
   ]
 }

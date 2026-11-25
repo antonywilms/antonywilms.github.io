@@ -192,28 +192,196 @@ home:
     text: At Volvo Group, I worked with teams in Sweden and Mexico.
     facts: [career-volvo]
 
-  # 5. Background
-  bg_h2: Background
-  bg_career:
-    text: >-
-      Mechanical product development since 2011: X1 Tecnologias (2011–2012),
-      Volvo Group (2012–2014), Electrolux Group (since 2016).
+  # 5. Experience (direction C, ADR-0010). nutriapp, the QR code generator and the
+  # Yellow Belt wait for their facts; the section reads whole without them.
+  exp_label: Experience
+  exp_h2:
+    text: Two tracks, one engineer.
+    facts:
+      - career-product-development-since-2011
+      - career-electrolux
+      - software-writing-code-since-2022
+
+  # Timeline lanes. The code reads lane_software_note's cited fact's dates for the band.
+  lane_product:
+    text: Product engineering
+    facts: [career-product-development-since-2011]
+  lane_product_note:
+    text: Mechanical · automotive · appliances
     facts:
       - career-product-development-since-2011
       - career-x1-internship
       - career-volvo
       - career-electrolux
-  bg_software:
+      - career-sectors
+  lane_software:
+    text: Software
+    facts: [software-writing-code-since-2022]
+  lane_software_note:
+    text: Writing code since 2022
+    facts: [software-writing-code-since-2022]
+
+  # Timeline segments: ONE cited fact each, whose dates place the segment.
+  tl_x1:
+    text: X1
+    facts: [career-x1-internship]
+  tl_volvo:
+    text: Volvo Group
+    facts: [career-volvo]
+  tl_bme:
+    text: BME
+    facts: [education-bme-exchange]
+  tl_bme_spoken:
+    text: BME exchange
+    facts: [education-bme-exchange]
+  tl_electrolux:
+    text: Electrolux Group
+    facts: [career-electrolux]
+  tl_cs50:
+    text: CS50x
+    facts: [education-cs50x]
+  tl_quiz:
+    text: Quiz
+    facts: [quizlive-origin]
+  tl_tools:
+    text: Tool
+    facts: [career-electrolux-internal-tools]
+  tl_now: now
+
+  # Cards
+  card_electrolux_when:
+    text: "2016 — now"
+    facts: [career-electrolux]
+  card_electrolux_role:
+    text: Senior Product Development Engineer
+    facts: [career-electrolux]
+  card_electrolux_org:
+    text: Electrolux Group · Fabric Care
+    facts: [career-electrolux]
+  card_electrolux_body:
     text: >-
-      Software: CS50x (2022) → CS50P (2023) → CS50W (2023) → QuizLive rebuilt
-      (2026).
-    facts: [education-cs50x, education-cs50p, education-cs50w, quizlive-rebuild]
+      Analyst until I graduated in 2017. Now also Global & Regional Domain
+      Manager. I manage the new-product development lifecycle. I lead scope and
+      strategy for global modularization and standardization, and I coordinate
+      engineering changes across multiple plants with Manufacturing, Quality,
+      Purchasing and Design.
+    facts: [career-electrolux, career-electrolux-scope]
+
+  card_volvo_when:
+    text: "2012 — 2014"
+    facts: [career-volvo]
+  card_volvo_role:
+    text: Product Development Analyst
+    facts: [career-volvo]
+  card_volvo_org:
+    text: Volvo Group
+    facts: [career-volvo]
+  card_volvo_body:
+    text: >-
+      I developed and validated repair methods and contributed to design
+      reviews, working with teams in Sweden and Mexico.
+    facts: [career-volvo]
+  card_volvo_x1:
+    text: >-
+      Before that, 2011–2012: product development intern at X1 Tecnologias. 3D
+      models and technical drawings in Pro/ENGINEER and Creo for assembly
+      fixtures and welded structures.
+    facts: [career-x1-internship]
+
+  card_school_when:
+    text: "2017 · exchange 2014–2015"
+    facts: [education-ufpr, education-bme-exchange]
+  card_school_role:
+    text: Bachelor's degree in Mechanical Engineering
+    facts: [education-ufpr]
+  card_school_org:
+    text: Federal University of Paraná (UFPR)
+    facts: [education-ufpr]
+  card_school_body:
+    text: >-
+      Graduated in 2017. In 2014–2015 I spent a one-year exchange in mechanical
+      engineering at the Budapest University of Technology and Economics (BME).
+      It was taught in English, on a Science without Borders (CAPES)
+      scholarship.
+    facts: [education-ufpr, education-bme-exchange]
+
+  card_mba_when:
+    text: "2026 — now"
+    facts: [education-mba-fgv]
+  card_mba_role:
+    text: MBA in Project Management
+    facts: [education-mba-fgv]
+  card_mba_org:
+    text: FGV · Fundação Getulio Vargas
+    facts: [education-mba-fgv]
+  card_mba_body:
+    text: >-
+      In progress, until October 2027. It covers the management side of
+      delivery: scope, schedule and cost, risk, agile methods, negotiation, and
+      AI applied to projects.
+    facts: [education-mba-fgv, education-mba-fgv-focus]
+  card_mba_chip_1:
+    text: Scope
+    facts: [education-mba-fgv-focus]
+  card_mba_chip_2:
+    text: Schedule & cost
+    facts: [education-mba-fgv-focus]
+  card_mba_chip_3:
+    text: Risk
+    facts: [education-mba-fgv-focus]
+  card_mba_chip_4:
+    text: Agile
+    facts: [education-mba-fgv-focus]
+  card_mba_chip_5:
+    text: AI in projects
+    facts: [education-mba-fgv-focus]
+
+  card_software_mark:
+    text: QuizLive
+    facts: [projects.quizlive]
+  card_software_when:
+    text: Writing code since 2022
+    facts: [software-writing-code-since-2022]
+  card_software_role:
+    text: Full-stack developer
+    facts: [profile-headline-full-stack]
+  card_software_org:
+    text: Alongside my engineering job
+    facts: [software-writing-code-since-2022]
+  card_software_body:
+    text: >-
+      Three Harvard CS50 certificates: CS50x in 2022, CS50P and CS50W in 2023.
+      Then QuizLive, a live quiz platform for sales-team training. Its first
+      version, in 2023, was a prototype built with a partner. In 2026 I rebuilt
+      it from scratch with WebSockets. The rebuild is my own project, built
+      with Claude Code, an AI coding assistant.
+    facts:
+      - education-cs50x
+      - education-cs50p
+      - education-cs50w
+      - quizlive-what
+      - quizlive-origin
+      - quizlive-rebuild
+      - quizlive-role
     links:
       CS50x: fact:education-cs50x
       CS50P: fact:education-cs50p
       CS50W: fact:education-cs50w
-      QuizLive rebuilt: page:case_quizlive
-  bg_more: More about me
+      QuizLive: page:case_quizlive
+  card_software_tool:
+    text: >-
+      At my engineering job at Electrolux Group, in 2025–2026, I also built an
+      internal Python tool that automates engineering report preparation.
+    facts: [career-electrolux-internal-tools]
+
+  # Logo alt text: the organisation's name (ADR-0010).
+  alt_electrolux: Electrolux Group
+  alt_volvo: Volvo Group
+  alt_ufpr: UFPR
+  alt_bme:  # the logo says he studied there: it waits for the exchange's fact
+    text: BME
+    facts: [education-bme-exchange]
+  alt_fgv: FGV
 
   # 6. Work with me
   wwm_h2: Work with me

@@ -24,6 +24,8 @@
 @source "../../apps";
 @source not "../../apps/*/tests";
 @source not "../../apps/core/static_build.py";
+/* The timeline bars: apps/core/experience.py computes the grid lines, 1 to 17 (V.7 item 4). */
+@source inline("col-start-{1..17} col-end-{1..17}");
 
 /* ------------------------------------------------------------------------
  * Fonts. Self-hosted subsets of IBM Plex Sans (variable, wght 400-700) and
@@ -170,6 +172,15 @@
   --color-amber: #FFB224;
   --color-amber-on: #1E1300;
   --color-amber-ink: #7A4A00;
+  /*
+   * The experience timeline's lanes: the product engineering lane in amber tints, the software
+   * lane in blue tints (`blue-tint`, `blue-soft`, `accent`). Labels on them are `amber-ink` and
+   * `accent-strong`.
+   */
+  --color-amber-pale: #FFF1D6;
+  --color-amber-soft: #FFE7B8;
+  --color-amber-mid: #FFD27A;
+  --color-blue-soft: #B9CCFF;
   /* The drawing sheet and the code panel (hero, item 3). */
   --color-sheet-line: #9EC1FF;
   --color-sheet-line-dim: #6F92CF;

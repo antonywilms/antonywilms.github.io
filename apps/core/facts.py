@@ -33,8 +33,14 @@ DOCUMENT_KEYS: frozenset[str] = frozenset({"schema_version", "profile", "facts",
 PROFILE_KEYS: frozenset[str] = frozenset(
     {"name", "headline", "location", "timezone", "availability", "status"}
 )
-FACT_KEYS: frozenset[str] = frozenset({"id", "section", "claim", "evidence", "public", "status"})
+FACT_KEYS: frozenset[str] = frozenset(
+    {"id", "section", "claim", "evidence", "public", "status", "period"}
+)
 EVIDENCE_KEYS: frozenset[str] = frozenset({"type", "ref"})
+PERIOD_KEYS: frozenset[str] = frozenset({"from", "to"})
+# "now" ends a period that has not ended; any other end is a year.
+NOW = "now"
+YEARS = range(1990, 2101)
 PROJECT_KEYS: frozenset[str] = frozenset({"slug", "name", "status", "stack", "facts"})
 
 
@@ -49,6 +55,14 @@ class Evidence:
 
 
 @dataclass(frozen=True)
+class Period:
+    """The years a fact covers, for the timeline (ADR-0002 addendum). ``end`` None is "now"."""
+
+    start: int
+    end: int | None
+
+
+@dataclass(frozen=True)
 class Fact:
     id: str
     section: str
@@ -56,6 +70,7 @@ class Fact:
     evidence: Evidence
     public: bool
     status: Status
+    period: Period | None = None
 
     @property
     def is_draft(self) -> bool:
@@ -185,6 +200,34 @@ def _texts(value: Any, where: str) -> list[str]:
     return items
 
 
+def _year(value: Any, where: str) -> int:
+    # `true` is an int in Python, so the type is checked exactly.
+    if type(value) is not int or value not in YEARS:
+        raise FactsError(f"{where}: a year from {YEARS.start} to {YEARS.stop - 1}")
+    return value
+
+
+def _parse_period(raw: Any, claim: str, where: str) -> Period | None:
+    """The fact's years. Each year must be written in the claim, and a running period's claim
+    must say "since <year>", so a bar on the timeline never disagrees with its sentence."""
+    if raw is None:
+        return None
+    raw = _mapping(raw, f"{where} period")
+    _reject_unknown_keys(raw, PERIOD_KEYS, f"{where} period")
+    start = _year(raw.get("from"), f"{where} period 'from'")
+    end_raw = raw.get("to")
+    end = None if end_raw == NOW else _year(end_raw, f"{where} period 'to' (or 'now')")
+    if end is not None and end < start:
+        raise FactsError(f"{where}: period ends before it starts")
+    for year in (start, end):
+        # A whole year, never digits inside a longer number.
+        if year is not None and not re.search(rf"(?<!\d){year}(?!\d)", claim):
+            raise FactsError(f"{where}: period year {year} is not in the claim")
+    if end is None and not re.search(rf"\bsince {start}(?!\d)", claim, re.IGNORECASE):
+        raise FactsError(f"{where}: a period to 'now' needs a claim that says 'since {start}'")
+    return Period(start=start, end=end)
+
+
 def _parse_fact(raw: Any) -> Fact:
     raw = _mapping(raw, "fact")
     fact_id = _text(raw, "id", "fact")
@@ -220,6 +263,7 @@ def _parse_fact(raw: Any) -> Fact:
         evidence=evidence,
         public=public,
         status=_parse_status(raw.get("status"), where),
+        period=_parse_period(raw.get("period"), claim, where),
     )
 
 

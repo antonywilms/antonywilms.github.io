@@ -24,6 +24,18 @@ Production renders only `public` and `approved` facts. Development shows drafts 
 - **Database models edited in the admin** — convenient, but loses version history and review in pull requests, and the AI assistant would need its own copy.
 - **Markdown files per page** — easy to write, impossible to validate claim by claim.
 
+## Addendum: dates for the timeline (V.7 item 4, 2026-11-24)
+
+The experience timeline (ADR-0010) places each bar from fact dates, so a fact may carry an
+optional `period: {from: YYYY, to: YYYY | now}`. The loader refuses a period whose years are not
+written in the claim as whole numbers, a period to `now` whose claim does not say "since <from>",
+one that ends before it starts, and anything but whole years: the bar can
+never say something the sentence does not. Years are the precision the facts have, so a bar runs
+from the start of its first year to the start of its last (a single year fills its year; "now"
+runs to the end of the track), and `apps/core/experience.py` refuses two bars that overlap in one
+lane. Parsing the years out of the claim was rejected: a claim can name several years for
+different things.
+
 ## Consequences
 
 - Copy changes go through Git and the `fact-checker` reviewer.
