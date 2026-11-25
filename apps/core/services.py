@@ -11,7 +11,7 @@ from zoneinfo import ZoneInfo
 from django.conf import settings
 from django.urls import NoReverseMatch, reverse
 
-from . import drawing_sheet
+from . import drawing_sheet, experience
 from .availability import parse_availability
 from .facts import FactBook
 from .page_copy import CopyBook, Rendered, Renderer, evidence_href
@@ -64,7 +64,7 @@ HEADER_NAV: tuple[tuple[str, str], ...] = (
 )
 # The ids of the sections templates/core/home.html renders. Experience arrives in V.7 item 4,
 # Skills in item 5; a test checks every id here is on the rendered page.
-HOME_SECTIONS: frozenset[str] = frozenset({"work"})
+HOME_SECTIONS: frozenset[str] = frozenset({"work", "experience"})
 
 
 def header_nav(
@@ -230,6 +230,8 @@ def home_context(book: FactBook, copy: CopyBook, *, show_drafts: bool) -> dict[s
         "replay": replay,
         "sheet": sheet_context(c, render.group(copy, "shared")),
         "stats": hero_stats(c),
+        "timeline": experience.timeline(c, copy.group("home"), book),
+        "mba_chips": [c[key] for i in range(1, 6) if (key := f"card_mba_chip_{i}") in c],
     }
 
 

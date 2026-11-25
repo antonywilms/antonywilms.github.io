@@ -58,7 +58,7 @@ Plan, rules, strategy and research: [docs/visual-identity-plan.md](docs/visual-i
   - [x] Item 1 — Direction C recorded: ADR-0010, the handoff and reference in `docs/design/direction-c/`, the new facts merged (three approved, five drafts), provisional logos in `static/img/logos/` (the static build refuses them and fails closed on an unreadable registry)
   - [x] Item 2 — Tokens and base components: colours, radii, shadows, pills, chips, logo tile, card, navy band with the grid, stats strip; contrast measured; `docs/design-system.md` rewritten; the V.5/V.6 prototypes frozen
   - [x] Item 3 — Hero and the drawing sheet: the CSS-only loop in a size container, the CSS-only pause toggle (a checkbox, no JavaScript), reduced motion
-  - [ ] Item 4 — Experience: the two-lane timeline from fact dates and the cards with logos; the MBA focus card
+  - [x] Item 4 — Experience: the two-lane timeline from fact dates and the cards with logos; the MBA focus card
   - [ ] Item 5 — Skills, contact and footer
   - [ ] Item 6 — Selected work with the two replays: QuizLive first (part 1b's engine), nutriapp after the partner agrees (D7)
   - [ ] Item 7 — Responsive QA at 360/390/768/1040/1440, axe, Lighthouse, `build_static` and the CSP `<meta>`; then `/resume` and the QuizLive case study

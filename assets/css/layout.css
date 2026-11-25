@@ -724,6 +724,297 @@
     padding-top: calc(var(--spacing) * 12);
   }
 
+  /* ------------------------------------------------------------------ experience */
+
+  /*
+   * Experience (V.7 item 4, ADR-0010): a kicker, the heading, the two-lane timeline in one white
+   * panel, then the cards. Mobile-first: one column of cards, lane names above their tracks and
+   * only the Electrolux bar labelled; the labels come back from the desktop step.
+   */
+  .exp {
+    display: grid;
+    gap: calc(var(--spacing) * 6);
+    border-top: var(--rule) solid var(--color-line-strong);
+    padding-block: calc(var(--spacing) * 12) calc(var(--spacing) * 16);
+  }
+
+  .exp-label {
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  .exp-heading {
+    margin-top: calc(var(--spacing) * -4);
+    color: var(--color-ink);
+    font-size: var(--text-3xl);
+    line-height: var(--text-3xl--line-height);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--tracking-display);
+  }
+
+  /*
+   * The timeline. Each track is a 16-column grid, a column a year from 2011 to 2026; the bars,
+   * the band and the ticks take their columns from col-start-* and col-end-* classes computed in
+   * apps/core/experience.py.
+   */
+  .timeline {
+    display: grid;
+    gap: calc(var(--spacing) * 4);
+    padding: calc(var(--spacing) * 5);
+    border: var(--rule) solid var(--color-line);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-surface);
+  }
+
+  .tl-lane {
+    display: grid;
+    gap: calc(var(--spacing) * 2);
+  }
+
+  .tl-lane-name {
+    color: var(--color-ink);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .tl-lane-note {
+    display: block;
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: var(--font-weight-normal);
+  }
+
+  .tl-track,
+  .tl-bars,
+  .tl-ticks {
+    display: grid;
+    grid-template-columns: repeat(16, minmax(0, 1fr));
+  }
+
+  /* The bars and the ticks share one grid: the same gap, so each year sits on its line. */
+  .tl-bars,
+  .tl-ticks {
+    column-gap: 2px;
+  }
+
+  .tl-track {
+    height: calc(var(--spacing) * 12);
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 1);
+    border-radius: var(--radius-tile);
+    background-color: var(--color-inset);
+  }
+
+  /* Behind the software bars: the years the lane covers, as a thin band. */
+  .tl-band {
+    grid-row: 1;
+    align-self: center;
+    height: calc(var(--spacing) * 2);
+    border-radius: var(--radius-pill);
+    background-image: linear-gradient(90deg, var(--color-blue-tint), var(--color-blue-soft));
+  }
+
+  .tl-bars {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tl-seg {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    overflow: hidden;
+    padding-inline: calc(var(--spacing) * 1);
+    /* The edge, not the pale fill, shows the years when the label is hidden (WCAG 1.4.11). */
+    border: var(--rule) solid var(--color-amber-ink);
+    border-radius: var(--radius-mark);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: var(--font-weight-semibold);
+    white-space: nowrap;
+  }
+
+  .tl-seg-x1 { background-color: var(--color-amber-soft); color: var(--color-amber-ink); }
+  .tl-seg-volvo { background-color: var(--color-amber-mid); color: var(--color-amber-ink); }
+  .tl-seg-electrolux { background-color: var(--color-amber); color: var(--color-amber-on); }
+  .tl-seg-cs50,
+  .tl-seg-quiz,
+  .tl-seg-tools { border-color: var(--color-accent-strong); color: var(--color-accent-strong); }
+  .tl-seg-cs50 { background-color: var(--color-blue-tint); }
+  .tl-seg-quiz,
+  .tl-seg-tools { background-color: var(--color-blue-soft); }
+
+  /* The exchange year was study, not a job: a pale bar with a dashed edge. */
+  .tl-seg-bme {
+    border-style: dashed;
+    background-color: var(--color-amber-pale);
+    color: var(--color-amber-ink);
+  }
+
+  /* On a phone a year is about 20 px: the bars keep their words for screen readers only. */
+  .tl-seg-label:not(.tl-seg-label-always) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* The Electrolux bar is ten years wide: its name fits at every width. */
+  .tl-seg-label-always {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tl-ticks {
+    margin: 0;
+    /* The track's inline padding, so each year sits on its column's start line. */
+    padding-inline: calc(var(--spacing) * 1);
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    white-space: nowrap;
+  }
+
+  .exp-cards {
+    display: grid;
+    gap: calc(var(--spacing) * 4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .exp-card > .logo-tile {
+    margin-bottom: calc(var(--spacing) * 2);
+  }
+
+  .exp-when {
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+  }
+
+  .exp-role {
+    font-size: var(--text-lg);
+    line-height: var(--text-lg--line-height);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .exp-org {
+    color: var(--color-accent);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .card-focus .exp-org {
+    color: var(--color-amber);
+  }
+
+  .exp-body {
+    color: var(--color-muted);
+  }
+
+  /*
+   * Links inside the text: at least a 44 px tall hit area without moving a line (ADR-0010). An
+   * inline box is at least 1em tall, so this padding takes it to 44 px or more.
+   */
+  .exp-body a {
+    padding-block: calc((var(--spacing-tap) - 1em) / 2);
+  }
+
+  .exp-chips {
+    margin: calc(var(--spacing) * 2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Two logos in one tile (UFPR and BME), split by a hairline. */
+  .logo-tile-rule {
+    align-self: stretch;
+    width: var(--rule);
+    margin-block: calc(var(--spacing) * 3);
+    background-color: var(--color-line);
+  }
+
+  /* A project with no logo file: its name set as a word mark. */
+  .logo-tile-word {
+    color: var(--color-ink);
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--tracking-heading);
+  }
+
+  @media (min-width: 37.5rem) {
+    .exp-heading {
+      font-size: var(--text-4xl);
+      line-height: var(--text-4xl--line-height);
+    }
+
+    .timeline {
+      padding: calc(var(--spacing) * 8);
+    }
+
+    .tl-lane {
+      grid-template-columns: 9.5rem minmax(0, 1fr);
+      align-items: center;
+      gap: calc(var(--spacing) * 4);
+    }
+
+    .tl-ticks {
+      margin-left: calc(9.5rem + var(--spacing) * 4);
+    }
+  }
+
+  /* From the desktop step a year is about 50 px: every bar shows its label. */
+  @media (min-width: 65rem) {
+    .tl-track {
+      height: calc(var(--spacing) * 16);
+      padding-block: calc(var(--spacing) * 2.5);
+    }
+
+    .tl-seg-label:not(.tl-seg-label-always) {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: hidden;
+      clip-path: none;
+      text-overflow: ellipsis;
+    }
+
+    .exp-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .exp-card-wide {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* High-contrast mode drops the fills: the edges carry the bars and the band. */
+  @media (forced-colors: active) {
+    /* Only the colour: the exchange keeps its dashed edge. */
+    .tl-seg {
+      border-color: CanvasText;
+    }
+
+    .tl-band {
+      border: var(--rule) solid CanvasText;
+    }
+  }
+
   /* ------------------------------------------------------------------ sections */
 
   .sec {

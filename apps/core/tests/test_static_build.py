@@ -14,6 +14,7 @@ import html
 import io
 import os
 import re
+import shutil
 import subprocess  # nosec B404  # fixed argument lists, no user input
 import sys
 from dataclasses import dataclass
@@ -1063,7 +1064,9 @@ def test_the_real_home_publishes_working_links_and_anchors(env: BuildEnv, settin
     """The real facts and copy: every in-page link has its target in the page it points to."""
     settings.FACTS_FILE = ROOT / "content" / "facts.yaml"
     settings.COPY_DIR = ROOT / "content" / "copy"
-    build(env)
+    # The experience cards show the real logos; they are provisional until launch (README).
+    shutil.copytree(ROOT / "static" / "img" / "logos", env.src / "img" / "logos")
+    build(env, allow_provisional=True)
     home = (env.out / "index.html").read_text(encoding="utf-8")
     home_ids = set(re.findall(r'\sid="([^"]+)"', home))
     for name in ("index.html", "404.html"):
@@ -1074,4 +1077,5 @@ def test_the_real_home_publishes_working_links_and_anchors(env: BuildEnv, settin
         for fragment in re.findall(r'href="#([^"]+)"', page):
             assert f'id="{fragment}"' in page, f"{name}: #{fragment} has no target"
     assert 'href="/#work"' in home
-    assert 'href="/#experience"' not in home  # no section yet (V.7 item 4)
+    assert 'href="/#experience"' in home  # the section arrived in V.7 item 4
+    assert 'href="/#skills"' not in home  # no section yet (V.7 item 5)

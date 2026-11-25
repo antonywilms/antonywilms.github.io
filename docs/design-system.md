@@ -77,6 +77,8 @@ band gives the page its dark moments. Every value is hex, the reference's notati
 | `amber` | `#FFB224` | The brand accent on navy: the amber button, eyebrows, the H1 accent; the engineering lane |
 | `amber-on` | `#1E1300` | Text on amber |
 | `amber-ink` | `#7A4A00` | Amber-family text on paper |
+| `amber-pale`, `amber-soft`, `amber-mid` | `#FFF1D6`, `#FFE7B8`, `#FFD27A` | The product engineering lane's bars on the timeline (exchange, internship, Volvo Group); `amber-ink` labels them |
+| `blue-soft` | `#B9CCFF` | The software lane's bars and band on the timeline, with `blue-tint`; `accent-strong` labels them |
 | `sheet-line` | `#9EC1FF` | Drawing strokes and dimension text on the sheet; code on the code panel |
 | `sheet-line-dim` | `#6F92CF` | Secondary drawing strokes |
 | `code-ground` | `#07142A` | The code panel |
@@ -389,6 +391,18 @@ Direction C components (item 2):
 | `card`, `card card-focus` | White card, `line` edge, 26 px radius; the navy focus card turns the focus ring amber |
 | `band` | The navy band with the two-scale blueprint grid (96 and 24 px lines) on a panning `::before`, 48 px bottom radius, amber focus ring. The header is a 96 px band, so it hands the same grid to the hero without a seam |
 | `stats`, `stats-value`, `stats-label` | One rounded panel of four cells with hairline dividers: 2 × 2 on phones, four across from `desktop:` |
+
+Experience (item 4, in `layout.css`): `timeline` is one white panel of lanes; each `tl-track` is a
+16-column grid, a column a year from 2011 to 2026, and a bar (`tl-seg tl-seg-<tone>`) takes its
+columns from `col-start-*` / `col-end-*` classes that `apps/core/experience.py` computes from the
+facts' `period` (`input.css` generates all 34 with `@source inline`). Labels show from the desktop
+step; below it each bar keeps its words and years for screen readers only, except the Electrolux
+bar (`tl-seg-label-always`), wide enough for "Electrolux Group" on a phone. Each bar has a 1 px
+edge in its tone's ink (`amber-ink` or `accent-strong`, dashed for the exchange), which carries the
+years at 3:1 when the pale fill and the label do not; in forced-colors mode the edges are
+`CanvasText`. Each lane's list is named by its lane (`aria-labelledby`). The cards are `card`
+(`card card-focus` for the MBA) with a `logo-tile`; two logos in one tile are split by
+`logo-tile-rule`, and a project with no logo file shows its name as `logo-tile-word`.
 
 Carried over until the items that rebuild them: `skip-link`, `wordmark`, `link`, `link-tap`,
 `draft-badge`, `state-label`, `panel`, `outcome-*`, `readout`, `annotation`, `figure-*`,

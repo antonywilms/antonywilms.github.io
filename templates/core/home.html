@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% comment %} Home (docs/copy/home.md): direction C (ADR-0010) from the hero down to V.7 item 3; the
-   sections below the proof panel are still the combined direction of ADR-0006. Every word comes from
+{% comment %} Home (docs/copy/home.md): direction C (ADR-0010) for the hero (V.7 item 3) and Experience
+   (item 4); the other sections below the proof panel are still the combined direction of ADR-0006. Every word comes from
    content/copy/home.yaml or site.yaml through apps.core.page_copy, which drops a sentence whose
    facts may not be shown; each block below renders only what is left. {% endcomment %}
 {% load static %}
@@ -122,16 +122,63 @@
 </section>
 {% endpartialdef %}
 
-{% partialdef background %}
-<section class="sec sec-background" id="background" aria-labelledby="background-heading">
-  <h2 class="sec-heading" id="background-heading">{{ c.bg_h2 }}</h2>
-  <div class="sec-body">
-    <ul class="ruled-list" role="list">
-      {% if c.bg_career %}<li>{{ c.bg_career }}</li>{% endif %}
-      {% if c.bg_software %}<li>{{ c.bg_software }}</li>{% endif %}
-    </ul>
-    <p class="sec-link">{% include "components/action.html" with target=links.about text=c.bg_more kind="link link-tap" %}</p>
+{% partialdef experience %}
+{% comment %} Experience (home.md section 5; ADR-0010): two lanes placed from the facts' years by
+   apps/core/experience.py, then one card per role or school. Each lane is a list a screen reader
+   reads with its years; the bars, the band and the ticks are drawing. Logos are lazy: they sit
+   far below the fold. {% endcomment %}
+<section class="exp" id="experience" aria-labelledby="experience-heading">
+  {% if c.exp_label %}<p class="exp-label">{{ c.exp_label }}</p>{% endif %}
+  <h2 class="exp-heading" id="experience-heading">{% if c.exp_h2 %}{{ c.exp_h2 }}{% else %}{{ c.exp_label }}{% endif %}</h2>
+  {% if timeline %}
+  <div class="timeline">
+    {% for lane in timeline.lanes %}
+    <div class="tl-lane">
+      <p class="tl-lane-name"><span id="tl-lane-{{ forloop.counter }}">{{ lane.name }}</span>{% if lane.note %}<span class="tl-lane-note">{{ lane.note }}</span>{% endif %}</p>
+      <div class="tl-track">
+        {% if lane.band %}<span class="tl-band col-start-{{ lane.band.start }} col-end-{{ lane.band.end }}" aria-hidden="true"></span>{% endif %}
+        <ol class="tl-bars" role="list" aria-labelledby="tl-lane-{{ forloop.counter }}">
+          {% for seg in lane.segments %}<li class="tl-seg tl-seg-{{ seg.tone }} col-start-{{ seg.span.start }} col-end-{{ seg.span.end }}"><span class="tl-seg-label{% if seg.always %} tl-seg-label-always{% endif %}">{% if seg.spoken %}<span aria-hidden="true">{{ seg.label }}</span><span class="sr-only">{{ seg.spoken }}</span>{% else %}{{ seg.label }}{% endif %}<span class="sr-only">, {{ seg.span.years }}</span></span></li>{% endfor %}
+        </ol>
+      </div>
+    </div>
+    {% endfor %}
+    <p class="tl-ticks" aria-hidden="true">{% for year, column in timeline.ticks %}<span class="col-start-{{ column }}">{{ year }}</span>{% endfor %}</p>
   </div>
+  {% endif %}
+  <ul class="exp-cards" role="list">
+    {% if c.card_electrolux_role %}
+    <li class="card exp-card">
+      <span class="logo-tile"><img src="{% static 'img/logos/electrolux-group.png' %}" width="480" height="132" alt="{{ c.alt_electrolux.plain }}" loading="lazy" decoding="async"></span>
+      {% include "core/exp-card-text.html" with when=c.card_electrolux_when role=c.card_electrolux_role org=c.card_electrolux_org body=c.card_electrolux_body %}
+    </li>
+    {% endif %}
+    {% if c.card_volvo_role %}
+    <li class="card exp-card">
+      <span class="logo-tile"><img src="{% static 'img/logos/volvo.svg' %}" width="612" height="86" alt="{{ c.alt_volvo.plain }}" loading="lazy" decoding="async"></span>
+      {% include "core/exp-card-text.html" with when=c.card_volvo_when role=c.card_volvo_role org=c.card_volvo_org body=c.card_volvo_body more=c.card_volvo_x1 %}
+    </li>
+    {% endif %}
+    {% if c.card_school_role %}
+    <li class="card exp-card">
+      <span class="logo-tile"><img src="{% static 'img/logos/ufpr.png' %}" width="533" height="348" alt="{{ c.alt_ufpr.plain }}" loading="lazy" decoding="async">{% if c.alt_bme %}<span class="logo-tile-rule" aria-hidden="true"></span><img src="{% static 'img/logos/bme.png' %}" width="480" height="128" alt="{{ c.alt_bme.plain }}" loading="lazy" decoding="async">{% endif %}</span>
+      {% include "core/exp-card-text.html" with when=c.card_school_when role=c.card_school_role org=c.card_school_org body=c.card_school_body %}
+    </li>
+    {% endif %}
+    {% if c.card_mba_role %}
+    <li class="card card-focus exp-card">
+      <span class="logo-tile"><img src="{% static 'img/logos/fgv.png' %}" width="846" height="152" alt="{{ c.alt_fgv.plain }}" loading="lazy" decoding="async"></span>
+      {% include "core/exp-card-text.html" with when=c.card_mba_when role=c.card_mba_role org=c.card_mba_org body=c.card_mba_body %}
+      {% if mba_chips %}<ul class="stack exp-chips" role="list">{% for chip in mba_chips %}<li class="chip chip-on-navy">{{ chip }}</li>{% endfor %}</ul>{% endif %}
+    </li>
+    {% endif %}
+    {% if c.card_software_role %}
+    <li class="card exp-card exp-card-wide">
+      {% if c.card_software_mark %}<span class="logo-tile"><span class="logo-tile-word">{{ c.card_software_mark }}</span></span>{% endif %}
+      {% include "core/exp-card-text.html" with when=c.card_software_when role=c.card_software_role org=c.card_software_org body=c.card_software_body more=c.card_software_tool %}
+    </li>
+    {% endif %}
+  </ul>
 </section>
 {% endpartialdef %}
 
@@ -156,6 +203,6 @@
   {% if replay %}<div class="home-proof">{% partial panel %}</div>{% endif %}
   {% partial work %}
   {% partial how %}
-  {% partial background %}
+  {% partial experience %}
   {% partial work-with-me %}
 {% endblock %}
