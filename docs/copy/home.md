@@ -291,20 +291,74 @@ as its `alt` text and in text beside it (ADR-0010).
     - A separate sentence: the tool was built at his job, not independently. Generic (ADR-0010):
       no tool name, data, file format or figure. "Yellow Belt" waits for its fact.
 
-## 6. Work with me
+## 6. Skills
 
-- `<h2>`: "Work with me" [ui]
-- "I am available for remote contract work in Python and Django." [profile.availability, profile.headline]
-- "Tell me about the project, the stack, and the hours you need." [ui]
-- Actions: "Email me" → `mailto:{contact_email}` · "Book a call" → `{booking_url}` · "Download my
-  résumé (PDF)" → `/resume.pdf` [ui]
+Direction C (ADR-0010), V.7 item 5. Four cards with chips. Every chip comes from a `skills-*`
+fact: split on " · ", each part is in the claim of the fact it cites (a test checks it). No skill
+bars, no years per skill. Card names are labels [ui]: a card shows while one of its chips may
+be shown, so one draft language leaves the other two (review of item 5, round 2).
 
-## 7. Footer
+- Kicker: "Skills" [ui]
+- `<h2>`: "What I build with." [ui] — a label, so one card's draft fact hides that card, never
+  the section (review of item 5); the chips carry the claims.
+  - Kept from the reference. The languages card is not a tool, but the heading reads as the
+    section's title, and the card says what it is.
+- Card "Back end" [ui]
+  - Chips: "Python" · "Django" · "Channels" · "PostgreSQL" · "Celery" · "Redis" [skills-backend] ·
+    "pytest" [skills-tooling]
+  - "Channels" is "Django Channels" in the fact; the card sits under "Django", so the short name
+    keeps the chip on one line at 360 px.
+  - SQLite and Flask (coursework) are in the fact and left off to keep the card short, as in the
+    reference; Work names Flask. pytest joins this card; Git and GitHub stay out (Antony,
+    2026-11-24).
+- Card "Front end" [ui]
+  - Chips: "HTML" · "CSS" · "Tailwind CSS" · "JavaScript" · "Alpine.js" [skills-frontend]
+  - No HTMX: no repository uses it yet (comment on `skills-frontend`).
+- Card "AI" [ui]
+  - Chip: "OpenAI API" [skills-ai]
+  - Nothing else. No "Claude Code" chip: it is shown by the code and the "How I work" section
+    (Antony, 2026-11-24). No "Transcript → form": it is nutriapp's, and its fact is a draft.
+- Card "Languages" [ui]
+  - Chips: "English · full professional" [skills-language-english] · "Portuguese · native"
+    [skills-language-portuguese] · "Spanish · limited working" [skills-language-spanish]
+  - "Proficiency" is dropped from the chips to keep them short; the levels are the facts' own
+    words. German stays off (ADR-0010).
+
+## 7. Contact
+
+Navy panel with the blueprint grid, no motion. The clock hours are shown here and nowhere else on
+Home (D11, ADR-0010).
+
+- Kicker: "Contact" [ui]
+- `<h2>`: "Hand me the spec. I'll ship the software." [software-full-stack-spec-to-product]
+  - The reference's words, chosen by Antony on 2026-11-25 over "I'll build a working
+    application.". It is an offer in the future tense, not a status: plan section 6.6 bans
+    "shipped" as a word about existing software, and no sentence here says any has shipped.
+- "I'm available for remote contract work Monday to Friday, {weekday_hours}, and Saturdays,
+  {saturday_hours}, Brasília time ({utc_offset}), up to {weekly_hours} hours a week. Tell me what
+  you are building." [profile.availability]
+  - Every value is read from `profile.availability` when the page renders: "18:00–00:00",
+    "07:00–12:00", "UTC-3", "25". None is typed (ADR-0009).
+  - Clock hours, not "weekday evenings and Saturday mornings in Brazil" (the reference): D11 asks
+    for the hours a client can plan around.
+- Actions: "Email me" → `mailto:{contact_email}` (dashed, with "(not available yet)" for screen
+  readers, until the address exists) · "LinkedIn" → `{linkedin_url}` · "Résumé PDF"
+  → `/resume.pdf` (dashed until item 7) [ui]
+  - "Résumé PDF", the reference's shorter label (Antony, 2026-11-25), so the three pills fit on a
+    phone; it replaces "Download my résumé (PDF)" in the shared copy.
+  - "Book a call" leaves Home (Antony, 2026-11-24); the booking setting stays for later.
+
+## 8. Footer
+
+One line (AC-5).
 
 - "© {current_year} Antony Wilms" [profile.name]
-- "How this site is built" → `/about#how-this-site-is-built` [ui]
-- "Source code" → `{repo_url}` — renders only when the repository is public (D8). [ui]
-- "Last deploy: {deploy_date}" — from the build artifact, never typed. [ui]
+- "Built with Django, published as a static site" [ui] — about the site, not about Antony
+  (ADR-0001, ADR-0008).
+- "Source on GitHub" → `{repo_url}` — renders only when the repository is public (D8). [ui]
+- "Last deploy: {deploy_date}" — only in the static build, from the build artifact, never typed.
+  [ui]
+- "How this site is built" leaves the footer; the "How I work" section keeps the link.
 
 ## Synthetic replay content (invented — not real QuizLive data)
 

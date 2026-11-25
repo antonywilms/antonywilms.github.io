@@ -39,12 +39,16 @@ PROFILE_FIELDS: frozenset[str] = frozenset({"name", "headline", "location", "ava
 PROJECT_FIELDS: frozenset[str] = frozenset({"name", "status"})
 ENTRY_KEYS: frozenset[str] = frozenset({"text", "facts", "links", "verbatim"})
 # Placeholders a sentence may name; services fill them when the page renders.
-PLACEHOLDERS: frozenset[str] = frozenset({"weekly_hours", "utc_offset", "location", "current_year"})
+PLACEHOLDERS: frozenset[str] = frozenset(
+    {"weekly_hours", "utc_offset", "weekday_hours", "saturday_hours", "location", "current_year"}
+)
 PLACEHOLDER = re.compile(r"\{([a-z][a-z0-9_]*)\}")
 # The fact each placeholder is read from: a sentence that names one must cite it.
 PLACEHOLDER_FACTS: Mapping[str, str] = {
     "weekly_hours": "profile.availability",
     "utc_offset": "profile.availability",
+    "weekday_hours": "profile.availability",
+    "saturday_hours": "profile.availability",
     "location": "profile.location",
 }
 # A whole number of two or more digits; "20" is not backed by "2011" (prototype rule 2).

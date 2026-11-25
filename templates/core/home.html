@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% comment %} Home (docs/copy/home.md): direction C (ADR-0010) for the hero (V.7 item 3) and Experience
-   (item 4); the other sections below the proof panel are still the combined direction of ADR-0006. Every word comes from
+{% comment %} Home (docs/copy/home.md): direction C (ADR-0010) for the hero (V.7 item 3), Experience
+   (item 4), Skills, Contact and the footer (item 5); the other sections below the proof panel are still the combined direction of ADR-0006. Every word comes from
    content/copy/home.yaml or site.yaml through apps.core.page_copy, which drops a sentence whose
    facts may not be shown; each block below renders only what is left. {% endcomment %}
 {% load static %}
@@ -182,16 +182,29 @@
 </section>
 {% endpartialdef %}
 
-{% partialdef work-with-me %}
-<section class="sec sec-wwm" id="work-with-me" aria-labelledby="wwm-heading">
-  <h2 class="sec-heading" id="wwm-heading">{{ c.wwm_h2 }}</h2>
-  <div class="sec-body">
-    {% if c.wwm_intro %}<p class="wwm-intro">{{ c.wwm_intro }}</p>{% endif %}
-    {% if c.wwm_send %}<p>{{ c.wwm_send }}</p>{% endif %}
+{% partialdef skills %}
+<section class="skills" id="skills" aria-labelledby="skills-heading">
+  <p class="exp-label">{{ c.skills_label }}</p>
+  <h2 class="exp-heading" id="skills-heading">{{ c.skills_h2 }}</h2>
+  <ul class="skills-cards" role="list">
+    {% for card in skills %}<li class="card skills-card">
+      <h3 class="skills-name">{{ card.name }}</h3>
+      <ul class="stack skills-chips" role="list">{% for chip in card.chips %}<li class="chip">{{ chip }}</li>{% endfor %}</ul>
+    </li>{% endfor %}
+  </ul>
+</section>
+{% endpartialdef %}
+
+{% partialdef contact %}
+<section class="contact" id="contact" aria-labelledby="contact-heading">
+  <div class="band band-still contact-panel">
+    {% if c.contact_label %}<p class="contact-label">{{ c.contact_label }}</p>{% endif %}
+    <h2 class="contact-heading" id="contact-heading">{{ c.contact_h2 }}</h2>
+    {% if c.contact_body %}<p class="contact-body">{{ c.contact_body }}</p>{% endif %}
     <ul class="action-row" role="list">
-      <li>{% include "components/action.html" with target=links.email text=shared.email_me kind="btn btn-primary" %}</li>
-      <li>{% include "components/action.html" with target=links.booking text=shared.book_call kind="btn btn-secondary" %}</li>
-      <li>{% include "components/action.html" with target=links.resume_pdf text=shared.resume_pdf kind="link link-tap" %}</li>
+      <li>{% include "components/action.html" with target=links.email text=shared.email_me kind="btn btn-amber" %}</li>
+      <li>{% include "components/action.html" with target=links.linkedin text=c.contact_linkedin kind="btn btn-outline-on-navy" %}</li>
+      <li>{% include "components/action.html" with target=links.resume_pdf text=shared.resume_pdf kind="btn btn-outline-on-navy" %}</li>
     </ul>
   </div>
 </section>
@@ -204,5 +217,6 @@
   {% partial work %}
   {% partial how %}
   {% partial experience %}
-  {% partial work-with-me %}
+  {% if "skills" in sections %}{% partial skills %}{% endif %}
+  {% if "contact" in sections %}{% partial contact %}{% endif %}
 {% endblock %}

@@ -14,16 +14,17 @@ shared:
   nav_experience: Experience
   nav_skills: Skills
   email_me: Email me
-  book_call: Book a call
   how_built: How this site is built
-  resume_pdf: Download my résumé (PDF)
+  resume_pdf: Résumé PDF
   footer_copyright:
     text: "© {current_year} Antony Wilms"
     facts: [profile.name]
-  # "Last deploy: {deploy_date}" (home.md) as a title-block cell: the label here, the date
-  # from the build (settings.DEPLOY_DATE), never typed.
+  footer_built: Built with Django, published as a static site
+  # Renders only once the repository is public (D8).
+  source_on_github: Source on GitHub
+  # "Last deploy: {deploy_date}" (home.md): the label here, the date from the build
+  # (settings.DEPLOY_DATE), never typed.
   footer_deploy: Last deploy
-  source_code: Source code
 
 # Labels that make no claim and are not in the page scripts. They may cite no fact and hold
 # no digit (numbers come from facts or from the replay).
@@ -33,8 +34,6 @@ interface:
     stack: Stack
     placeholder: "(not available yet)"
     draft: draft
-    site_cell: Site
-    built_cell: Colophon
   replay:
     question: Question
     of_total: "{n} of {total}"

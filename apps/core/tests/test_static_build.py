@@ -1078,4 +1078,4 @@ def test_the_real_home_publishes_working_links_and_anchors(env: BuildEnv, settin
             assert f'id="{fragment}"' in page, f"{name}: #{fragment} has no target"
     assert 'href="/#work"' in home
     assert 'href="/#experience"' in home  # the section arrived in V.7 item 4
-    assert 'href="/#skills"' not in home  # no section yet (V.7 item 5)
+    assert 'href="/#skills"' in home  # the section arrived in V.7 item 5

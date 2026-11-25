@@ -383,12 +383,87 @@ home:
     facts: [education-bme-exchange]
   alt_fgv: FGV
 
-  # 6. Work with me
-  wwm_h2: Work with me
-  wwm_intro:
-    text: I am available for remote contract work in Python and Django.
-    facts: [profile.availability, profile.headline]
-  wwm_send: Tell me about the project, the stack, and the hours you need.
+  # 6. Skills (direction C, ADR-0010). Each chip cites the fact whose claim holds its
+  # words; split on " · ", every part is in that claim (a test checks it). Card names
+  # cite their card's facts, like the timeline lanes, so a card never outlives them.
+  skills_label: Skills
+  # A label, not a claim: the section stays while any card may be shown (review of item 5).
+  skills_h2: What I build with.
+
+  skills_backend_name: Back end
+  skills_backend_chip_1:
+    text: Python
+    facts: [skills-backend]
+  skills_backend_chip_2:
+    text: Django
+    facts: [skills-backend]
+  skills_backend_chip_3:
+    text: Channels
+    facts: [skills-backend]
+  skills_backend_chip_4:
+    text: PostgreSQL
+    facts: [skills-backend]
+  skills_backend_chip_5:
+    text: Celery
+    facts: [skills-backend]
+  skills_backend_chip_6:
+    text: Redis
+    facts: [skills-backend]
+  skills_backend_chip_7:
+    text: pytest
+    facts: [skills-tooling]
+
+  skills_frontend_name: Front end
+  skills_frontend_chip_1:
+    text: HTML
+    facts: [skills-frontend]
+  skills_frontend_chip_2:
+    text: CSS
+    facts: [skills-frontend]
+  skills_frontend_chip_3:
+    text: Tailwind CSS
+    facts: [skills-frontend]
+  skills_frontend_chip_4:
+    text: JavaScript
+    facts: [skills-frontend]
+  skills_frontend_chip_5:
+    text: Alpine.js
+    facts: [skills-frontend]
+
+  skills_ai_name: AI
+  skills_ai_chip_1:
+    text: OpenAI API
+    facts: [skills-ai]
+
+  # German stays off (ADR-0010).
+  # Card names are labels: a card shows while one of its chips' facts may be shown (review
+  # round 2, F-2), so one draft language leaves the other two.
+  skills_languages_name: Languages
+  skills_languages_chip_1:
+    text: English · full professional
+    facts: [skills-language-english]
+  skills_languages_chip_2:
+    text: Portuguese · native
+    facts: [skills-language-portuguese]
+  skills_languages_chip_3:
+    text: Spanish · limited working
+    facts: [skills-language-spanish]
+
+  # 7. Contact. The clock hours are on Contact only (D11, ADR-0010), read from
+  # profile.availability, never typed.
+  contact_label: Contact
+  # Antony's wording (2026-11-25): an offer, in the future tense, not a claim that any software
+  # has shipped (plan section 6.6 bans "shipped" as a status word).
+  contact_h2:
+    text: Hand me the spec. I'll ship the software.
+    facts: [software-full-stack-spec-to-product]
+  contact_body:
+    text: >-
+      I'm available for remote contract work Monday to Friday, {weekday_hours},
+      and Saturdays, {saturday_hours}, Brasília time ({utc_offset}), up to
+      {weekly_hours} hours a week. Tell me what you are building.
+    facts: [profile.availability]
+  contact_linkedin: LinkedIn
 
 # The invented game from home.md, "Synthetic replay content". Not real QuizLive data; the
 # points are display values, not QuizLive's scoring rules.

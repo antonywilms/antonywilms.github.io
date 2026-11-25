@@ -46,8 +46,8 @@ def test_healthz_answers_head_requests_from_uptime_monitors(client: Client) -> N
 
 def test_home_renders_every_section_in_order(client: Client) -> None:
     page = home(client)
-    ids = ["main", "hero-heading", "panel-heading", "work", "how-i-work", "experience"]
-    positions = [page.index(f'id="{name}"') for name in [*ids, "work-with-me"]]
+    ids = ["main", "hero-heading", "panel-heading", "work", "how-i-work", "experience", "skills"]
+    positions = [page.index(f'id="{name}"') for name in [*ids, "contact"]]
     assert positions == sorted(positions)
     for words in (
         "See the work",
@@ -55,7 +55,8 @@ def test_home_renders_every_section_in_order(client: Client) -> None:
         "Read the case study",
         "CS50 final projects",
         "How this site is built",
-        "Tell me about the project, the stack, and the hours you need.",
+        "What I build with.",
+        "Tell me what you are building.",
     ):
         assert words in text_of(page)
 
@@ -67,8 +68,11 @@ def test_home_availability_line_has_no_clock_window(client: Client) -> None:
     assert "up to 25 h/week" in raw.replace(NBSP, " ")  # weekly hours and offset only (D11)
     assert '<span class="nobr">UTC-3</span>' in raw
     assert "Curitiba, Brazil" in page
-    # The clock hours live on Contact (plan decision D11); no US conversion anywhere.
-    for absent in ("18:00", "07:00", " ET ", " PT ", "part-time", "Part-time"):
+    # The clock hours live on Contact only (plan decision D11); no US conversion anywhere.
+    before_contact = text_of(raw[: raw.index('id="contact"')])
+    for absent in ("18:00", "07:00"):
+        assert absent not in before_contact
+    for absent in (" ET ", " PT ", "part-time", "Part-time"):
         assert absent not in page
 
 
@@ -83,7 +87,7 @@ def test_the_weekly_hours_come_from_the_fact(client: Client, settings: Any, tmp_
 def test_undecided_links_are_not_anchors(client: Client) -> None:
     page = home(client)
     assert 'href="#"' not in page
-    for words in ("Email me", "Book a call", "Read how it works"):
+    for words in ("Email me", "Résumé PDF", "Read how it works"):
         # Plain text, not a disabled link: a screen reader hears the words and "not available
         # yet", never a list of dead links (accessibility review, round 1).
         unset = re.compile(
@@ -302,16 +306,19 @@ def test_the_footer_shows_the_build_date_only_in_a_build(
     settings.DEPLOY_DATE = None
     assert "Last deploy" not in home(client)
     settings.DEPLOY_DATE = dt.date(2027, 1, 2)
+    settings.STATIC_BUILD = False
+    assert "Last deploy" not in home(client)  # review round 2, AC-5: a date alone is not a build
+    settings.STATIC_BUILD = True
     page = home(client)
-    assert '<dt class="title-block-label">Last deploy</dt>' in page
+    assert "Last deploy" in page
     assert '<time datetime="2027-01-02">2027-01-02</time>' in page
     assert "© 2027 Test Person" in page
 
 
 def test_source_code_link_waits_for_a_public_repository(client: Client, settings: Any) -> None:
-    assert "Source code" not in home(client)
+    assert "Source on GitHub" not in home(client)
     settings.SITE_LINKS = {**settings.SITE_LINKS, "repo": "https://example.com/repo"}
-    assert '<a href="https://example.com/repo" class="link link-tap">Source code</a>' in home(
+    assert '<a href="https://example.com/repo" class="link link-tap">Source on GitHub</a>' in home(
         client
     )
 
@@ -319,7 +326,7 @@ def test_source_code_link_waits_for_a_public_repository(client: Client, settings
 def test_a_decided_email_becomes_a_mailto_link(client: Client, settings: Any) -> None:
     settings.SITE_LINKS = {**settings.SITE_LINKS, "email": "someone@example.com"}
     page = home(client)
-    assert '<a href="mailto:someone@example.com" class="btn btn-primary">Email me</a>' in page
+    assert '<a href="mailto:someone@example.com" class="btn btn-amber">Email me</a>' in page
 
 
 # --- headers and health -------------------------------------------------------------------
@@ -369,7 +376,7 @@ def test_header_links_only_to_sections_on_the_page(client: Client) -> None:
     for name in services.HOME_SECTIONS:
         assert f'id="{name}"' in page
     assert "#experience" in header  # item 4
-    assert "#skills" not in header  # item 5
+    assert "#skills" in header  # item 5
     for gone in ("About", "Résumé", "Contact"):  # ADR-0010 page map
         assert f">{gone}<" not in header
 
