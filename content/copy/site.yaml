@@ -25,6 +25,12 @@ shared:
   # "Last deploy: {deploy_date}" (home.md): the label here, the date from the build
   # (settings.DEPLOY_DATE), never typed.
   footer_deploy: Last deploy
+  # The project replays (ADR-0010): "Replay", never "Live demo". The buttons exist only with
+  # the replay script.
+  replay: Replay
+  pause: Pause replay
+  play: Play replay
+  step: Step forward
 
 # Labels that make no claim and are not in the page scripts. They may cite no fact and hold
 # no digit (numbers come from facts or from the replay).
@@ -35,18 +41,27 @@ interface:
     placeholder: "(not available yet)"
     draft: draft
   replay:
-    question: Question
-    of_total: "{n} of {total}"
-    time_left: Time left
+    question_of: "Question {n} of {total}"
     seconds: "{n} s"
+    time_left: Time left
     answered_of: "{answered} of {total} answered"
     correct: Correct
     wrong: Wrong
-    no_answer: No answer
     your_answer: Your answer
+    sent_waiting: Answer sent · waiting for the reveal
+    gain: "+{points}"
+    rank_of: "Rank {rank} of {total}"
+    points: Points
+    board_start: Leaderboard
     board_after: "Leaderboard after question {n}"
     col_rank: Rank
     col_player: Player
-    col_result: This question
     col_points: Points
-    points: Points
+    controls: Replay controls
+    step_name: Step forward one moment
+    finished: Replay finished.
+    restarted: Back to the start.
+    host_screen: Host screen
+    player_screen: "{name}'s phone"
+    # Beside the leaderboard row of the player whose phone the replay shows.
+    board_me: Phone

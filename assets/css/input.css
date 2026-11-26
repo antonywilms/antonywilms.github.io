@@ -194,6 +194,18 @@
   --color-correct-on: #0D371A;
   --color-choice: var(--color-ink);
   --color-incorrect: #8A4148;
+  /*
+   * QuizLive's own screens in the replay (item 6): its violet, its answer tiles (A violet, B
+   * green, C red, D graphite; the reference's red darkened from #D93A52 for 4.5:1 under white),
+   * the lavender stage, the player's own leaderboard row and the phone's body.
+   */
+  --color-ql-violet: #6C5FC7;
+  --color-ql-red: #C2334A;
+  --color-ql-graphite: #323338;
+  --color-ql-stage: #ECEAFB;
+  --color-ql-me: #EEECFB;
+  --color-ql-me-ink: #3E338F;
+  --color-ql-phone: #111317;
   --color-pending: #875814;
   --color-live: var(--color-accent);
   --color-replay: var(--color-ink);

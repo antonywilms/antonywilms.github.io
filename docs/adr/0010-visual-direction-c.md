@@ -146,6 +146,12 @@ agreement before launch (D7), and its panel and every sentence that names it wai
 agreement and for its facts to be approved. A version of the page without nutriapp must still
 read well, as a fallback.
 
+*Recorded in V.7 item 6 (Antony, 2026-11-25):* the QuizLive replay keeps part 1b's synthetic
+game (three web questions, five invented players) in the new look; the server log is no longer
+drawn (the legend's server-authority item carries that point, and the log's lines remain as the
+narration a reader hears when stepping); "How I work" and the CS50 row leave Home, as the page
+map above says. QuizLive's own colours enter as `ql-*` tokens, used only inside its replay.
+
 **Experience.** A two-lane timeline covers 2011 to 2026: product engineering in amber, software
 from 2022 in blue. Below it are cards with logo tiles, and the MBA is a navy focus card. Timeline
 positions are computed from fact dates in the view and emitted as classes, never `style=""`.

@@ -81,6 +81,7 @@ def env(settings: Any, tmp_path: Path) -> BuildEnv:
     write(src, "fonts/aw-sans-roman.woff2", os.urandom(3000))
     write(src, "favicon.svg", '<svg xmlns="http://www.w3.org/2000/svg"/>')
     write(src, "img/antony-192.webp", os.urandom(2000))
+    write(src, "js/replay.js", (ROOT / "static" / "js" / "replay.js").read_text(encoding="utf-8"))
     templates = tmp_path / "templates"
     templates.mkdir()
     use_content(settings, tmp_path / "content")
@@ -1079,3 +1080,8 @@ def test_the_real_home_publishes_working_links_and_anchors(env: BuildEnv, settin
     assert 'href="/#work"' in home
     assert 'href="/#experience"' in home  # the section arrived in V.7 item 4
     assert 'href="/#skills"' in home  # the section arrived in V.7 item 5
+    # The replay script is published under its hashed name, and the 404 page has none (item 6).
+    script = re.search(r'<script src="(/static/js/replay\.[0-9a-f]{12}\.js)" defer>', home)
+    assert script, "the replay script is not referenced by its hashed name"
+    assert (env.out / script.group(1).lstrip("/")).is_file()
+    assert "<script" not in (env.out / "404.html").read_text(encoding="utf-8")

@@ -100,97 +100,68 @@ home:
     text: app · 2026
     facts: [quizlive-rebuild]
 
-  # 2. Proof panel
-  state_label: Simulated replay · synthetic players
-  panel_heading:
-    text: QuizLive — a real-time quiz app
-    facts: [quizlive-what]
-  host_label: Host · laptop
-  player_label: Player · Kofi's phone
-  panel_server:
-    text: >-
-      In QuizLive, the server runs the timer and scores each answer. It never
-      sends the correct answer to a player's browser before the reveal.
-    facts: [quizlive-server-authority]
-  panel_action: Read how it works
-  panel_summary: >-
-    Simulated replay of a three-question quiz about web development, with five
-    invented players. Final leaderboard: Priya first, Tomas second, Ines third.
-  log_title: What the server sent
-  log_caption: A simplified log of the messages in this replay.
+  # 3. Selected work (direction C, ADR-0010; V.7 item 6). nutriapp (6b) first, then QuizLive.
+  work_label: Selected work
+  # Shown only while nutriapp's facts may be shown; work_h2 takes its place otherwise.
+  work_h2_two:
+    text: Two products I built end to end.
+    facts: [nutriapp-what, quizlive-what, software-full-stack-spec-to-product]
+  # With QuizLive alone (Antony, 2026-11-25). Passive, so it claims no sole authorship; QuizLive
+  # is not deployed (quizlive-how-built), so no "shipped", "in production" or "live".
+  work_h2:
+    text: A real-time app, built end to end.
+    facts: [software-full-stack-spec-to-product, quizlive-what]
+  work_link: Read the case study
 
-  # 3. Work
-  work_h2: Work
+  # QuizLive panel (6a). Name and status read from projects.quizlive.
   quizlive_name: {verbatim: projects.quizlive.name}
   quizlive_status: {verbatim: projects.quizlive.status}
-  work_what:
+  ql_pill: Real-time
+  # "Every player", not the reference's "Every phone": players do not always answer on a phone
+  # (Antony, 2026-11-25).
+  ql_title:
+    text: One host screen. Every player in sync. The server keeps score.
+    facts: [quizlive-what, quizlive-server-authority]
+  ql_body:
     text: >-
-      A quiz app for sales-team training. Players join by PIN, with no account.
-      Questions, the remaining time and the leaderboard reach every screen in
-      real time.
+      A live quiz platform for sales-team training, rebuilt from scratch in
+      2026; the 2023 prototype, built with a partner, checked the server every
+      second instead of receiving live updates.
+    facts: [quizlive-what, quizlive-rebuild, quizlive-origin]
+  ql_role:
+    text: >-
+      The rebuild is my own project, built with Claude Code, an AI coding
+      assistant.
+    facts: [quizlive-role]
+  # Legend: a bold lead and a plain tail, two entries citing the SAME facts, so they show or
+  # drop together. The numbers match the aria-hidden markers on the stage.
+  ql_legend_1_lead:
+    text: Join by PIN
     facts: [quizlive-what]
-  work_decision:
+  ql_legend_1_tail:
+    text: with no account.
+    facts: [quizlive-what]
+  ql_legend_2_lead:
+    text: Every screen in sync
+    facts: [quizlive-what]
+  ql_legend_2_tail:
+    text: "over WebSockets: questions, the remaining time and the leaderboard."
+    facts: [quizlive-what]
+  # Carries the point of the old "What the server sent" log (plan decision 2).
+  ql_legend_3_lead:
+    text: "The server owns the game:"
+    facts: [quizlive-server-authority]
+  ql_legend_3_tail:
     text: >-
-      The 2023 prototype, built with a partner, polled the server every second.
-      The 2026 rebuild replaced polling with WebSockets.
-    facts: [quizlive-origin, quizlive-rebuild]
-  work_link: Read the case study
-  cs50_name:
-    text: CS50 final projects
-    facts: [education-cs50-final-projects]
-  cs50_status:
-    text: Coursework
-    facts: [education-cs50-final-projects]
-  cs50_what:
-    text: >-
-      Final projects from three Harvard CS50 courses: a car marketplace in
-      Flask, a Python command-line tool with tests and PDF export, and a Django
-      chatbot on the OpenAI API.
-    facts:
-      - education-cs50-final-projects
-      - education-cs50x
-      - education-cs50p
-      - education-cs50w
-  cs50_link: Read about the courses
-  # nutriapp stays draft until the partner agrees (D7): local preview only.
-  nutriapp_name: {verbatim: projects.nutriapp.name}
-  nutriapp_status: {verbatim: projects.nutriapp.status}
-  nutriapp_what: {verbatim: nutriapp-what}
-
-  # 4. How I work: the process first, then the career.
-  how_h2: How I work
-  how_ai:
-    text: >-
-      I build this site with Claude Code, an AI coding assistant, and I approve
-      each plan before work starts.
-    facts: [skills-ai-assisted-workflow]
-  how_checks:
-    text: On this site, automated checks run before every commit.
-    facts: [skills-ai-assisted-workflow]
-  how_prs:
-    text: >-
-      After the initial setup, changes to this site go through short-lived
-      branches and pull requests.
-    facts: [skills-pr-workflow]
-  how_ci:
-    text: >-
-      Every pull request on this site runs a CI pipeline: lint, strict type
-      checks, security scans, and tests with a coverage gate.
-    facts: [skills-ci-pipeline]
-  how_adrs:
-    text: This site's non-obvious decisions are recorded as ADRs.
-    facts: [skills-ai-assisted-workflow]
-  how_lifecycle:
-    text: At Electrolux Group, I manage the new-product development lifecycle.
-    facts: [career-electrolux-scope]
-  how_changes:
-    text: >-
-      I coordinate engineering changes across multiple plants with
-      Manufacturing, Quality, Purchasing and Design.
-    facts: [career-electrolux-scope]
-  how_teams:
-    text: At Volvo Group, I worked with teams in Sweden and Mexico.
-    facts: [career-volvo]
+      it runs the timer, scores each answer, and never sends the correct
+      answer to players' browsers before the reveal.
+    facts: [quizlive-server-authority]
+  ql_stage_caption: QuizLive · host screen + player phone
+  ql_summary: >-
+    Replay of a three-question quiz about web development, with five invented
+    players. The host screen shows each question, the countdown, the answers
+    coming in and the leaderboard. Alex's screen shows the answer Alex chose
+    and the result. Final leaderboard: Priya first, Tomas second, Ines third.
 
   # 5. Experience (direction C, ADR-0010). nutriapp, the QR code generator and the
   # Yellow Belt wait for their facts; the section reads whole without them.
@@ -470,35 +441,37 @@ home:
 replay:
   pin: PIN 000 000
   seconds: 20
-  players: [Ines, Tomas, Priya, Kofi, Lena]
-  # The player pane follows Kofi; his choices, one per question.
-  player_view: Kofi
+  players: [Ines, Tomas, Priya, Alex, Lena]
+  # The player pane follows Alex; Alex's choices, one per question.
+  player_view: Alex
   choices: [Django, Python, GitHub]
   questions:
     - text: Which of these is a Python web framework?
       options: [React, Django, Rails, Laravel]
       correct: Django
       # [player, seconds after the timer starts], in arrival order. Invented.
-      arrivals: [[Priya, 2], [Tomas, 3], [Kofi, 6], [Ines, 8]]
+      arrivals: [[Priya, 2], [Tomas, 3], [Alex, 6], [Ines, 8]]
     - text: Which language do web browsers run natively?
       options: [Python, Java, JavaScript, Go]
       correct: JavaScript
-      arrivals: [[Priya, 3], [Ines, 4], [Tomas, 5], [Lena, 7], [Kofi, 9]]
+      arrivals: [[Priya, 3], [Ines, 4], [Tomas, 5], [Lena, 7], [Alex, 9]]
     - text: Which of these is a database?
       options: [Tailwind CSS, PostgreSQL, GitHub, Linux]
       correct: PostgreSQL
-      arrivals: [[Priya, 3], [Tomas, 4], [Ines, 5], [Kofi, 6], [Lena, 11]]
+      arrivals: [[Priya, 3], [Tomas, 4], [Ines, 5], [Alex, 6], [Lena, 11]]
   # ✓ correct, ✗ wrong, — no answer.
   answers:
     Priya: [✓, ✓, ✓]
     Tomas: [✓, ✗, ✓]
     Ines: [✗, ✓, ✓]
-    Kofi: [✓, ✗, ✗]
+    Alex: [✓, ✗, ✗]
     Lena: [—, ✓, ✗]
   leaderboards:
-    - [[Priya, "900"], [Tomas, "850"], [Kofi, "700"], [Ines, "0"], [Lena, "0"]]
-    - [[Priya, "1,750"], [Tomas, "850"], [Ines, "800"], [Kofi, "700"], [Lena, "650"]]
-    - [[Priya, "2,600"], [Tomas, "1,650"], [Ines, "1,550"], [Kofi, "700"], [Lena, "650"]]
+    - [[Priya, "900"], [Tomas, "850"], [Alex, "700"], [Ines, "0"], [Lena, "0"]]
+    - [[Priya, "1,750"], [Tomas, "850"], [Ines, "800"], [Alex, "700"], [Lena, "650"]]
+    - [[Priya, "2,600"], [Tomas, "1,650"], [Ines, "1,550"], [Alex, "700"], [Lena, "650"]]
+  # What the server sends at each moment. No longer drawn as a log (item 6, decision 2): it is
+  # the narration the live region reads when the reader steps through the replay.
   log:
     sent: "Question {n} sent to {players} players — {options} options, no correct answer"
     timer: "Timer started on the server — {seconds} s"

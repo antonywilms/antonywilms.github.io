@@ -412,6 +412,29 @@ rounded and no pan (`band-still` is left out of the loop's selector), the amber 
 the hours from `profile.availability`, and a row of 48 px pills (`btn-amber`,
 `btn-outline-on-navy`). The footer (`site-footer`) is one wrapping line of muted text.
 
+Selected work (item 6, in `layout.css`): `work` reuses the kicker and heading over one
+`project` panel per project (white, `radius-panel` from 37.5rem): `project-copy` (name, `pill`,
+status, title line, body, `project-legend` of numbered `marker`s, chips, the case-study link)
+beside a `stage` from 65rem. The stage is a size container on its project's ground
+(`stage-quiz` is `ql-stage`): a caption, then `stage-bar`, the "Replay" label (`stage-label`
+with its dot) and `stage-controls`, a slot that keeps one 48 px row for the two buttons the
+replay script adds, so their arrival moves nothing. Once the buttons exist the bar is sticky at the top of the screen,
+so a phone reader can pause while the tall stage scrolls past. The script measures every state
+and gives each changing block (question, tiles, caption, the phone's result) the height of its
+tallest state. The reserve is set once the script runs (and again when the fonts load or the
+width changes), after the first paint, so a small shift remains: measured layout shift is
+0.001 to 0.004 at 320, 360, 390 and 1440 px over the first two questions, well inside the 0.05 budget,
+not zero.
+QuizLive's screens (`quiz-*`) use its own colours (`ql-*` tokens, nowhere else): lettered
+answer tiles (A violet, B green, C red, D graphite) that turn white with muted words after the
+reveal (no opacity, so the words keep 4.5:1), a countdown ring drawn with `pathLength="100"`
+(empty by default, the final state), a native `<progress>` for the answers, and a leaderboard
+table with fixed columns (`table-layout: fixed`, so no state moves the names) whose rows slide
+with `transform`; the phone's player carries a `quiz-me` tag ("Phone") as well as the row's
+colour. The phone is a CSS frame (`quiz-phone`); host and
+phone sit side by side when the stage is 36rem wide. The stage's numbered markers repeat the
+legend for the eye only (`aria-hidden`).
+
 Carried over until the items that rebuild them: `skip-link`, `wordmark`, `link`, `link-tap`,
 `draft-badge`, `state-label`, `panel`, `outcome-*`, `readout`, `annotation`, `figure-*`,
 `callout-*`, `log-*`, `title-block-*` and `kv-*` (the Home of part 1a uses them).

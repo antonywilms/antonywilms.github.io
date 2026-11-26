@@ -46,19 +46,21 @@ def test_healthz_answers_head_requests_from_uptime_monitors(client: Client) -> N
 
 def test_home_renders_every_section_in_order(client: Client) -> None:
     page = home(client)
-    ids = ["main", "hero-heading", "panel-heading", "work", "how-i-work", "experience", "skills"]
-    positions = [page.index(f'id="{name}"') for name in [*ids, "contact"]]
+    ids = ["main", "hero-heading", "work", "experience", "skills", "contact"]
+    positions = [page.index(f'id="{name}"') for name in ids]
     assert positions == sorted(positions)
     for words in (
         "See the work",
-        "Simulated replay · synthetic players",
+        "Selected work",
+        "A real-time app, built end to end.",
         "Read the case study",
-        "CS50 final projects",
-        "How this site is built",
         "What I build with.",
         "Tell me what you are building.",
     ):
         assert words in text_of(page)
+    # ADR-0010's page map (item 6): the V.6 proof panel, Work rows and How I work are gone.
+    for gone in ('id="panel-heading"', 'id="how-i-work"', "Simulated replay", "How I work"):
+        assert gone not in page, gone
 
 
 def test_home_availability_line_has_no_clock_window(client: Client) -> None:
@@ -87,7 +89,7 @@ def test_the_weekly_hours_come_from_the_fact(client: Client, settings: Any, tmp_
 def test_undecided_links_are_not_anchors(client: Client) -> None:
     page = home(client)
     assert 'href="#"' not in page
-    for words in ("Email me", "Résumé PDF", "Read how it works"):
+    for words in ("Email me", "Résumé PDF", "Read the case study"):
         # Plain text, not a disabled link: a screen reader hears the words and "not available
         # yet", never a list of dead links (accessibility review, round 1).
         unset = re.compile(
@@ -123,8 +125,9 @@ def test_the_panel_waits_for_its_heading(client: Client, settings: Any) -> None:
         ),
     )
     context = services.home_context(book, load_copy(book=book), show_drafts=False)
-    assert "panel_heading" not in context["c"]
-    assert context["replay"] is None
+    assert "ql_title" not in context["c"]
+    assert context["quiz"] is None
+    assert "work" not in context["sections"]
 
 
 def test_a_draft_facts_evidence_is_not_a_destination(settings: Any) -> None:
@@ -161,26 +164,25 @@ def test_certificate_names_link_to_their_evidence(client: Client) -> None:
 
 
 class _Replay(HTMLParser):
-    """Collects the replay's rows, log entries, options and controls from the HTML."""
+    """Collects the replay's rows, tiles and controls from the HTML."""
 
     def __init__(self) -> None:
         super().__init__()
         self.stack: list[tuple[str, dict[str, str]]] = []
         self.rows: list[str] = []
-        self.log: list[str] = []
-        self.key_entries: list[str] = []
         self.buttons = 0
         self.correct: list[str] = []
+        self.dim: list[str] = []
         self.mine: list[str] = []
-        self._option: dict[str, str] | None = None
+        self._tile: dict[str, str] | None = None
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         values = {k: v or "" for k, v in attrs}
         self.stack.append((tag, values))
         if tag == "button":
             self.buttons += 1
-        if tag == "li" and "ql-option" in values.get("class", ""):
-            self._option = values
+        if tag == "li" and "quiz-tile" in values.get("class", ""):
+            self._tile = values
 
     def handle_endtag(self, tag: str) -> None:
         if self.stack:
@@ -189,53 +191,124 @@ class _Replay(HTMLParser):
     def handle_data(self, data: str) -> None:
         if not self.stack or not data.strip():
             return
-        tag, values = self.stack[-1]
+        _, values = self.stack[-1]
         if values.get("data-ql") == "name":
             self.rows.append(data.strip())
-        if values.get("data-ql") == "option-text" and self._option is not None:
-            classes = self._option.get("class", "")
+        if values.get("data-ql") == "option-text" and self._tile is not None:
+            classes = self._tile.get("class", "").split()
             if "is-correct" in classes:
                 self.correct.append(data.strip())
+            if "is-dim" in classes:
+                self.dim.append(data.strip())
             if "is-mine" in classes:
                 self.mine.append(data.strip())
-        parent = self.stack[-2][1] if len(self.stack) > 1 else {}
-        if (
-            tag == "span"
-            and "log-entry" in parent.get("class", "")
-            and "log-seq" not in values.get("class", "")
-        ):
-            self.log.append(data.strip())
-            if "log-entry-key" in parent.get("class", ""):
-                self.key_entries.append(data.strip())
 
 
 def test_replay_renders_its_final_state_without_script(client: Client) -> None:
     page = home(client)
     replay = _Replay()
     replay.feed(page)
-    assert replay.rows == ["Priya", "Tomas", "Ines", "Kofi", "Lena"]
-    assert len(replay.log) == 29
-    assert replay.log[0] == "Question 1 sent to 5 players — 4 options, no correct answer"
-    assert replay.log[-1] == "Leaderboard sent"
-    assert replay.key_entries == ["Reveal sent — correct answer: PostgreSQL"]
-    # Host and phone both reveal PostgreSQL; Kofi's own choice is marked on the phone.
+    assert replay.rows == ["Priya", "Tomas", "Ines", "Alex", "Lena"]
+    # Host and phone both reveal PostgreSQL; Alex's own choice is marked on the phone.
     assert replay.correct == ["PostgreSQL", "PostgreSQL"]
+    assert replay.dim.count("GitHub") == 2
     assert replay.mine == ["GitHub"]
-    words = text_of(page)
+    stage = page[page.index('data-replay="quiz"') :]
+    words = text_of(stage[: stage.index('id="ql-replay-data"')])
     for expected in (
+        "Replay",
+        "Question 3 of 3",
+        "Which of these is a database?",
+        "5 of 5 answered",
         "Leaderboard after question 3",
-        "Time is up · 5 of 5 answered",
         "2,600",
-        f"Player · Kofi{RSQUO}s phone",
-        f"It never sends the correct answer to a player{RSQUO}s browser before the reveal.",
+        "Wrong",
+        "Rank 4 of 5",
         "Final leaderboard: Priya first, Tomas second, Ines third.",
     ):
         assert expected in words, expected
-    # Controls arrive with the replay script (V.7 part 1b); none is inert before that.
+    # "Replay", never "Live demo" (ADR-0010); no log on the stage (plan decision 2).
+    assert "Live demo" not in page
+    assert "Leaderboard sent" not in words
+    # The replay script creates its controls; without it, no inert button exists.
     assert replay.buttons == 0
-    assert "<script" not in page
-    # The scrolling log is a labelled region a keyboard can reach.
-    assert 'class="ql-log-scroll" tabindex="0" role="region" aria-labelledby="log-heading"' in page
+
+
+def test_the_replay_names_its_screens_and_the_phone_row(client: Client) -> None:
+    """A screen reader meets two named screens and hears the phone's repeated name, timer and
+    question once (from the host); the phone's player is named in the leaderboard in words,
+    not by colour alone; the summary comes before the screens it describes."""
+    page = home(client)
+    assert '<div class="quiz-host" role="group" aria-label="Host screen">' in page
+    assert f'<div class="quiz-phone" role="group" aria-label="Alex{RSQUO}s phone">' in page
+    assert '<div class="quiz-phone-top" aria-hidden="true">' in page
+    assert '<p class="quiz-phone-question" data-ql="question" aria-hidden="true">' in page
+    pattern = (
+        r'<span data-ql="name">(\w+)</span> <span class="quiz-me" data-ql="me"( hidden)?>'
+        r"Phone</span>"
+    )
+    tags = re.findall(pattern, page)
+    assert len(tags) == 5
+    assert [name for name, hidden in tags if not hidden] == ["Alex"]
+    stage = page[page.index('data-replay="quiz"') :]
+    assert stage.index("Replay of a ") < stage.index('<div class="quiz">')
+
+
+def test_the_heading_names_one_product_while_one_panel_shows(client: Client, settings: Any) -> None:
+    """In preview nutriapp's facts may show, but its panel is not drawn yet: the heading must
+    not promise two products (AC-12)."""
+    settings.FACTS_SHOW_DRAFTS = True
+    words = text_of(home(client))
+    assert "A real-time app, built end to end." in words
+    assert "Two products" not in words
+
+
+def test_the_heading_names_two_products_only_beside_two_panels() -> None:
+    from apps.core import services
+
+    one, two = object(), object()  # stand-ins for the two rendered headings
+    c: dict[str, Any] = {"work_h2": one, "work_h2_two": two}
+    assert services.work_heading(c, ("quizlive",)) is one
+    assert services.work_heading(c, ("quizlive", "nutriapp")) is two
+    only_two: dict[str, Any] = {"work_h2_two": two}
+    assert services.work_heading(only_two, ("quizlive",)) is None
+    assert services.work_panels({}) == ()
+
+
+def test_a_hidden_legend_item_loses_its_marker_and_the_rest_renumber() -> None:
+    """Review round 2, TEST-1: the legend numbers what shows, and each stage marker shows its
+    item's number or is not drawn, so a marker never points at an item that is gone."""
+    from apps.core import services
+
+    lead1, tail1, lead3, tail3, lead4 = (object() for _ in range(5))
+    c: dict[str, Any] = {
+        "ql_legend_1_lead": lead1,
+        "ql_legend_1_tail": tail1,
+        # Item 2 cites a hidden fact: neither half is in c.
+        "ql_legend_3_lead": lead3,
+        "ql_legend_3_tail": tail3,
+        # Item 4 has lost its tail: the item does not show by half.
+        "ql_legend_4_lead": lead4,
+    }
+    items = services.legend(c, "ql")
+    assert [(i.key, i.number) for i in items] == [(1, 1), (3, 2)]
+    assert items[1].lead is lead3
+    assert items[1].tail is tail3
+    assert services.legend_marks(items) == {"1": 1, "3": 2}
+
+
+def test_each_stage_marker_shows_the_number_of_its_legend_item(client: Client) -> None:
+    page = home(client)
+    legend = page[page.index('<ol class="project-legend"') :]
+    legend = legend[: legend.index("</ol>")]
+    numbers = re.findall(r'<span class="marker" aria-hidden="true">(\d)</span>', legend)
+    assert numbers == ["1", "2", "3"]
+    marks = dict(
+        re.findall(r'<span class="marker marker-(\w+)" aria-hidden="true">(\d)</span>', page)
+    )
+    # Copy keys: 1 is joining by PIN (the phone), 2 the screens in sync (the host), 3 the
+    # server's timer (the ring).
+    assert marks == {"phone": "1", "host": "2", "ring": "3"}
 
 
 def test_production_mode_hides_projects_awaiting_approval(client: Client, settings: Any) -> None:
@@ -248,7 +321,6 @@ def test_preview_mode_shows_drafts_with_a_badge(client: Client, settings: Any) -
     settings.FACTS_SHOW_DRAFTS = True
     page = home(client)
     assert "Local preview" in page
-    assert re.search(r'nutriapp</h3>|>nutriapp <span class="draft-badge">', page)
     assert '<span class="draft-badge">draft</span>' in page
 
 
@@ -407,7 +479,7 @@ def test_the_hero_cites_no_draft_fact() -> None:
     copy = load_copy(book=book)
     status = {f.id: f.status for f in book.facts}
     keys = list(copy.group("home"))
-    hero = keys[: keys.index("state_label")]  # section 1 ends where the proof panel starts
+    hero = keys[: keys.index("work_label")]  # section 1 ends where Selected work starts
     for key in hero:
         for ref in copy.group("home")[key].facts:
             assert status.get(ref, "approved") == "approved", f"{key} cites draft {ref}"
@@ -420,7 +492,9 @@ def test_pause_toggle_needs_no_script(client: Client) -> None:
     # Drawn as a toggle button; its words, the accessible name, never change.
     assert "<span>Pause animation</span></label>" in page
     assert toggle in page
-    assert "<script" not in page
+    # The only script on Home is the replays' (item 6); the hero's toggle never needed one.
+    scripts = re.findall(r"<script[^>]*src=[^>]*>", page)
+    assert scripts == ['<script src="/static/js/replay.js" defer>']
     css = (Path(__file__).resolve().parents[3] / "assets" / "css" / "layout.css").read_text("utf-8")
     # The one rule that pauses: its selectors must reach all three loops (& is the .site body).
     rule = css[: css.index("    animation-play-state: paused;")]
@@ -517,14 +591,3 @@ def test_the_card_waits_for_the_code_to_leave() -> None:
     code_gone = min(at for at, opacity in stops("sheet-code") if opacity == "0" and at > code_gone)
     card_starts = max(at for at, opacity in stops("sheet-card") if opacity == "0" and at < 90)
     assert card_starts >= code_gone
-
-
-def test_the_replay_keeps_its_compact_phone_spacing() -> None:
-    """Review round 1: item 3 had dropped these rules with the old hero's."""
-    css = (Path(__file__).resolve().parents[3] / "assets" / "css" / "layout.css").read_text("utf-8")
-    block = css[css.index("  @media (width < 40rem) {\n    .ql-panel-home .ql-host,") :]
-    assert "gap: calc(var(--spacing) * 2);" in block[:200]
-    assert (
-        ".ql-panel-home .device-screen {\n      padding-top: calc(var(--spacing) * 2);"
-        in block[:400]
-    )

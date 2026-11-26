@@ -1,83 +1,80 @@
-{% comment %} The QuizLive replay's panes (home.md, section 2), in their final state: question 3
+{% comment %} The QuizLive replay's stage (home.md, section 3; ADR-0010), in its final state: question 3
    revealed and the final leaderboard. The server renders it, so the page is complete without
-   script; the replay script (V.7 part 1b) re-renders the same elements through the data-ql
-   hooks. A mark exists only where it applies ("Correct" on the right option, "Your answer" on
-   the player's choice), so nothing false shows without CSS. The laptop and phone frames are
-   CSS only. Context: c (home copy), replay (services.replay_final_state), replay_ui.
+   script; static/js/replay.js re-renders the same elements through the data-ql hooks, one state
+   at a time, from the JSON block (apps/core/replay.py). A mark exists only where it applies
+   ("Correct" on the right tile, "Your answer" on the player's choice), so nothing false shows
+   without CSS. The numbered markers repeat the panel's legend for the eye only (aria-hidden);
+   a marker whose legend item does not show is not drawn (services.legend_marks).
+   Context: c (home copy), shared, quiz (replay.final_state), quiz_data, ql_marks, replay_ui.
 {% endcomment %}
 
-{% partialdef correct-mark %}<span class="outcome outcome-correct ql-mark" data-ql="mark-correct"><span aria-hidden="true">✓</span> {{ replay_ui.correct }}</span>{% endpartialdef %}
+{% partialdef correct-mark %}<span class="replay-mark" data-ql="mark-correct"><span aria-hidden="true">✓</span> {{ replay_ui.correct }}</span>{% endpartialdef %}
 
-{% partialdef mine-mark %}<span class="ql-mark ql-mark-mine" data-ql="mark-mine">{{ replay_ui.your_answer }}</span>{% endpartialdef %}
+{% partialdef mine-mark %}<span class="replay-mark replay-mark-mine" data-ql="mark-mine">{{ replay_ui.your_answer }}</span>{% endpartialdef %}
 
-{% partialdef state-label %}<p class="state-label">{{ c.state_label }}</p>{% endpartialdef %}
-
-{% partialdef host-screen %}
-<div class="ql-pane ql-host" role="group" aria-labelledby="host-label">
-  <p class="ql-pane-label" id="host-label">{{ c.host_label }}</p>
-  <div class="device device-laptop"><div class="device-screen">
-    <div class="ql-meta">
-      <dl class="kv ql-kv">
-        <div class="kv-item"><dt class="kv-key">{{ replay_ui.question }}</dt><dd class="kv-value" data-ql="label">{{ replay.label }}</dd></div>
-        <div class="kv-item"><dt class="kv-key">{{ replay.pin_key }}</dt><dd class="kv-value ql-pin">{{ replay.pin_value }}</dd></div>
-      </dl>
-    </div>
-    <p class="ql-question" data-ql="question">{{ replay.question }}</p>
-    <div class="ql-clock">
-      <dl class="kv ql-timer">
-        <div class="kv-item"><dt class="kv-key">{{ replay_ui.time_left }}</dt><dd class="kv-value readout ql-timer-value" data-ql="timer">{{ replay.timer }}</dd></div>
-      </dl>
-      <p class="outcome ql-status {{ replay.status.cls }}" data-ql="status"><span aria-hidden="true" data-ql="glyph">{{ replay.status.glyph }}</span> <span data-ql="text">{{ replay.status.text }}</span></p>
-    </div>
-    <ol class="ql-options" role="list" data-ql-options="host">
-      {% for option in replay.options %}<li class="ql-option{% if option.correct %} is-correct{% endif %}"><span data-ql="option-text">{{ option.text }}</span>{% if option.correct %}{% partial correct-mark %}{% endif %}</li>{% endfor %}
-    </ol>
-    <table class="ql-board">
-      <caption class="ql-board-caption" data-ql="caption">{{ replay.caption }}</caption>
-      <thead>
-        <tr><th scope="col" class="ql-rank">{{ replay_ui.col_rank }}</th><th scope="col">{{ replay_ui.col_player }}</th><th scope="col">{{ replay_ui.col_result }}</th><th scope="col" class="ql-num">{{ replay_ui.col_points }}</th></tr>
-      </thead>
-      <tbody>
-        {% for row in replay.rows %}<tr data-ql-row><td class="ql-rank">{{ row.rank }}</td><th scope="row" class="ql-name" data-ql="name">{{ row.name }}</th><td><span class="outcome ql-result {{ row.result.cls }}" data-ql="result"><span aria-hidden="true" data-ql="glyph">{{ row.result.glyph }}</span> <span data-ql="text">{{ row.result.text }}</span></span></td><td class="ql-num readout" data-ql="points">{{ row.points }}</td></tr>{% endfor %}
-      </tbody>
-    </table>
-  </div></div>
-</div>
-{% endpartialdef %}
-
-{% partialdef player-screen %}
-<div class="ql-pane ql-player" role="group" aria-labelledby="player-label">
-  <p class="ql-pane-label" id="player-label">{{ c.player_label }}</p>
-  <div class="device device-phone"><div class="device-screen">
-    <dl class="kv ql-kv">
-      <div class="kv-item"><dt class="kv-key">{{ replay_ui.question }}</dt><dd class="kv-value" data-ql="label">{{ replay.label }}</dd></div>
-    </dl>
-    <div class="ql-device">
-      <p class="ql-question ql-question-sm" data-ql="question">{{ replay.question }}</p>
-      <ol class="ql-options ql-options-player" role="list" data-ql-options="player">
-        {% for option in replay.options %}<li class="ql-option{% if option.correct %} is-correct{% endif %}{% if option.mine %} is-mine{% endif %}"><span data-ql="option-text">{{ option.text }}</span>{% if option.correct %}{% partial correct-mark %}{% endif %}{% if option.mine %}{% partial mine-mark %}{% endif %}</li>{% endfor %}
-      </ol>
-      <p class="outcome ql-status {{ replay.player.status.cls }}" data-ql="player-status"><span aria-hidden="true" data-ql="glyph">{{ replay.player.status.glyph }}</span> <span data-ql="text">{{ replay.player.status.text }}</span></p>
-      <dl class="kv ql-points">
-        <div class="kv-item"><dt class="kv-key">{{ replay_ui.points }}</dt><dd class="kv-value readout" data-ql="player-points">{{ replay.player.points }}</dd></div>
-      </dl>
-    </div>
-  </div></div>
-</div>
-{% endpartialdef %}
-
-{% comment %} The log has a fixed height and scrolls, so it is a focusable, labelled region: a
-   keyboard user can scroll it without a script. {% endcomment %}
-{% partialdef server-log %}
-<div class="ql-pane ql-log">
-  <h3 class="ql-log-title" id="log-heading">{{ c.log_title }}</h3>
-  <div class="ql-log-scroll" tabindex="0" role="region" aria-labelledby="log-heading" data-ql="log-scroll">
-    <ol class="log" role="list" data-ql="log">
-      {% for entry in replay.log %}<li class="log-entry{% if entry.key %} log-entry-key{% endif %}"><span class="log-seq">{{ entry.seq }}</span><span>{{ entry.text }}</span></li>{% endfor %}
-    </ol>
+{% partialdef quiz %}
+<div class="stage stage-quiz" data-replay="quiz">
+  {% if c.ql_stage_caption %}<p class="stage-caption">{{ c.ql_stage_caption }}</p>{% endif %}
+  {% comment %} The "Replay" label and the controls' slot. Once the script has added its buttons,
+     the bar stays at the top of the screen while the stage scrolls past (layout.css), so whoever
+     sees the motion can stop it without scrolling back. {% endcomment %}
+  <div class="stage-bar">
+    <p class="stage-label"><span class="stage-dot" aria-hidden="true"></span>{{ shared.replay }}</p>
+    <div class="stage-controls" data-ql="controls"></div>
   </div>
-  <p class="figure-caption ql-log-caption">{{ c.log_caption }}</p>
+  {% if c.ql_summary %}<p class="sr-only">{{ c.ql_summary }}</p>{% endif %}
+  <div class="quiz">
+    <div class="quiz-host" role="group" aria-label="{{ replay_ui.host_screen }}">
+      {% if ql_marks.2 %}<span class="marker marker-host" aria-hidden="true">{{ ql_marks.2 }}</span>{% endif %}
+      <div class="quiz-top">
+        <span><b class="quiz-brand">{{ c.quizlive_name }}</b> · <span data-ql="label">{{ quiz.label }}</span></span>
+        <span class="quiz-pin">{{ quiz.pin_key }} {{ quiz.pin_value }}</span>
+      </div>
+      <p class="quiz-question" data-ql="question">{{ quiz.question }}</p>
+      <div class="quiz-mid">
+        <div class="quiz-ring">
+          {% if ql_marks.3 %}<span class="marker marker-ring" aria-hidden="true">{{ ql_marks.3 }}</span>{% endif %}
+          <svg viewBox="0 0 72 72" aria-hidden="true" focusable="false"><circle class="quiz-ring-track" cx="36" cy="36" r="32"/><circle class="quiz-ring-run" cx="36" cy="36" r="32" pathLength="100" data-ql="ring"/></svg>
+          <span class="quiz-ring-text"><span class="sr-only">{{ replay_ui.time_left }} </span><span data-ql="timer">{{ quiz.timer }}</span></span>
+        </div>
+        <div class="quiz-answers">
+          <span data-ql="count">{{ quiz.count }}</span>
+          <progress class="quiz-bar" max="1" value="{{ quiz.share }}" data-ql="bar" aria-hidden="true"></progress>
+        </div>
+      </div>
+      <ol class="quiz-tiles" role="list" data-ql-options="host">
+        {% for option in quiz.options %}<li class="quiz-tile quiz-tile-{{ forloop.counter }}{% if option.correct %} is-correct{% endif %}{% if option.dim %} is-dim{% endif %}"><span class="quiz-letter" aria-hidden="true">{{ option.letter }}</span><span data-ql="option-text">{{ option.text }}</span>{% if option.correct %}{% partial correct-mark %}{% endif %}</li>{% endfor %}
+      </ol>
+      <table class="quiz-board">
+        <caption class="quiz-board-caption" data-ql="caption">{{ quiz.caption }}</caption>
+        <thead><tr><th scope="col" class="quiz-rank">{{ replay_ui.col_rank }}</th><th scope="col">{{ replay_ui.col_player }}</th><th scope="col" class="quiz-num">{{ replay_ui.col_points }}</th></tr></thead>
+        <tbody>
+          {% for row in quiz.rows %}<tr data-ql-row{% if row.name == quiz.player.name %} class="is-me"{% endif %}><td class="quiz-rank">{{ row.rank }}</td><th scope="row"><span data-ql="name">{{ row.name }}</span> <span class="quiz-me" data-ql="me"{% if row.name != quiz.player.name %} hidden{% endif %}>{{ replay_ui.board_me }}</span></th><td class="quiz-num" data-ql="points">{{ row.points }}</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="quiz-phone-slot">
+      {% if ql_marks.1 %}<span class="marker marker-phone" aria-hidden="true">{{ ql_marks.1 }}</span>{% endif %}
+      {% comment %} The phone's name, timer and question repeat the host screen: a screen reader
+         hears them once, from the host, and meets the phone's own answer and result. {% endcomment %}
+      <div class="quiz-phone" role="group" aria-label="{{ quiz.phone_name }}"><div class="quiz-screen">
+        <div class="quiz-phone-top" aria-hidden="true"><span>{{ quiz.player.name }}</span><b data-ql="timer">{{ quiz.timer }}</b></div>
+        <p class="quiz-phone-question" data-ql="question" aria-hidden="true">{{ quiz.question }}</p>
+        <ol class="quiz-tiles quiz-tiles-phone" role="list" data-ql-options="player">
+          {% for option in quiz.options %}<li class="quiz-tile quiz-tile-{{ forloop.counter }}{% if option.correct %} is-correct{% endif %}{% if option.dim %} is-dim{% endif %}{% if option.mine %} is-mine{% endif %}"><span class="quiz-letter" aria-hidden="true">{{ option.letter }}</span><span data-ql="option-text">{{ option.text }}</span>{% if option.correct %}{% partial correct-mark %}{% endif %}{% if option.mine %}{% partial mine-mark %}{% endif %}</li>{% endfor %}
+        </ol>
+        <div class="quiz-result" data-ql="result">
+          <p class="outcome {{ quiz.player.status.cls }}" data-ql="player-status"><span aria-hidden="true" data-ql="glyph">{{ quiz.player.status.glyph }}</span> <span data-ql="text">{{ quiz.player.status.text }}</span> <span class="quiz-gain" data-ql="player-gain">{{ quiz.player.gain }}</span></p>
+          <p class="quiz-rank-line" data-ql="player-rank">{{ quiz.player.rank }}</p>
+          <p class="quiz-points"><span>{{ replay_ui.points }}</span> <span class="quiz-num" data-ql="player-points">{{ quiz.player.points }}</span></p>
+        </div>
+      </div></div>
+    </div>
+  </div>
+  {% comment %} The live region stays empty until the replay script speaks. The states and words
+     travel in an application/json block, which the browser never runs, so the CSP's script-src
+     does not apply to it (ADR-0008). {% endcomment %}
+  <p class="sr-only" role="status" data-ql="live"></p>
+  {{ quiz_data|json_script:"ql-replay-data" }}
 </div>
 {% endpartialdef %}
-
-{% partialdef summary %}<p class="sr-only">{{ c.panel_summary }}</p>{% endpartialdef %}

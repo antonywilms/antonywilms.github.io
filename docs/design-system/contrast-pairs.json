@@ -78,6 +78,19 @@
     ["accent-strong", "blue-tint", "text", "timeline: the CS50 bar"],
     ["accent-strong", "blue-soft", "text", "timeline: the Quiz and Tools bars"],
     ["muted", "surface", "text", "timeline: lane notes and year ticks"],
-    ["on-navy-muted", "navy", "text", "the MBA focus card's dates and body"]
+    ["on-navy-muted", "navy", "text", "the MBA focus card's dates and body"],
+    ["accent-on", "ql-violet", "text", "QuizLive answer tile A (replay)"],
+    ["accent-on", "correct", "text", "QuizLive answer tile B (replay)"],
+    ["accent-on", "ql-red", "text", "QuizLive answer tile C (replay)"],
+    ["accent-on", "ql-graphite", "text", "QuizLive answer tile D (replay)"],
+    ["ql-graphite", "surface", "text", "the letter on an answer tile; host screen text"],
+    ["ql-violet", "surface", "text", "the QuizLive name on the host screen"],
+    ["ql-violet", "inset", "text", "the timer on the player's screen"],
+    ["ql-violet", "surface", "ui", "the countdown ring"],
+    ["ql-violet", "inset", "ui", "the answers bar on its track"],
+    ["ql-me-ink", "ql-me", "text", "the player's own leaderboard row"],
+    ["ink", "ql-stage", "text", "text on the QuizLive stage"],
+    ["muted", "ql-stage", "text", "the stage caption"],
+    ["ql-phone", "ql-stage", "ui", "the phone's frame on the stage"]
   ]
 }
