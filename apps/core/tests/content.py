@@ -79,19 +79,21 @@ home:
   eyebrow:
     text: "Developer · {location}"
     facts: [profile.location]
-  how_h2: How I work
-  how_ai:
+  # A Skills card holds the test sentences: it renders any entry, and the section survives drafts.
+  skills_h2: Skills
+  skills_backend_name: Back end
+  skills_backend_chip_1:
     text: Approved claim text.
     facts: [approved-fact]
     links:
       Approved: fact:approved-fact
-  how_checks:
+  skills_backend_chip_2:
     text: Draft claim text.
     facts: [draft-fact]
-  how_prs:
+  skills_backend_chip_3:
     text: Hidden claim text.
     facts: [hidden-fact]
-  how_ci:
+  skills_backend_chip_4:
     text: Mixed approved and draft text.
     facts: [approved-fact, draft-fact]
 """

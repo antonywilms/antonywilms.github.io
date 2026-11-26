@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% comment %} Home (docs/copy/home.md): direction C (ADR-0010) for the hero (V.7 item 3), Experience
-   (item 4), Skills, Contact and the footer (item 5); the other sections below the proof panel are still the combined direction of ADR-0006. Every word comes from
+   (item 4), Selected work (item 6), Skills, Contact and the footer (item 5). Every word comes from
    content/copy/home.yaml or site.yaml through apps.core.page_copy, which drops a sentence whose
    facts may not be shown; each block below renders only what is left. {% endcomment %}
 {% load static %}
@@ -40,85 +40,32 @@
 </section>
 {% endpartialdef %}
 
-{% comment %} The proof panel: flat slots in reading order — label and heading, the host's laptop,
-   the player's phone, the server log, then the caption and the way to the case study. The grid
-   in assets/css/home.css places them; the order never changes. {% endcomment %}
-{% partialdef panel %}
-<section class="panel ql-panel ql-panel-home" aria-labelledby="panel-heading" data-ql-replay>
-  <div class="panel-header ql-panel-header ql-slot-head">
-    {% include "components/replay.html#state-label" %}
-    {% if c.panel_heading %}<h2 class="ql-panel-heading" id="panel-heading">{{ c.panel_heading }}</h2>{% endif %}
-  </div>
-  <div class="ql-slot ql-slot-host">{% include "components/replay.html#host-screen" %}</div>
-  <div class="ql-slot ql-slot-player">{% include "components/replay.html#player-screen" %}</div>
-  <div class="ql-slot ql-slot-log">{% include "components/replay.html#server-log" %}</div>
-  <div class="ql-panel-footer ql-slot-foot">
-    {% if c.panel_server %}<div class="ql-caption"><p>{{ c.panel_server }}</p></div>{% endif %}
-    <p class="ql-action">{% include "components/action.html" with target=links.case_quizlive text=c.panel_action kind="link link-tap" %}</p>
-  </div>
-  {% include "components/replay.html#summary" %}
-</section>
-{% endpartialdef %}
-
+{% comment %} Selected work (home.md, section 3; ADR-0010): one large panel per project, copy with a
+   numbered legend beside a scripted replay. The h2 names two products only when two
+   panels are drawn (services.work_heading). A legend item's lead is bold and its tail plain;
+   both cite the same facts, so the draft badge shows once, after the tail. {% endcomment %}
 {% partialdef work %}
-<section class="sec sec-work" id="work" aria-labelledby="work-heading">
-  <h2 class="sec-heading" id="work-heading">{{ c.work_h2 }}</h2>
-  <div class="sec-body">
-    {% if c.quizlive_name %}
-    <article class="work-row" aria-labelledby="work-quizlive">
-      <div class="work-row-head">
-        <h3 class="work-name" id="work-quizlive">{{ c.quizlive_name }}</h3>
-        {% if c.quizlive_status %}<p class="work-status">{{ c.quizlive_status }}</p>{% endif %}
+<section class="work" id="work" aria-labelledby="work-heading">
+  {% if c.work_label %}<p class="exp-label">{{ c.work_label }}</p>{% endif %}
+  <h2 class="exp-heading" id="work-heading">{{ work_h2 }}</h2>
+  <article class="project" aria-labelledby="project-quizlive">
+    <div class="project-copy">
+      <div class="project-head">
+        <h3 class="project-name" id="project-quizlive">{{ c.quizlive_name }}</h3>
+        {% if c.ql_pill %}<span class="pill">{{ c.ql_pill }}</span>{% endif %}
+        {% if c.quizlive_status %}<span class="project-status">{{ c.quizlive_status }}</span>{% endif %}
       </div>
-      <div class="work-row-body">
-        {% if c.work_what %}<p>{{ c.work_what }}</p>{% endif %}
-        {% if c.work_decision %}<p>{{ c.work_decision }}</p>{% endif %}
-        {% if quizlive_stack %}<ul class="stack" role="list" aria-label="{{ ui.stack }}">{% for item in quizlive_stack %}<li class="chip">{{ item }}</li>{% endfor %}</ul>{% endif %}
-        <p class="work-link">{% include "components/action.html" with target=links.case_quizlive text=c.work_link kind="link link-tap" %}</p>
-      </div>
-    </article>
-    {% endif %}
-    {% if c.cs50_name %}
-    <article class="work-row work-row-short" aria-labelledby="work-cs50">
-      <div class="work-row-head">
-        <h3 class="work-name" id="work-cs50">{{ c.cs50_name }}</h3>
-        {% if c.cs50_status %}<p class="work-status">{{ c.cs50_status }}</p>{% endif %}
-      </div>
-      <div class="work-row-body">
-        {% if c.cs50_what %}<p>{{ c.cs50_what }}</p>{% endif %}
-        <p class="work-link">{% include "components/action.html" with target=links.cs50 text=c.cs50_link kind="link link-tap" %}</p>
-      </div>
-    </article>
-    {% endif %}
-    {% if c.nutriapp_name %}
-    <article class="work-row work-row-short" aria-labelledby="work-nutriapp">
-      <div class="work-row-head">
-        <h3 class="work-name" id="work-nutriapp">{{ c.nutriapp_name }}</h3>
-        {% if c.nutriapp_status %}<p class="work-status">{{ c.nutriapp_status }}</p>{% endif %}
-      </div>
-      <div class="work-row-body">{% if c.nutriapp_what %}<p>{{ c.nutriapp_what }}</p>{% endif %}</div>
-    </article>
-    {% endif %}
-  </div>
-</section>
-{% endpartialdef %}
-
-{% partialdef how %}
-<section class="sec sec-how" id="how-i-work" aria-labelledby="how-heading">
-  <h2 class="sec-heading" id="how-heading">{{ c.how_h2 }}</h2>
-  <div class="sec-body">
-    <ul class="ruled-list" role="list">
-      {% if c.how_ai %}<li>{{ c.how_ai }}</li>{% endif %}
-      {% if c.how_checks %}<li>{{ c.how_checks }}</li>{% endif %}
-      {% if c.how_prs %}<li>{{ c.how_prs }}</li>{% endif %}
-      {% if c.how_ci %}<li>{{ c.how_ci }}</li>{% endif %}
-      {% if c.how_adrs %}<li>{{ c.how_adrs }}</li>{% endif %}
-      {% if c.how_lifecycle %}<li>{{ c.how_lifecycle }}</li>{% endif %}
-      {% if c.how_changes %}<li>{{ c.how_changes }}</li>{% endif %}
-      {% if c.how_teams %}<li>{{ c.how_teams }}</li>{% endif %}
-    </ul>
-    <p class="sec-link">{% include "components/action.html" with target=links.how_built text=shared.how_built kind="link link-tap" %}</p>
-  </div>
+      <p class="project-title">{{ c.ql_title }}</p>
+      {% if c.ql_body %}<p class="project-body">{{ c.ql_body }}</p>{% endif %}
+      {% if ql_legend %}<ol class="project-legend" role="list">
+        {% for item in ql_legend %}<li><span class="marker" aria-hidden="true">{{ item.number }}</span><p><b>{{ item.lead.html }}</b> {{ item.tail }}</p></li>{% endfor %}
+      </ol>{% endif %}
+      {% if c.ql_role %}<p class="project-role">{{ c.ql_role }}</p>{% endif %}
+      {% if quizlive_stack %}<ul class="stack" role="list" aria-label="{{ ui.stack }}">{% for item in quizlive_stack %}<li class="chip">{{ item }}</li>{% endfor %}</ul>{% endif %}
+      <p class="project-link">{% include "components/action.html" with target=links.case_quizlive text=c.work_link kind="link link-tap" %}</p>
+    </div>
+    {% if quiz %}{% include "components/replay.html#quiz" %}{% endif %}
+  </article>
 </section>
 {% endpartialdef %}
 
@@ -210,12 +157,11 @@
 </section>
 {% endpartialdef %}
 
+{% block scripts %}{% if quiz %}<script src="{% static 'js/replay.js' %}" defer></script>{% endif %}{% endblock %}
+
 {% block content %}
   {% partial hero %}
-  {# The V.6 proof panel, below the hero until V.7 item 6 replaces it with Selected work. #}
-  {% if replay %}<div class="home-proof">{% partial panel %}</div>{% endif %}
-  {% partial work %}
-  {% partial how %}
+  {% if "work" in sections %}{% partial work %}{% endif %}
   {% partial experience %}
   {% if "skills" in sections %}{% partial skills %}{% endif %}
   {% if "contact" in sections %}{% partial contact %}{% endif %}

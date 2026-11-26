@@ -117,66 +117,71 @@ Only these words are copy:
       "product" would imply one in use (fact-checker, 2026-11-23; Antony chose "app").
   - Uppercase ("DRAWN BY", "REV A") is a CSS style; the text stays as written here.
 
-## 2. Proof panel (QuizLive replay)
+## 2. Selected work
 
-Since V.7 item 3 this panel sits right below the hero band, unchanged until V.7 item 6.
+Direction C (ADR-0010), V.7 item 6. Right after the hero. One large panel per project, nutriapp
+first (item 6b), then QuizLive. Each pairs copy, with a numbered legend, with a scripted replay on
+synthetic data. The replays are labelled "Replay", never "Live demo": they are scripted
+animations, and the real demos come in v2 (ADR-0006, ADR-0008). Every nutriapp sentence cites a
+nutriapp fact, all draft until the business partner agrees (D7), so the two-product heading shows
+only where drafts are shown, and the section reads whole with QuizLive alone. The V.6 proof panel,
+the V.6 Work rows (QuizLive and CS50) and "How I work" left Home in item 6 (sections 3 and 4 of
+earlier versions of this script); their facts stay in facts.yaml.
 
-- State label, first in the panel header: "Simulated replay · synthetic players" [ui]
-- Panel heading: "QuizLive — a real-time quiz app" [quizlive-what]
-- Panel content: question, timer, answers arriving, leaderboard — from the synthetic script below.
-  No quiz title.
-- Pane labels: "Host · laptop" and "Player · Kofi's phone" [ui]
-- Controls: "Pause replay" / "Play replay" [ui]
-- Caption: "In QuizLive, the server runs the timer and scores each answer. It never sends the
-  correct answer to a player's browser before the reveal." [quizlive-server-authority]
-- Action: "Read how it works" → `/work/quizlive` [ui]
+- Kicker: "Selected work" [ui]
+- `<h2>`, with nutriapp on the page: "Two products I built end to end." [nutriapp-what,
+  quizlive-what, software-full-stack-spec-to-product]
+  - "End to end" is the approved fact's own phrase: "from the specification to a working
+    application". It does not say deployed or in use.
+- `<h2>`, with QuizLive alone: "A real-time app, built end to end."
+  [software-full-stack-spec-to-product, quizlive-what]
+  - Chosen by Antony on 2026-11-25. Passive, so it claims no sole authorship. No "shipped", "in
+    production" or "live": QuizLive is not deployed (`quizlive-how-built`).
+- Stage label, on every stage: "Replay" [ui]
+- Controls, created by the script: "Pause replay" / "Play replay" / "Step forward" [ui]
+- Each panel's link: "Read the case study" [ui] → `/work/<slug>`, dashed until item 7 adds the
+  page.
+
+### QuizLive panel
+
+- Name: "QuizLive" [projects.quizlive.name] · pill: "Real-time" [ui] · status: "In development"
+  [projects.quizlive.status]
+- Title line: "One host screen. Every player in sync. The server keeps score." [quizlive-what,
+  quizlive-server-authority]
+  - The reference says "Every phone". Players do not always answer on a phone (Antony,
+    2026-11-25), so the title says "player".
+- "A live quiz platform for sales-team training, rebuilt from scratch in 2026; the 2023
+  prototype, built with a partner, checked the server every second instead of receiving live
+  updates." [quizlive-what, quizlive-rebuild, quizlive-origin]
+  - Says what polling meant instead of the jargon (Antony, 2026-11-26). "Every second" is
+    `quizlive-origin`'s figure; "live updates" is the WebSockets of `quizlive-rebuild`.
+  - "Live quiz platform" names the kind of app, in `quizlive-what`'s words. It is not a status.
+    The partner is said and not named.
+- Legend, an `ol`, bold lead then the rest of the sentence. The numbers match the `aria-hidden`
+  markers on the stage:
+  1. "Join by PIN" "with no account." [quizlive-what]
+  2. "Every screen in sync" "over WebSockets: questions, the remaining time and the
+     leaderboard." [quizlive-what]
+  3. "The server owns the game:" "it runs the timer, scores each answer, and never sends the
+     correct answer to players' browsers before the reveal." [quizlive-server-authority]
+     - This carries the point of the old "What the server sent" log, which left the replay
+       (plan decision 2).
+- "The rebuild is my own project, built with Claude Code, an AI coding assistant."
+  [quizlive-role]
+  - The h2 says "built", so the panel says how, in the fact's words, as the software card in
+    Experience does.
+- Stack chips: render `projects.quizlive.stack`. [projects.quizlive.stack]
+- Stage caption: "QuizLive · host screen + player phone" [ui]
+  - "Phone" matches the phone's accessible name ("Alex's phone") and the criterion (AC-3).
+- Stage: host screen (question, countdown ring, answers counter, four lettered tiles, a
+  leaderboard that reorders) and Alex's screen (question, then the result, rank and points), from
+  the synthetic script below.
 - Without JavaScript and under reduced motion: the final state (question 3 revealed, final
-  leaderboard) renders on the server, with the same label and caption.
-- Text alternative for screen readers (visually hidden): "Simulated replay of a three-question quiz
-  about web development, with five invented players. Final leaderboard: Priya first, Tomas second, Ines
-  third." [ui]
-
-## 3. Work
-
-- `<h2>`: "Work" [ui]
-- First feature row (not a card grid):
-  - Name: "QuizLive" · status: "In development" [projects.quizlive.status]
-  - "A quiz app for sales-team training. Players join by PIN, with no account. Questions, the
-    remaining time and the leaderboard reach every screen in real time." [quizlive-what]
-  - "The 2023 prototype, built with a partner, polled the server every second. The 2026 rebuild
-    replaced polling with WebSockets." [quizlive-origin, quizlive-rebuild]
-  - Stack: render `projects.quizlive.stack` as a plain list. [projects.quizlive.stack]
-  - Link: "Read the case study" → `/work/quizlive` [ui]
-- Second row, shorter than the first:
-  - Name: "CS50 final projects" [education-cs50-final-projects] · status: "Coursework"
-    [education-cs50-final-projects]
-  - "Final projects from three Harvard CS50 courses: a car marketplace in Flask, a Python
-    command-line tool with tests and PDF export, and a Django chatbot on the OpenAI API."
-    [education-cs50-final-projects, education-cs50x, education-cs50p, education-cs50w]
-  - Link: "Read about the courses" → `/work/cs50` [ui]
-  - Link: "See the code" → `{cs50_repo_url}`, only when the repository is public (D8). [ui]
-  - The course names and years are not repeated here: the software card in Experience lists
-    them, with certificate links.
-
-## 4. How I work
-
-- `<h2>`: "How I work" [ui]
-- The process first, then the career. One habit per sentence.
-- "I build this site with Claude Code, an AI coding assistant, and I approve each plan before work
-  starts." [skills-ai-assisted-workflow]
-- "On this site, automated checks run before every commit." [skills-ai-assisted-workflow]
-- "After the initial setup, changes to this site go through short-lived branches and pull
-  requests." [skills-pr-workflow]
-- "Every pull request on this site runs a CI pipeline: lint, strict type checks, security scans,
-  and tests with a coverage gate." [skills-ci-pipeline]
-- "This site's non-obvious decisions are recorded as ADRs." [skills-ai-assisted-workflow]
-- Every process sentence names this site, so no reader takes it to describe QuizLive, which has
-  no automated test suite yet.
-- "At Electrolux Group, I manage the new-product development lifecycle." [career-electrolux-scope]
-- "I coordinate engineering changes across multiple plants with Manufacturing, Quality, Purchasing
-  and Design." [career-electrolux-scope]
-- "At Volvo Group, I worked with teams in Sweden and Mexico." [career-volvo]
-- Link: "How this site is built" → `/about#how-this-site-is-built` [ui]
+  leaderboard) renders on the server, with the same label, caption and legend.
+- Text alternative for screen readers (visually hidden): "Replay of a three-question quiz about
+  web development, with five invented players. The host screen shows each question, the
+  countdown, the answers coming in and the leaderboard. Alex's screen shows the answer Alex chose
+  and the result. Final leaderboard: Priya first, Tomas second, Ines third." [ui]
 
 ## 5. Experience
 
@@ -362,15 +367,14 @@ One line (AC-5).
 
 ## Synthetic replay content (invented — not real QuizLive data)
 
-Everything in this section is fictional. It drives the scripted replay on Home and on
-`/work/quizlive`. The points are invented display values; they do not describe QuizLive's scoring
+Everything in this section is fictional. It drives the scripted replay on Home. The points are invented display values; they do not describe QuizLive's scoring
 rules. The questions are about web development, so a reader who does not write code can follow
 them, and each has exactly one right option.
 
 - Game PIN shown on the host screen: "PIN 000 000" (an obviously fake PIN)
 - Timer per question: 20 s
-- Players: Ines, Tomas, Priya, Kofi, Lena
-- The player pane follows Kofi, so it shows one right answer and two wrong ones. His choices:
+- Players: Ines, Tomas, Priya, Alex, Lena
+- The player pane follows Alex, so it shows one right answer and two wrong ones. Alex's choices:
   Q1 "Django", Q2 "Python", Q3 "GitHub".
 
 | # | Question | Options (correct in bold) |
@@ -386,20 +390,19 @@ Answers (✓ correct, ✗ wrong, — no answer):
 | Priya | ✓ | ✓ | ✓ |
 | Tomas | ✓ | ✗ | ✓ |
 | Ines | ✗ | ✓ | ✓ |
-| Kofi | ✓ | ✗ | ✗ |
+| Alex | ✓ | ✗ | ✗ |
 | Lena | — | ✓ | ✗ |
 
 Leaderboard after each question (invented points; a faster right answer earns more):
 
 | After | 1st | 2nd | 3rd | 4th | 5th |
 | --- | --- | --- | --- | --- | --- |
-| Q1 | Priya 900 | Tomas 850 | Kofi 700 | Ines 0 | Lena 0 |
-| Q2 | Priya 1,750 | Tomas 850 | Ines 800 | Kofi 700 | Lena 650 |
-| Q3 | Priya 2,600 | Tomas 1,650 | Ines 1,550 | Kofi 700 | Lena 650 |
+| Q1 | Priya 900 | Tomas 850 | Alex 700 | Ines 0 | Lena 0 |
+| Q2 | Priya 1,750 | Tomas 850 | Ines 800 | Alex 700 | Lena 650 |
+| Q3 | Priya 2,600 | Tomas 1,650 | Ines 1,550 | Alex 700 | Lena 650 |
 
-"What the server sent" log, one cycle per question (shown on `/work/quizlive` and in the Home
-panel, beside the host from 1152 px and below it on narrower screens; plain words, not QuizLive's
-message format):
+Narration, one cycle per question. It is not drawn (item 6, plan decision 2): the live region
+reads it when the reader steps through the replay (plain words, not QuizLive's message format):
 
 1. "Question 1 sent to 5 players — 4 options, no correct answer"
 2. "Timer started on the server — 20 s"
@@ -407,5 +410,3 @@ message format):
 4. "Time is up"
 5. "Reveal sent — correct answer: Django"
 6. "Leaderboard sent"
-
-Log caption: "A simplified log of the messages in this replay." [ui]

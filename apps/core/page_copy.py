@@ -273,15 +273,31 @@ REPLAY_KEYS: frozenset[str] = frozenset(
     | {"leaderboards", "log"}
 )
 LOG_KEYS: frozenset[str] = frozenset({"sent", "timer", "answer", "time_up", "reveal", "board"})
-# The texts services.replay_final_state and replay_log format, with the fields each is given.
+# The texts services.replay_states and the replay script use, with the fields each is given.
 REPLAY_LABEL_FIELDS: Mapping[str, frozenset[str]] = {
-    "of_total": frozenset({"n", "total"}),
+    "question_of": frozenset({"n", "total"}),
     "seconds": frozenset({"n"}),
+    "time_left": frozenset(),
     "answered_of": frozenset({"answered", "total"}),
-    "board_after": frozenset({"n"}),
     "correct": frozenset(),
     "wrong": frozenset(),
-    "no_answer": frozenset(),
+    "your_answer": frozenset(),
+    "sent_waiting": frozenset(),
+    "gain": frozenset({"points"}),
+    "rank_of": frozenset({"rank", "total"}),
+    "points": frozenset(),
+    "board_start": frozenset(),
+    "board_after": frozenset({"n"}),
+    "col_rank": frozenset(),
+    "col_player": frozenset(),
+    "col_points": frozenset(),
+    "controls": frozenset(),
+    "step_name": frozenset(),
+    "finished": frozenset(),
+    "restarted": frozenset(),
+    "host_screen": frozenset(),
+    "player_screen": frozenset({"name"}),
+    "board_me": frozenset(),
 }
 LOG_FIELDS: Mapping[str, frozenset[str]] = {
     "sent": frozenset({"n", "players", "options"}),
@@ -292,6 +308,8 @@ LOG_FIELDS: Mapping[str, frozenset[str]] = {
     "board": frozenset(),
 }
 MARKS: frozenset[str] = frozenset({"✓", "✗", "—"})
+# Leaderboard points as the board shows them ("0", "900", "1,750"): the replay subtracts them.
+POINTS = re.compile(r"\d{1,3}(?:,\d{3})*")
 
 
 def parse_replay(raw: Any) -> dict[str, Any]:
@@ -329,6 +347,8 @@ def parse_replay(raw: Any) -> dict[str, Any]:
     boards = data["leaderboards"]
     if len(boards) != count or any(sorted(n for n, _ in b) != sorted(players) for b in boards):
         raise CopyError("replay.leaderboards: one full leaderboard per question")
+    if not all(POINTS.fullmatch(str(points)) for board in boards for _, points in board):
+        raise CopyError('replay.leaderboards: points are whole numbers such as "1,750"')
     if set(_mapping(data["log"], "replay.log")) != LOG_KEYS:
         raise CopyError(f"replay.log: expected the keys {sorted(LOG_KEYS)}")
     return data
@@ -382,16 +402,20 @@ def evidence_href(book: FactBook, fact_id: str) -> str | None:
     return url
 
 
+def typeset_plain(text: str) -> str:
+    """Typography that needs no markup: U+2019 apostrophes, a number glued to its unit."""
+    return _UNIT.sub(rf"\1{NBSP}\2", _APOSTROPHE.sub(RSQUO, text))
+
+
 def typeset(text: str) -> SafeString:
     """Escape plain text and set its typography.
 
     An apostrophe between letters becomes U+2019; a hyphenated word ("real-time", "UTC-3")
     never breaks at its hyphen; a number and its unit ("20 s", "25 h") stay on one line.
     """
-    html = str(escape(_APOSTROPHE.sub(RSQUO, text)))
-    html = _HYPHENATED.sub(r'<span class="nobr">\1</span>', html)
-    # Safe: the text was escaped above; only the two fixed patterns add markup.
-    return mark_safe(_UNIT.sub(rf"\1{NBSP}\2", html))  # noqa: S308  # nosec B308 B703
+    html = str(escape(typeset_plain(text)))
+    # Safe: the text was escaped above; only this fixed pattern adds markup.
+    return mark_safe(_HYPHENATED.sub(r'<span class="nobr">\1</span>', html))  # noqa: S308  # nosec B308 B703
 
 
 @dataclass(frozen=True)

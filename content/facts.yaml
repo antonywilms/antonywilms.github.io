@@ -411,8 +411,54 @@ facts:
 
   - id: nutriapp-role
     section: projects
-    claim: Sole developer; a business partner handles everything outside the code.
-    evidence: {type: self, ref: "Partnership"}
+    claim: >-
+      Sole developer, building it with Claude Code, an AI coding assistant; a
+      business partner handles everything outside the code.
+    evidence: {type: self, ref: "Partnership; Claude Code confirmed by Antony, 2026-11-25"}
+    public: true
+    status: draft
+
+  # V.7 item 6b: what the nutriapp panel's legend and replay show. Confirmed by
+  # Antony on 2026-11-25; drafts until the partner agrees (D7).
+  - id: nutriapp-transcription
+    section: projects
+    claim: Records the consultation and transcribes it.
+    evidence: {type: self, ref: "Confirmed by Antony, 2026-11-25 (private repository)"}
+    public: true
+    status: draft
+
+  - id: nutriapp-ai-sources
+    section: projects
+    claim: >-
+      Each answer the AI drafts shows the exact sentence of the transcript it
+      came from.
+    evidence: {type: self, ref: "Confirmed by Antony, 2026-11-25 (private repository)"}
+    public: true
+    status: draft
+
+  - id: nutriapp-dose-flag
+    section: projects
+    claim: >-
+      Answers that mention a medication or a dose are flagged for the
+      professional to check.
+    evidence: {type: self, ref: "Confirmed by Antony, 2026-11-25 (private repository)"}
+    public: true
+    status: draft
+
+  - id: nutriapp-meal-plan-totals
+    section: projects
+    claim: >-
+      Meal plans add up energy and macronutrients as foods are added.
+    evidence: {type: self, ref: "Confirmed by Antony, 2026-11-25 (private repository)"}
+    public: true
+    status: draft
+
+  - id: nutriapp-agenda
+    section: projects
+    claim: >-
+      The agenda shows whether each appointment is confirmed, whether a
+      reminder was sent to the patient, and whether it is online.
+    evidence: {type: self, ref: "Confirmed by Antony, 2026-11-25 (private repository)"}
     public: true
     status: draft
 
@@ -543,7 +589,15 @@ projects:
     name: nutriapp
     status: in-development          # live | private-beta | in-development | case-study
     stack: [Python, Django, PostgreSQL, Celery, Redis, Tailwind CSS, OpenAI]
-    facts: [nutriapp-what, nutriapp-ai, nutriapp-role]
+    facts:
+      - nutriapp-what
+      - nutriapp-ai
+      - nutriapp-role
+      - nutriapp-transcription
+      - nutriapp-ai-sources
+      - nutriapp-dose-flag
+      - nutriapp-meal-plan-totals
+      - nutriapp-agenda
 
   - slug: quizlive
     name: QuizLive

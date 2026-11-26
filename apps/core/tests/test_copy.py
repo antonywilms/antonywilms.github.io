@@ -178,6 +178,18 @@ def test_load_copy_reports_invalid_yaml(tmp_path: Path) -> None:
 # --- replay ---------------------------------------------------------------------------------
 
 
+def test_each_legend_item_cites_one_set_of_facts_in_both_halves() -> None:
+    """Review round 2, TEST-1: a legend item's bold lead and its tail cite the same claim facts,
+    so the two halves show or drop together and the item never cites only the UI."""
+    home = load_copy().group("home")
+    numbers = sorted({key.split("_")[2] for key in home if key.startswith("ql_legend_")}, key=int)
+    assert numbers == ["1", "2", "3"]
+    for n in numbers:
+        lead, tail = home[f"ql_legend_{n}_lead"], home[f"ql_legend_{n}_tail"]
+        assert lead.facts == tail.facts, n
+        assert "ui" not in lead.facts, n
+
+
 def real_replay() -> dict[str, Any]:
     raw = yaml.safe_load((COPY_DIR / "home.yaml").read_text(encoding="utf-8"))
     return dict(raw["replay"])
@@ -188,7 +200,7 @@ def real_replay() -> dict[str, Any]:
     [
         (lambda r: r.update(player_view="Nobody"), "player_view"),
         (lambda r: r.update(choices=["Django"]), "one choice per question"),
-        (lambda r: r["answers"].update(Kofi=["✓", "✓", "✗"]), "disagrees with the choice"),
+        (lambda r: r["answers"].update(Alex=["✓", "✓", "✗"]), "disagrees with the choice"),
         (lambda r: r["answers"].update(Lena=["?", "✓", "✗"]), "one mark"),
         (lambda r: r.update(leaderboards=r["leaderboards"][:2]), "one full leaderboard"),
         (lambda r: r.pop("pin"), "expected the keys"),
@@ -200,6 +212,9 @@ def real_replay() -> dict[str, Any]:
             ),
             "at least one question",
         ),
+        # Review round 2, F-2: "700 pts" passed the check, then the Home crashed subtracting it.
+        (lambda r: r["leaderboards"][0][2].__setitem__(1, "700 pts"), "whole numbers"),
+        (lambda r: r["leaderboards"][1][0].__setitem__(1, "1.750"), "whole numbers"),
     ],
 )
 def test_an_inconsistent_replay_is_refused(change: Any, message: str) -> None:
@@ -319,7 +334,7 @@ def test_a_placeholder_without_a_value_is_an_error() -> None:
 
 
 def test_the_synthetic_home_copy_parses() -> None:
-    assert "how_ai" in parse(HOME_COPY).group("home")
+    assert "skills_backend_chip_1" in parse(HOME_COPY).group("home")
 
 
 # --- availability ---------------------------------------------------------------------------

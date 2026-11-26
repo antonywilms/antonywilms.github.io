@@ -43,7 +43,12 @@ and GitHub Pages serves it over HTTPS at no cost.
   `report-uri` or `report-to`, and nonces disappear because there is no request to issue them for.
   The policy becomes `'self'` only, which the rule against inline scripts and styles already
   allows. Clickjacking protection by header is not available; the site has no action a framing
-  attack could trigger.
+  attack could trigger. Data a script needs travels in a `<script type="application/json">` block
+  (Django's `json_script`): the browser never runs it, so `script-src` does not apply, and it is
+  not an inline script under that rule (V.7 item 6, the replay's states). The replay script
+  itself is a same-origin file; it moves rows and reserves each block's tallest height with
+  `element.style` (CSSOM), which `style-src` does not restrict, and never writes a `style`
+  attribute as markup.
 - **No server-side code at request time.** Anything computed per request is computed at build
   time. A scheduled weekly build keeps the "last deploy" date honest. *Amended on 2026-11-21:*
   the availability line no longer converts to US time. Home shows the weekly capacity and the

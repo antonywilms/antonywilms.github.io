@@ -15,6 +15,7 @@ from . import drawing_sheet, experience
 from .availability import parse_availability
 from .facts import FactBook
 from .page_copy import CopyBook, Rendered, Renderer, evidence_href
+from .replay import final_state, finished_text, replay_data, replay_states
 
 # Where every action and navigation link goes. ``page:`` is a URL name (with an optional
 # fragment), ``fact:`` an approved fact's https evidence (``evidence_href``), ``setting:`` a
@@ -39,15 +40,6 @@ DESTINATIONS: dict[str, str] = {
     "repo": "setting:repo",
 }
 
-CORRECT, WRONG, NO_ANSWER = chr(0x2713), chr(0x2717), chr(0x2014)
-# Plex has no ballot x, so a wrong answer is drawn with the multiplication sign.
-TIMES = chr(0x00D7)
-_OUTCOMES: dict[str, tuple[str, str, str]] = {
-    CORRECT: ("outcome-correct", CORRECT, "correct"),
-    WRONG: ("outcome-incorrect", TIMES, "wrong"),
-    NO_ANSWER: ("outcome-none", NO_ANSWER, "no_answer"),
-}
-
 
 @dataclass(frozen=True)
 class Destination:
@@ -67,9 +59,26 @@ HEADER_NAV: tuple[tuple[str, str], ...] = (
 HOME_SECTIONS: frozenset[str] = frozenset({"work", "experience", "skills", "contact"})
 
 
+def work_panels(c: Mapping[str, Rendered]) -> tuple[str, ...]:
+    """The project panels Selected work draws, in order: QuizLive's needs its name and title
+    line (nutriapp's panel joins in item 6b)."""
+    return ("quizlive",) if "quizlive_name" in c and "ql_title" in c else ()
+
+
+def work_heading(c: Mapping[str, Rendered], panels: tuple[str, ...]) -> Rendered | None:
+    """Selected work's h2 follows the panels drawn, not the facts: "Two products" only when two
+    panels show; otherwise the one-project heading (item 6, AC-12)."""
+    if len(panels) > 1 and "work_h2_two" in c:
+        return c["work_h2_two"]
+    return c.get("work_h2")
+
+
 def home_sections(c: Mapping[str, Rendered]) -> frozenset[str]:
     """The sections this Home draws: the same conditions as templates/core/home.html."""
-    drawn = {"work", "experience"}
+    drawn = {"experience"}
+    panels = work_panels(c)
+    if panels and work_heading(c, panels) is not None:
+        drawn.add("work")
     if "skills_h2" in c and skill_cards(c):
         drawn.add("skills")
     if "contact_h2" in c:
@@ -150,83 +159,6 @@ def renderer(book: FactBook, copy: CopyBook, *, show_drafts: bool) -> Renderer:
     )
 
 
-# --------------------------------------------------------------------------- replay
-
-
-def _label(labels: Mapping[str, str], key: str, **values: object) -> str:
-    return labels[key].format(**values)
-
-
-def _outcome(mark: str, labels: Mapping[str, str]) -> dict[str, str]:
-    css, glyph, key = _OUTCOMES[mark]
-    return {"cls": css, "glyph": glyph, "text": labels[key]}
-
-
-def replay_log(replay: Mapping[str, Any]) -> list[dict[str, Any]]:
-    """Every message of the game, numbered; the last reveal is the key entry."""
-    log = replay["log"]
-    players = len(replay["players"])
-    texts: list[str] = []
-    reveal_index = 0
-    for number, question in enumerate(replay["questions"], 1):
-        options = len(question["options"])
-        texts.append(log["sent"].format(n=number, players=players, options=options))
-        texts.append(log["timer"].format(seconds=replay["seconds"]))
-        texts += [log["answer"].format(player=name) for name, _ in question["arrivals"]]
-        texts.append(log["time_up"])
-        reveal_index = len(texts)
-        texts.append(log["reveal"].format(answer=question["correct"]))
-        texts.append(log["board"])
-    return [{"seq": i + 1, "text": text, "key": i == reveal_index} for i, text in enumerate(texts)]
-
-
-def replay_final_state(replay: Mapping[str, Any], labels: Mapping[str, str]) -> dict[str, Any]:
-    """The last screen of the game: question revealed, final leaderboard. No script needed."""
-    questions = replay["questions"]
-    total, last = len(questions), len(questions) - 1
-    question = questions[last]
-    view = replay["player_view"]
-    choice = replay["choices"][last]
-    answers = replay["answers"]
-    board = replay["leaderboards"][last]
-    pin_key, _, pin_value = replay["pin"].partition(" ")
-    answered = len(question["arrivals"])
-    status_text = " · ".join(
-        (
-            replay["log"]["time_up"],
-            _label(labels, "answered_of", answered=answered, total=len(replay["players"])),
-        )
-    )
-    points = dict((name, value) for name, value in board)
-    return {
-        "label": _label(labels, "of_total", n=total, total=total),
-        "pin_key": pin_key,
-        "pin_value": pin_value,
-        "question": question["text"],
-        "timer": _label(labels, "seconds", n=0),
-        "status": {"cls": "outcome-none", "glyph": "", "text": status_text},
-        "options": [
-            {"text": text, "correct": text == question["correct"], "mine": text == choice}
-            for text in question["options"]
-        ],
-        "caption": _label(labels, "board_after", n=total),
-        "rows": [
-            {
-                "rank": rank,
-                "name": name,
-                "points": value,
-                "result": _outcome(answers[name][last], labels),
-            }
-            for rank, (name, value) in enumerate(board, 1)
-        ],
-        "player": {
-            "status": _outcome(answers[view][last], labels),
-            "points": points[view],
-        },
-        "log": replay_log(replay),
-    }
-
-
 # --------------------------------------------------------------------------- pages
 
 
@@ -234,14 +166,25 @@ def home_context(book: FactBook, copy: CopyBook, *, show_drafts: bool) -> dict[s
     render = renderer(book, copy, show_drafts=show_drafts)
     projects = {p.slug: p for p in book.visible_projects(show_drafts=show_drafts)}
     c = render.group(copy, "home")
-    replay = None
-    # The panel is labelled by its heading: without the heading, no panel (and no bridge to it).
-    if copy.replay is not None and "panel_heading" in c:
-        replay = replay_final_state(copy.replay, copy.interface.get("replay", {}))
+    quiz = quiz_data = None
+    if copy.replay is not None and "ql_title" in c and "quizlive" in projects:
+        labels = copy.interface.get("replay", {})
+        finished = finished_text(labels, c["ql_summary"].plain if "ql_summary" in c else "")
+        quiz = final_state(copy.replay, labels, finished=finished)
+        shared = render.group(copy, "shared")
+        controls: dict[str, str] = {
+            key: shared[key].plain for key in ("pause", "play", "step") if key in shared
+        }
+        states = replay_states(copy.replay, labels, finished=finished)
+        quiz_data = replay_data(states, labels, controls)
     return {
         "c": c,
+        "work_h2": work_heading(c, work_panels(c)),
         "quizlive_stack": projects["quizlive"].stack if "quizlive" in projects else (),
-        "replay": replay,
+        "ql_legend": legend(c, "ql"),
+        "ql_marks": legend_marks(legend(c, "ql")),
+        "quiz": quiz,
+        "quiz_data": quiz_data,
         "sheet": sheet_context(c, render.group(copy, "shared")),
         "stats": hero_stats(c),
         "timeline": experience.timeline(c, copy.group("home"), book),
@@ -249,6 +192,36 @@ def home_context(book: FactBook, copy: CopyBook, *, show_drafts: bool) -> dict[s
         "skills": skill_cards(c),
         "sections": home_sections(c),
     }
+
+
+@dataclass(frozen=True)
+class LegendItem:
+    """One item of a project panel's numbered legend: a bold lead and the rest."""
+
+    key: int  # N in the copy keys: the stage's marker for this item is placed by it
+    number: int  # the number shown, in order among the items that show
+    lead: Rendered
+    tail: Rendered
+
+
+MAX_LEGEND = 6
+
+
+def legend(c: Mapping[str, Rendered], prefix: str) -> list[LegendItem]:
+    """``<prefix>_legend_N_lead`` and ``_tail``, numbered in the order they show. Both halves
+    cite the same facts, so an item shows whole or not at all."""
+    shown = [
+        (n, c[f"{prefix}_legend_{n}_lead"], c[f"{prefix}_legend_{n}_tail"])
+        for n in range(1, MAX_LEGEND + 1)
+        if f"{prefix}_legend_{n}_lead" in c and f"{prefix}_legend_{n}_tail" in c
+    ]
+    return [LegendItem(n, i, lead, tail) for i, (n, lead, tail) in enumerate(shown, 1)]
+
+
+def legend_marks(items: list[LegendItem]) -> dict[str, int]:
+    """The number each stage marker shows, by its copy key ("1", "2", ...): a marker whose
+    item does not show is not drawn."""
+    return {str(item.key): item.number for item in items}
 
 
 # The Skills cards, in order (docs/copy/home.md, section 6): each a name and its chips.
