@@ -421,10 +421,14 @@ with its dot) and `stage-controls`, a slot that keeps one 48 px row for the two 
 replay script adds, so their arrival moves nothing. Once the buttons exist the bar is sticky at the top of the screen,
 so a phone reader can pause while the tall stage scrolls past. The script measures every state
 and gives each changing block (question, tiles, caption, the phone's result) the height of its
-tallest state. The reserve is set once the script runs (and again when the fonts load or the
-width changes), after the first paint, so a small shift remains: measured layout shift is
-0.001 to 0.004 at 320, 360, 390 and 1440 px over the first two questions, well inside the 0.05 budget,
-not zero.
+tallest state. The reserve is set once the script runs (again only if the fonts were not in
+yet, and when the width changes), after the first paint, so a small shift remains: measured
+layout shift is 0.001 to 0.004 at 320, 360, 390 and 1440 px over the first two questions, well
+inside the 0.05 budget, not zero. It cannot wait for the stage to come near view: a link can
+jump straight to a stage (tried in item 6b: the reserve then landed in view, 0.04). Each
+renderer keeps the measure short instead: the quiz draws only the states whose measured blocks
+show something new (12 of 29) and reads the leaderboard rows only to animate them; nutriapp
+measures each distinct shape of its changing texts (tabular digits), not each state.
 QuizLive's screens (`quiz-*`) use its own colours (`ql-*` tokens, nowhere else): lettered
 answer tiles (A violet, B green, C red, D graphite) that turn white with muted words after the
 reveal (no opacity, so the words keep 4.5:1), a countdown ring drawn with `pathLength="100"`
@@ -434,6 +438,21 @@ with `transform`; the phone's player carries a `quiz-me` tag ("Phone") as well a
 colour. The phone is a CSS frame (`quiz-phone`); host and
 phone sit side by side when the stage is 36rem wide. The stage's numbered markers repeat the
 legend for the eye only (`aria-hidden`).
+nutriapp's screens (`nu-*`, item 6b) use its own colours (`nu-*` tokens, nowhere else) on the
+`stage-nutri` ground: a consultation card (initials, the REC clock in a red pill, a waveform,
+the transcript as speaker bubbles, the AI draft's answers each with its source sentence in
+amber and a red dose flag, then the review pill: a status word, not a control, so it is an
+outlined label before approval and a green fill after), a meal plan whose energy, protein,
+carbs and fat totals are numbers in rows (no bars: no fact gives a target), and an agenda
+whose attributes are independent tags. A `stage-note`, under the caption and outside the
+sticky bar (so the bar is no taller than QuizLive's on a phone), says in words that the patient and data are
+invented. The script reveals one element per moment (`data-nu-step`); a later element keeps
+its box with `visibility: hidden`, so nothing moves; a cited line gets an inset amber edge
+(`box-shadow`, no border). The waveform and the REC dot move only while the stage is both
+recording and playing (`is-recording.is-playing`), never under reduced motion
+(`--duration-wave`, `--duration-blink`). Transcript and draft, and plan and agenda, sit side by
+side when the stage is 30rem wide. The engine's hooks are shared by both stages
+(`data-replay-controls`, `data-replay-live`).
 
 Carried over until the items that rebuild them: `skip-link`, `wordmark`, `link`, `link-tap`,
 `draft-badge`, `state-label`, `panel`, `outcome-*`, `readout`, `annotation`, `figure-*`,

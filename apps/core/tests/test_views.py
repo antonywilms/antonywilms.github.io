@@ -254,13 +254,23 @@ def test_the_replay_names_its_screens_and_the_phone_row(client: Client) -> None:
     assert stage.index("Replay of a ") < stage.index('<div class="quiz">')
 
 
-def test_the_heading_names_one_product_while_one_panel_shows(client: Client, settings: Any) -> None:
-    """In preview nutriapp's facts may show, but its panel is not drawn yet: the heading must
-    not promise two products (AC-12)."""
+def test_the_heading_follows_the_panels_in_preview_and_in_production(
+    client: Client, settings: Any
+) -> None:
+    """In preview every nutriapp fact may show, so both panels and the two-product heading are
+    drawn, nutriapp's first; in production its facts are drafts, so QuizLive stands alone under
+    the one-product heading (AC-12)."""
     settings.FACTS_SHOW_DRAFTS = True
-    words = text_of(home(client))
-    assert "A real-time app, built end to end." in words
-    assert "Two products" not in words
+    preview = home(client)
+    words = text_of(preview)
+    assert "Two products I built end to end." in words
+    assert "A real-time app, built end to end." not in words
+    assert preview.index('id="project-nutriapp"') < preview.index('id="project-quizlive"')
+    settings.FACTS_SHOW_DRAFTS = False
+    production = home(client)
+    assert "A real-time app, built end to end." in text_of(production)
+    assert "Two products" not in production
+    assert "nutriapp" not in production.split('id="work"')[1].split("</section>")[0]
 
 
 def test_the_heading_names_two_products_only_beside_two_panels() -> None:

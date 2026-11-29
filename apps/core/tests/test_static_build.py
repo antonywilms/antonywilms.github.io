@@ -1085,3 +1085,22 @@ def test_the_real_home_publishes_working_links_and_anchors(env: BuildEnv, settin
     assert script, "the replay script is not referenced by its hashed name"
     assert (env.out / script.group(1).lstrip("/")).is_file()
     assert "<script" not in (env.out / "404.html").read_text(encoding="utf-8")
+
+
+def test_the_published_home_shows_quizlive_alone(env: BuildEnv, settings: Any) -> None:
+    """Item 6b, AC-12: while nutriapp's facts are drafts (D7) the built Home has one product's
+    heading and no trace of nutriapp's panel, its replay data or its invented people."""
+    settings.FACTS_FILE = ROOT / "content" / "facts.yaml"
+    settings.COPY_DIR = ROOT / "content" / "copy"
+    shutil.copytree(ROOT / "static" / "img" / "logos", env.src / "img" / "logos")
+    build(env, allow_provisional=True)
+    home = (env.out / "index.html").read_text(encoding="utf-8")
+    heading = re.search(r'<h2[^>]*id="work-heading">(.*?)</h2>', home)
+    assert heading
+    assert re.sub(r"<[^>]+>", "", heading.group(1)) == "A real-time app, built end to end."
+    assert "Two products" not in home
+    assert 'id="project-quizlive"' in home
+    for absent in ("project-nutriapp", 'data-replay="nutri"', "nu-replay-data", "nutriapp"):
+        assert absent not in home, absent
+    for name in ("Emma R.", "Daniel K.", "Sofia L."):
+        assert name not in home, name

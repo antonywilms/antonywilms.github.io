@@ -142,6 +142,62 @@ earlier versions of this script); their facts stay in facts.yaml.
 - Each panel's link: "Read the case study" [ui] → `/work/<slug>`, dashed until item 7 adds the
   page.
 
+### nutriapp panel (item 6b)
+
+Drawn first, and only beside the QuizLive panel (Antony, 2026-11-26). Every sentence cites
+nutriapp facts, all `draft` until the business partner agrees (D7). The stage is drawn only where
+every fact the replay names may be shown (`nutri_replay.facts`, all eight `nutriapp-*`), so an
+approved title never lets the transcript, the dose flag or the agenda through on its own.
+
+- Name: "nutriapp" [projects.nutriapp.name] · pill: "Flagship" [ui] · status: "In development"
+  [projects.nutriapp.status]
+  - "Flagship" is Antony's word for his main product (2026-11-26). It is a label, not a claim
+    about users or revenue.
+- Title line: "AI drafts intake forms and prescriptions. The nutritionist decides."
+  [nutriapp-ai] (round 1: "the clinical record" said more than the fact; Antony, 2026-11-27)
+- "Practice-management SaaS for nutritionists: scheduling, clinical records, meal plans and
+  patient follow-up." [nutriapp-what]
+- Legend, an `ol`, bold lead then the rest of the sentence. The numbers match the `aria-hidden`
+  markers on the stage:
+  1. "Records and transcribes" "the consultation." [nutriapp-transcription]
+  2. "Drafts each answer with its source:" "the exact sentence of the transcript it came from."
+     [nutriapp-ai, nutriapp-ai-sources]
+  3. "Saves no AI draft until the nutritionist approves it;" "answers that mention a medication
+     or a dose are flagged." [nutriapp-ai, nutriapp-dose-flag]
+     - `nutriapp-ai` says the professional approves every AI action before anything is saved;
+       the lead says "no AI draft", not "nothing", so it claims no more than the fact.
+  4. "Plans that add up:" "energy and macronutrients update as foods are added."
+     [nutriapp-meal-plan-totals]
+- "I am the sole developer and build it with Claude Code, an AI coding assistant; a business
+  partner handles everything outside the code." [nutriapp-role]
+- Stack chips: render `projects.nutriapp.stack`. [projects.nutriapp.stack]
+  - Antony confirmed PostgreSQL, Tailwind CSS and OpenAI on 2026-11-27 (round 1); the
+    evidence stays the private repository.
+- Stage caption: "nutriapp · consultation, meal plan and agenda" [nutriapp-what,
+  nutriapp-transcription]
+- Stage note, under the caption and outside the sticky bar, visible with or without script:
+  "Invented patient and data" [ui]
+- Stage: a consultation screen (the patient's initials and name, a REC clock, a waveform, the
+  transcript, then the AI draft: two answers, each with its whole source sentence, the dose
+  flagged "Medication or dose · check", and "Review & approve", which becomes "Approved by the
+  nutritionist · saved"), then a meal plan whose energy, protein, carbs and fat totals rise as each
+  food is added, and an agenda whose appointments show Confirmed, Reminder sent and Online as
+  independent tags [nutriapp-agenda]. From the synthetic script in `nutri_replay`.
+  - No bars on the meal plan (plan T2, Antony 2026-11-26): a bar needs a target, and no fact
+    says nutriapp sets one. The totals are numbers, summed from the foods by the server.
+  - The approval is a word in a pill, not a button: the stage holds no control that does nothing.
+- Without JavaScript and under reduced motion: the final state (everything shown, the draft
+  approved, the recording stopped) renders on the server.
+- Text alternative for screen readers (visually hidden): "Replay of a consultation with an
+  invented patient, Emma R. The transcript fills in as the nutritionist and Emma talk. The AI
+  drafts two intake answers, each with the sentence it came from, and flags the vitamin D dose
+  for checking; the nutritionist approves the draft before it is saved. A meal plan adds three
+  foods and its totals rise with each one, and the agenda shows whether each appointment is
+  confirmed, reminded or online." [nutriapp-transcription, nutriapp-ai, nutriapp-ai-sources,
+  nutriapp-dose-flag, nutriapp-meal-plan-totals, nutriapp-agenda]
+- Invented people (Antony, 2026-11-26: names familiar to recruiters in the US and Europe): Emma
+  R. (the patient), Daniel K. and Sofia L. (the other appointments).
+
 ### QuizLive panel
 
 - Name: "QuizLive" [projects.quizlive.name] · pill: "Real-time" [ui] · status: "In development"

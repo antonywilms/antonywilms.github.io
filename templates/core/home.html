@@ -41,13 +41,33 @@
 {% endpartialdef %}
 
 {% comment %} Selected work (home.md, section 3; ADR-0010): one large panel per project, copy with a
-   numbered legend beside a scripted replay. The h2 names two products only when two
-   panels are drawn (services.work_heading). A legend item's lead is bold and its tail plain;
-   both cite the same facts, so the draft badge shows once, after the tail. {% endcomment %}
+   numbered legend beside a scripted replay; services.work_panels says which panels are drawn
+   (nutriapp's only beside QuizLive's, and only where every fact its replay names may be shown).
+   The h2 names two products only when two panels are drawn (services.work_heading). A legend
+   item's lead is bold and its tail plain; both cite the same facts, so the draft badge shows
+   once, after the tail. {% endcomment %}
 {% partialdef work %}
 <section class="work" id="work" aria-labelledby="work-heading">
   {% if c.work_label %}<p class="exp-label">{{ c.work_label }}</p>{% endif %}
   <h2 class="exp-heading" id="work-heading">{{ work_h2 }}</h2>
+  {% if "nutriapp" in panels %}<article class="project" aria-labelledby="project-nutriapp">
+    <div class="project-copy">
+      <div class="project-head">
+        <h3 class="project-name" id="project-nutriapp">{{ c.nutriapp_name }}</h3>
+        {% if c.nu_pill %}<span class="pill">{{ c.nu_pill }}</span>{% endif %}
+        {% if c.nutriapp_status %}<span class="project-status">{{ c.nutriapp_status }}</span>{% endif %}
+      </div>
+      <p class="project-title">{{ c.nu_title }}</p>
+      {% if c.nu_body %}<p class="project-body">{{ c.nu_body }}</p>{% endif %}
+      {% if nu_legend %}<ol class="project-legend" role="list">
+        {% for item in nu_legend %}<li><span class="marker" aria-hidden="true">{{ item.number }}</span><p><b>{{ item.lead.html }}</b> {{ item.tail }}</p></li>{% endfor %}
+      </ol>{% endif %}
+      {% if c.nu_role %}<p class="project-role">{{ c.nu_role }}</p>{% endif %}
+      {% if nutriapp_stack %}<ul class="stack" role="list" aria-label="{{ ui.stack }}">{% for item in nutriapp_stack %}<li class="chip">{{ item }}</li>{% endfor %}</ul>{% endif %}
+      <p class="project-link">{% include "components/action.html" with target=links.case_nutriapp text=c.work_link kind="link link-tap" %}</p>
+    </div>
+    {% if nu %}{% include "components/replay.html#nutri" %}{% endif %}
+  </article>{% endif %}
   <article class="project" aria-labelledby="project-quizlive">
     <div class="project-copy">
       <div class="project-head">
@@ -157,7 +177,7 @@
 </section>
 {% endpartialdef %}
 
-{% block scripts %}{% if quiz %}<script src="{% static 'js/replay.js' %}" defer></script>{% endif %}{% endblock %}
+{% block scripts %}{% if quiz or nu %}<script src="{% static 'js/replay.js' %}" defer></script>{% endif %}{% endblock %}
 
 {% block content %}
   {% partial hero %}

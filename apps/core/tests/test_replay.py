@@ -119,12 +119,12 @@ def test_the_replay_data_is_a_json_block_not_a_script(client: Client) -> None:
     assert others == ['<script src="/static/js/replay.js" defer>']
     # The block sits inside the stage the script drives, beside its live region.
     stage = page[page.index('data-replay="quiz"') :]
-    assert stage.index('data-ql="live"') < stage.index('id="ql-replay-data"')
+    assert stage.index("data-replay-live") < stage.index('id="ql-replay-data"')
 
 
 def test_the_live_region_is_empty_until_the_script_speaks(client: Client) -> None:
     assert (
-        '<p class="sr-only" role="status" data-ql="live"></p>' in client.get("/").content.decode()
+        '<p class="sr-only" role="status" data-replay-live></p>' in client.get("/").content.decode()
     )
 
 

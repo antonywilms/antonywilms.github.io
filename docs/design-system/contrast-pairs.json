@@ -91,6 +91,23 @@
     ["ql-me-ink", "ql-me", "text", "the player's own leaderboard row"],
     ["ink", "ql-stage", "text", "text on the QuizLive stage"],
     ["muted", "ql-stage", "text", "the stage caption"],
-    ["ql-phone", "ql-stage", "ui", "the phone's frame on the stage"]
+    ["ql-phone", "ql-stage", "ui", "the phone's frame on the stage"],
+    ["ink", "nu-stage", "text", "text on the nutriapp stage"],
+    ["muted", "nu-stage", "text", "the nutriapp stage caption and its invented-data note"],
+    ["ink", "nu-bubble", "text", "the nutritionist's transcript lines"],
+    ["muted", "nu-bubble", "text", "the speaker's name on a nutritionist line"],
+    ["ink", "nu-tint", "text", "the patient's transcript lines"],
+    ["muted", "nu-tint", "text", "the speaker's name on a patient line"],
+    ["nu-avatar-ink", "nu-tint", "text", "the patient's initials"],
+    ["nu-rec", "nu-rec-tint", "text", "the recording clock"],
+    ["nu-flag-ink", "nu-rec-tint", "text", "the dose flag"],
+    ["nu-cite-ink", "nu-cite", "text", "the source sentence under a drafted answer"],
+    ["nu-cite-ink", "nu-tint", "ui", "the edge of a cited patient line"],
+    ["nu-cite-ink", "nu-bubble", "ui", "the edge of a cited nutritionist line"],
+    ["nu-blue", "surface", "text", "the review pill before approval: its label and its edge"],
+    ["nu-blue", "nu-bubble", "ui", "the waveform's bars on their track"],
+    ["nu-confirmed-ink", "nu-confirmed", "text", "the Confirmed tag"],
+    ["nu-reminder-ink", "nu-reminder", "text", "the Reminder sent tag"],
+    ["nu-online-ink", "nu-online", "text", "the Online tag"]
   ]
 }

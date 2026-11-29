@@ -113,6 +113,70 @@ home:
     facts: [software-full-stack-spec-to-product, quizlive-what]
   work_link: Read the case study
 
+  # nutriapp panel (6b). Every sentence cites nutriapp facts, all draft until the business
+  # partner agrees (D7); the panel is drawn only beside QuizLive's and only where every fact the
+  # replay depends on may be shown (services.nutri_ready). Name and status from projects.nutriapp.
+  nutriapp_name: {verbatim: projects.nutriapp.name}
+  nutriapp_status: {verbatim: projects.nutriapp.status}
+  # Antony's own word for his main product (2026-11-26): a label, not a claim about use.
+  nu_pill: Flagship
+  nu_title:
+    text: AI drafts intake forms and prescriptions. The nutritionist decides.
+    facts: [nutriapp-ai]
+  nu_body:
+    text: >-
+      Practice-management SaaS for nutritionists: scheduling, clinical
+      records, meal plans and patient follow-up.
+    facts: [nutriapp-what]
+  nu_role:
+    text: >-
+      I am the sole developer and build it with Claude Code, an AI coding
+      assistant; a business partner handles everything outside the code.
+    facts: [nutriapp-role]
+  nu_legend_1_lead:
+    text: Records and transcribes
+    facts: [nutriapp-transcription]
+  nu_legend_1_tail:
+    text: the consultation.
+    facts: [nutriapp-transcription]
+  nu_legend_2_lead:
+    text: "Drafts each answer with its source:"
+    facts: [nutriapp-ai, nutriapp-ai-sources]
+  nu_legend_2_tail:
+    text: the exact sentence of the transcript it came from.
+    facts: [nutriapp-ai, nutriapp-ai-sources]
+  nu_legend_3_lead:
+    text: Saves no AI draft until the nutritionist approves it;
+    facts: [nutriapp-ai, nutriapp-dose-flag]
+  nu_legend_3_tail:
+    text: answers that mention a medication or a dose are flagged.
+    facts: [nutriapp-ai, nutriapp-dose-flag]
+  nu_legend_4_lead:
+    text: "Plans that add up:"
+    facts: [nutriapp-meal-plan-totals]
+  nu_legend_4_tail:
+    text: energy and macronutrients update as foods are added.
+    facts: [nutriapp-meal-plan-totals]
+  nu_stage_caption:
+    text: nutriapp · consultation, meal plan and agenda
+    facts: [nutriapp-what, nutriapp-transcription]
+  nu_summary:
+    text: >-
+      Replay of a consultation with an invented patient, Emma R. The transcript
+      fills in as the nutritionist and Emma talk. The AI drafts two intake
+      answers, each with the sentence it came from, and flags the vitamin D
+      dose for checking; the nutritionist approves the draft before it is
+      saved. A meal plan adds three foods and its totals rise with each one,
+      and the agenda shows whether each appointment is confirmed, reminded or
+      online.
+    facts:
+      - nutriapp-transcription
+      - nutriapp-ai
+      - nutriapp-ai-sources
+      - nutriapp-dose-flag
+      - nutriapp-meal-plan-totals
+      - nutriapp-agenda
+
   # QuizLive panel (6a). Name and status read from projects.quizlive.
   quizlive_name: {verbatim: projects.quizlive.name}
   quizlive_status: {verbatim: projects.quizlive.status}
@@ -479,3 +543,43 @@ replay:
     time_up: Time is up
     reveal: "Reveal sent — correct answer: {answer}"
     board: Leaderboard sent
+
+# The nutriapp replay (V.7 item 6b): an invented consultation, no real patient (CLAUDE.md).
+# services.nutri_ready draws it only where every fact in `facts` may be shown (plan T1); the
+# parser checks that each draft answer cites a whole transcript line and that every number is
+# a whole number. The totals are summed from the foods, never typed.
+nutri_replay:
+  facts:
+    - nutriapp-what
+    - nutriapp-ai
+    - nutriapp-role
+    - nutriapp-transcription
+    - nutriapp-ai-sources
+    - nutriapp-dose-flag
+    - nutriapp-meal-plan-totals
+    - nutriapp-agenda
+  patient: Emma R.
+  # Seconds already recorded when the replay starts (the REC clock reads 12:40).
+  recorded: 760
+  # Seconds between two moments.
+  pace: 2
+  # One sentence per line: a draft answer quotes its whole line (nutriapp-ai-sources).
+  lines:
+    - [nutritionist, "How have you been sleeping lately?"]
+    - [patient, "About six hours a night, and I still wake up tired."]
+    - [nutritionist, "Are you taking any supplements?"]
+    - [patient, "Vitamin D, two thousand units a day, on my own."]
+  # `source` is the number of the line the answer came from (1 is the first line).
+  fields:
+    - {label: Sleep per night, value: 6 hours, source: 2}
+    - {label: Supplements, value: "Vitamin D, 2,000 IU a day", source: 4, dose: true}
+  foods:
+    - {meal: Breakfast, food: Oats and yogurt, kcal: 420, protein: 21, carbs: 58, fat: 12}
+    - {meal: Lunch, food: "Rice, beans and chicken", kcal: 690, protein: 48, carbs: 82,
+       fat: 19}
+    - {meal: Snack, food: Apple and almonds, kcal: 210, protein: 6, carbs: 25, fat: 10}
+  # Three independent attributes per appointment (nutriapp-agenda).
+  agenda:
+    - {time: "09:00", name: Emma R., confirmed: true, reminder: true, online: false}
+    - {time: "10:30", name: Daniel K., confirmed: false, reminder: true, online: false}
+    - {time: "14:00", name: Sofia L., confirmed: true, reminder: false, online: true}
