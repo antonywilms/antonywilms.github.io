@@ -20,7 +20,7 @@
      sees the motion can stop it without scrolling back. {% endcomment %}
   <div class="stage-bar">
     <p class="stage-label"><span class="stage-dot" aria-hidden="true"></span>{{ shared.replay }}</p>
-    <div class="stage-controls" data-ql="controls"></div>
+    <div class="stage-controls" data-replay-controls></div>
   </div>
   {% if c.ql_summary %}<p class="sr-only">{{ c.ql_summary }}</p>{% endif %}
   <div class="quiz">
@@ -74,7 +74,85 @@
   {% comment %} The live region stays empty until the replay script speaks. The states and words
      travel in an application/json block, which the browser never runs, so the CSP's script-src
      does not apply to it (ADR-0008). {% endcomment %}
-  <p class="sr-only" role="status" data-ql="live"></p>
+  <p class="sr-only" role="status" data-replay-live></p>
   {{ quiz_data|json_script:"ql-replay-data" }}
+</div>
+{% endpartialdef %}
+
+{% comment %} The nutriapp replay's stage (home.md, section 3; V.7 item 6b), in its final state:
+   the consultation transcribed, both answers drafted with the sentence each came from, the dose
+   flagged, the draft approved, the meal plan's three foods and totals, the agenda. Each element
+   the replay reveals carries its moment's number (data-nu-step); replay.js hides the later ones
+   while it plays and keeps their room, so nothing moves. Every name and number is invented, and
+   the stage says so in words. The approval is drawn as a word in a pill, not as a button: the
+   stage holds no control that does nothing. Context: c, shared, nu (replay.nutri_final),
+   nu_data, nu_marks, nu_ui. {% endcomment %}
+{% partialdef nutri %}
+<div class="stage stage-nutri" data-replay="nutri">
+  {% if c.nu_stage_caption %}<p class="stage-caption">{{ c.nu_stage_caption }}</p>{% endif %}
+  <p class="stage-note">{{ nu_ui.note }}</p>
+  <div class="stage-bar">
+    <p class="stage-label"><span class="stage-dot" aria-hidden="true"></span>{{ shared.replay }}</p>
+    <div class="stage-controls" data-replay-controls></div>
+  </div>
+  {% if c.nu_summary %}<p class="sr-only">{{ c.nu_summary }}</p>{% endif %}
+  <div class="nutri">
+    <div class="nu-consult" role="group" aria-label="{{ nu_ui.consultation_screen }}">
+      {% if nu_marks.1 %}<span class="marker marker-transcript" aria-hidden="true">{{ nu_marks.1 }}</span>{% endif %}
+      <div class="nu-head">
+        <span class="nu-avatar" aria-hidden="true">{{ nu.initials }}</span>
+        <b class="nu-patient">{{ nu.consultation }}</b>
+        <span class="nu-rec" data-nu="rec">{{ nu.rec_text }}</span>
+      </div>
+      <div class="nu-wave" aria-hidden="true">{% for bar in nu.wave %}<span></span>{% endfor %}</div>
+      <div class="nu-grid">
+        <div class="nu-col">
+          <p class="nu-heading">{{ nu_ui.transcript }}</p>
+          <ol class="nu-lines" role="list">
+            {% for line in nu.lines %}<li class="nu-line nu-line-{{ line.speaker }}{% if line.cited %} is-cited{% endif %}" data-nu-step="{{ line.step }}" data-nu-line="{{ line.n }}"><small>{{ line.who }}<span class="sr-only">:</span></small> {{ line.text }}</li>{% endfor %}
+          </ol>
+        </div>
+        <div class="nu-col nu-col-draft">
+          {% if nu_marks.2 %}<span class="marker marker-draft" aria-hidden="true">{{ nu_marks.2 }}</span>{% endif %}
+          <p class="nu-heading">{{ nu_ui.draft }}</p>
+          {% for field in nu.fields %}<div class="nu-field" data-nu-step="{{ field.step }}">
+            <p class="nu-field-label">{{ field.label }}</p>
+            <p class="nu-field-value">{{ field.value }}</p>
+            <p class="nu-source"><span class="sr-only">{{ nu_ui.source }}: </span>“{{ field.quote }}”</p>
+            {% if field.dose %}<p class="nu-flag">{{ nu_ui.dose }}</p>{% endif %}
+          </div>{% endfor %}
+          <div class="nu-review" data-nu-step="{{ nu.review_step }}">
+            {% if nu_marks.3 %}<span class="marker marker-review" aria-hidden="true">{{ nu_marks.3 }}</span>{% endif %}
+            <span class="nu-review-count">{{ nu.review }}</span>
+            <span class="nu-approve{% if nu.approved %} is-approved{% endif %}" data-nu="status">{{ nu.status }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="nu-minis" role="group" aria-label="{{ nu_ui.plan_screen }}">
+      <div class="nu-mini">
+        {% if nu_marks.4 %}<span class="marker marker-plan" aria-hidden="true">{{ nu_marks.4 }}</span>{% endif %}
+        <p class="nu-heading">{{ nu_ui.meal_plan }}</p>
+        <ul class="nu-foods" role="list">
+          {% for food in nu.foods %}<li class="nu-food" data-nu-step="{{ food.step }}"><b>{{ food.meal }}</b> <span>{{ food.food }}</span></li>{% endfor %}
+        </ul>
+        <p class="nu-totals-label">{{ nu_ui.totals }}</p>
+        <dl class="nu-totals">
+          <div><dt>{{ nu_ui.energy }}</dt><dd data-nu="energy">{{ nu.totals.energy }}</dd></div>
+          <div><dt>{{ nu_ui.protein }}</dt><dd data-nu="protein">{{ nu.totals.protein }}</dd></div>
+          <div><dt>{{ nu_ui.carbs }}</dt><dd data-nu="carbs">{{ nu.totals.carbs }}</dd></div>
+          <div><dt>{{ nu_ui.fat }}</dt><dd data-nu="fat">{{ nu.totals.fat }}</dd></div>
+        </dl>
+      </div>
+      <div class="nu-mini">
+        <p class="nu-heading">{{ nu_ui.agenda }}</p>
+        <ul class="nu-agenda" role="list">
+          {% for slot in nu.agenda %}<li class="nu-slot" data-nu-step="{{ slot.step }}"><span class="nu-slot-time">{{ slot.time }}</span> <span class="nu-slot-name">{{ slot.name }}</span>{% for tag in slot.tags %} <span class="nu-tag nu-tag-{{ tag.key }}">{{ tag.text }}</span>{% endfor %}</li>{% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+  <p class="sr-only" role="status" data-replay-live></p>
+  {{ nu_data|json_script:"nu-replay-data" }}
 </div>
 {% endpartialdef %}

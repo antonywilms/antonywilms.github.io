@@ -14,8 +14,16 @@ from django.urls import NoReverseMatch, reverse
 from . import drawing_sheet, experience
 from .availability import parse_availability
 from .facts import FactBook
-from .page_copy import CopyBook, Rendered, Renderer, evidence_href
-from .replay import final_state, finished_text, replay_data, replay_states
+from .page_copy import CopyBook, Rendered, Renderer, evidence_href, typeset_plain
+from .replay import (
+    final_state,
+    finished_text,
+    nutri_data,
+    nutri_final,
+    nutri_states,
+    replay_data,
+    replay_states,
+)
 
 # Where every action and navigation link goes. ``page:`` is a URL name (with an optional
 # fragment), ``fact:`` an approved fact's https evidence (``evidence_href``), ``setting:`` a
@@ -31,6 +39,7 @@ DESTINATIONS: dict[str, str] = {
     "how_built": "page:about#how-this-site-is-built",
     "resume": "page:resume",
     "resume_pdf": "page:resume_pdf",
+    "case_nutriapp": "page:work_nutriapp",
     "case_quizlive": "page:work_quizlive",
     "cs50": "page:work_cs50",
     "linkedin": "fact:career-product-development-since-2011",
@@ -59,10 +68,24 @@ HEADER_NAV: tuple[tuple[str, str], ...] = (
 HOME_SECTIONS: frozenset[str] = frozenset({"work", "experience", "skills", "contact"})
 
 
-def work_panels(c: Mapping[str, Rendered]) -> tuple[str, ...]:
-    """The project panels Selected work draws, in order: QuizLive's needs its name and title
-    line (nutriapp's panel joins in item 6b)."""
-    return ("quizlive",) if "quizlive_name" in c and "ql_title" in c else ()
+def work_panels(c: Mapping[str, Rendered], *, nutri: bool = False) -> tuple[str, ...]:
+    """The project panels Selected work draws, in order. QuizLive's needs its name and title
+    line. nutriapp's is drawn first, and only beside QuizLive's (Antony, 2026-11-26): it needs
+    its name and title and ``nutri``, which says its replay may be shown (nutri_ready)."""
+    if "quizlive_name" not in c or "ql_title" not in c:
+        return ()
+    if nutri and "nutriapp_name" in c and "nu_title" in c:
+        return ("nutriapp", "quizlive")
+    return ("quizlive",)
+
+
+def nutri_ready(book: FactBook, copy: CopyBook, *, show_drafts: bool) -> bool:
+    """The nutriapp replay shows what nutriapp does, so it is drawn only where every fact it
+    names may be shown; one fact approved (the title's, say) never lets the rest through."""
+    if copy.nutri is None:
+        return False
+    visible = {fact.id for fact in book.visible_facts(show_drafts=show_drafts)}
+    return set(copy.nutri["facts"]) <= visible
 
 
 def work_heading(c: Mapping[str, Rendered], panels: tuple[str, ...]) -> Rendered | None:
@@ -166,26 +189,44 @@ def home_context(book: FactBook, copy: CopyBook, *, show_drafts: bool) -> dict[s
     render = renderer(book, copy, show_drafts=show_drafts)
     projects = {p.slug: p for p in book.visible_projects(show_drafts=show_drafts)}
     c = render.group(copy, "home")
+    shared = render.group(copy, "shared")
+    labels = copy.interface.get("replay", {})
+    controls: dict[str, str] = {
+        key: shared[key].plain for key in ("pause", "play", "step") if key in shared
+    }
     quiz = quiz_data = None
     if copy.replay is not None and "ql_title" in c and "quizlive" in projects:
-        labels = copy.interface.get("replay", {})
         finished = finished_text(labels, c["ql_summary"].plain if "ql_summary" in c else "")
         quiz = final_state(copy.replay, labels, finished=finished)
-        shared = render.group(copy, "shared")
-        controls: dict[str, str] = {
-            key: shared[key].plain for key in ("pause", "play", "step") if key in shared
-        }
         states = replay_states(copy.replay, labels, finished=finished)
         quiz_data = replay_data(states, labels, controls)
+    nutri = "nutriapp" in projects and nutri_ready(book, copy, show_drafts=show_drafts)
+    panels = work_panels(c, nutri=nutri)
+    nu = nu_data = None
+    if "nutriapp" in panels and copy.nutri is not None:
+        nu_labels = copy.interface.get("nutri", {})
+        finished = finished_text(labels, c["nu_summary"].plain if "nu_summary" in c else "")
+        nu = nutri_final(copy.nutri, nu_labels, finished=finished)
+        engine = {key: typeset_plain(labels[key]) for key in ("controls", "step_name", "restarted")}
+        nu_data = nutri_data(
+            nutri_states(copy.nutri, nu_labels, finished=finished), nu_labels, engine | controls
+        )
     return {
         "c": c,
-        "work_h2": work_heading(c, work_panels(c)),
+        "panels": panels,
+        "work_h2": work_heading(c, panels),
         "quizlive_stack": projects["quizlive"].stack if "quizlive" in projects else (),
         "ql_legend": legend(c, "ql"),
         "ql_marks": legend_marks(legend(c, "ql")),
         "quiz": quiz,
         "quiz_data": quiz_data,
-        "sheet": sheet_context(c, render.group(copy, "shared")),
+        "nutriapp_stack": projects["nutriapp"].stack if "nutriapp" in panels else (),
+        "nu_legend": legend(c, "nu"),
+        "nu_marks": legend_marks(legend(c, "nu")),
+        "nu": nu,
+        "nu_data": nu_data,
+        "nu_ui": copy.interface.get("nutri", {}),
+        "sheet": sheet_context(c, shared),
         "stats": hero_stats(c),
         "timeline": experience.timeline(c, copy.group("home"), book),
         "mba_chips": chips(c, "card_mba"),

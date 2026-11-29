@@ -60,7 +60,7 @@ Plan, rules, strategy and research: [docs/visual-identity-plan.md](docs/visual-i
   - [x] Item 3 — Hero and the drawing sheet: the CSS-only loop in a size container, the CSS-only pause toggle (a checkbox, no JavaScript), reduced motion
   - [x] Item 4 — Experience: the two-lane timeline from fact dates and the cards with logos; the MBA focus card
   - [x] Item 5 — Skills, contact and footer
-  - [ ] Item 6 — Selected work with the two replays: QuizLive first (part 1b's engine), nutriapp after the partner agrees (D7)
+  - [x] Item 6 — Selected work with the two replays: QuizLive first (part 1b's engine), nutriapp after the partner agrees (D7). 6a (#9) and 6b built; nutriapp's panel shows only in the local preview until every nutriapp fact is approved (D7)
   - [ ] Item 7 — Responsive QA at 360/390/768/1040/1440, axe, Lighthouse, `build_static` and the CSP `<meta>`; then `/resume` and the QuizLive case study
 
 ## F3 — Core build

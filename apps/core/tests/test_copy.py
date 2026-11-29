@@ -178,14 +178,15 @@ def test_load_copy_reports_invalid_yaml(tmp_path: Path) -> None:
 # --- replay ---------------------------------------------------------------------------------
 
 
-def test_each_legend_item_cites_one_set_of_facts_in_both_halves() -> None:
+@pytest.mark.parametrize(("prefix", "count"), [("ql", 3), ("nu", 4)])
+def test_each_legend_item_cites_one_set_of_facts_in_both_halves(prefix: str, count: int) -> None:
     """Review round 2, TEST-1: a legend item's bold lead and its tail cite the same claim facts,
     so the two halves show or drop together and the item never cites only the UI."""
     home = load_copy().group("home")
-    numbers = sorted({key.split("_")[2] for key in home if key.startswith("ql_legend_")}, key=int)
-    assert numbers == ["1", "2", "3"]
+    numbers = {key.split("_")[2] for key in home if key.startswith(f"{prefix}_legend_")}
+    assert sorted(numbers, key=int) == [str(n) for n in range(1, count + 1)]
     for n in numbers:
-        lead, tail = home[f"ql_legend_{n}_lead"], home[f"ql_legend_{n}_tail"]
+        lead, tail = home[f"{prefix}_legend_{n}_lead"], home[f"{prefix}_legend_{n}_tail"]
         assert lead.facts == tail.facts, n
         assert "ui" not in lead.facts, n
 

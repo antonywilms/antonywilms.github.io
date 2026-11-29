@@ -54,7 +54,7 @@ PLACEHOLDER_FACTS: Mapping[str, str] = {
 # A whole number of two or more digits; "20" is not backed by "2011" (prototype rule 2).
 NUMBER = re.compile(r"(?<!\d)\d{2,}(?!\d)")
 # Groups that hold sentences; ``interface`` holds labels, ``replay`` the invented game.
-SPECIAL_GROUPS: frozenset[str] = frozenset({"interface", "replay"})
+SPECIAL_GROUPS: frozenset[str] = frozenset({"interface", "replay", "nutri_replay"})
 # An apostrophe between letters is set as a typographic one (U+2019).
 RSQUO, NBSP = chr(0x2019), chr(0x00A0)
 _APOSTROPHE = re.compile(r"(?<=\w)'(?=\w)")
@@ -80,6 +80,7 @@ class CopyBook:
     groups: Mapping[str, Mapping[str, Entry]]
     interface: Mapping[str, Mapping[str, str]] = field(default_factory=dict)
     replay: Mapping[str, Any] | None = None
+    nutri: Mapping[str, Any] | None = None
 
     def group(self, name: str) -> Mapping[str, Entry]:
         return self.groups.get(name, {})
@@ -229,6 +230,7 @@ def parse_copy(documents: Mapping[str, Any], book: FactBook) -> CopyBook:
     groups: dict[str, dict[str, Entry]] = {}
     interface: dict[str, dict[str, str]] = {}
     replay: Mapping[str, Any] | None = None
+    nutri: Mapping[str, Any] | None = None
     for file_name, document in sorted(documents.items()):
         for group, raw in _mapping(document, file_name).items():
             where = f"{file_name}: {group}"
@@ -236,21 +238,28 @@ def parse_copy(documents: Mapping[str, Any], book: FactBook) -> CopyBook:
                 group in groups
                 or (group == "interface" and interface)
                 or (group == "replay" and replay is not None)
+                or (group == "nutri_replay" and nutri is not None)
             ):
                 raise CopyError(f"{where}: group defined twice")
             if group == "interface":
                 interface = _parse_interface(raw)
             elif group == "replay":
                 replay = parse_replay(raw)
+            elif group == "nutri_replay":
+                nutri = parse_nutri_replay(raw, book)
             else:
                 groups[group] = {
                     str(key): _parse_entry(str(key), value, book, f"{where}.{key}")
                     for key, value in _mapping(raw, where).items()
                 }
-    if replay is not None:
+    # Both replays use the engine's words in interface.replay (controls, finished, ...).
+    if replay is not None or nutri is not None:
         _check_fields(interface.get("replay", {}), REPLAY_LABEL_FIELDS, "interface.replay")
+    if replay is not None:
         _check_fields(replay["log"], LOG_FIELDS, "replay.log")
-    return CopyBook(groups=groups, interface=interface, replay=replay)
+    if nutri is not None:
+        _check_fields(interface.get("nutri", {}), NUTRI_LABEL_FIELDS, "interface.nutri")
+    return CopyBook(groups=groups, interface=interface, replay=replay, nutri=nutri)
 
 
 def _check_fields(
@@ -352,6 +361,162 @@ def parse_replay(raw: Any) -> dict[str, Any]:
     if set(_mapping(data["log"], "replay.log")) != LOG_KEYS:
         raise CopyError(f"replay.log: expected the keys {sorted(LOG_KEYS)}")
     return data
+
+
+# --------------------------------------------------------------------------- nutri replay
+
+NUTRI_KEYS: frozenset[str] = frozenset(
+    {"facts", "patient", "recorded", "pace", "lines", "fields", "foods", "agenda"}
+)
+SPEAKERS: frozenset[str] = frozenset({"nutritionist", "patient"})
+FIELD_KEYS: frozenset[str] = frozenset({"label", "value", "source"})
+NUTRIENTS: tuple[str, ...] = ("kcal", "protein", "carbs", "fat")
+FOOD_KEYS: frozenset[str] = frozenset({"meal", "food", *NUTRIENTS})
+SLOT_FLAGS: tuple[str, ...] = ("confirmed", "reminder", "online")
+SLOT_KEYS: frozenset[str] = frozenset({"time", "name", *SLOT_FLAGS})
+# A transcript line is one sentence: a draft answer quotes it whole (nutriapp-ai-sources).
+ONE_SENTENCE = re.compile(r"[^.!?]+[.!?]")
+CLOCK = re.compile(r"(?:[01]\d|2[0-3]):[0-5]\d")
+# The texts services and the replay script format for the nutriapp screens, with their fields.
+NUTRI_LABEL_FIELDS: Mapping[str, frozenset[str]] = {
+    "consultation_screen": frozenset(),
+    "plan_screen": frozenset(),
+    "consultation": frozenset({"patient"}),
+    "rec": frozenset({"time"}),
+    "recorded": frozenset({"time"}),
+    "transcript": frozenset(),
+    "draft": frozenset(),
+    "nutritionist": frozenset(),
+    "patient": frozenset(),
+    "source": frozenset(),
+    "dose": frozenset(),
+    "review": frozenset({"answers", "sources"}),
+    "approve": frozenset(),
+    "approved": frozenset(),
+    "meal_plan": frozenset(),
+    "totals": frozenset(),
+    "energy": frozenset(),
+    "protein": frozenset(),
+    "carbs": frozenset(),
+    "fat": frozenset(),
+    "kcal": frozenset({"n"}),
+    "grams": frozenset({"n"}),
+    "agenda": frozenset(),
+    "confirmed": frozenset(),
+    "reminder": frozenset(),
+    "online": frozenset(),
+    "note": frozenset(),
+    "say_recording": frozenset(),
+    "say_line": frozenset({"speaker", "text"}),
+    "say_stopped": frozenset(),
+    "say_field": frozenset({"label", "value", "source"}),
+    "say_dose": frozenset({"label"}),
+    "say_review": frozenset(),
+    "say_approved": frozenset(),
+    "say_food": frozenset({"meal", "food", "kcal", "protein", "carbs", "fat"}),
+    "say_slot": frozenset({"time", "name", "tags"}),
+}
+
+
+def _whole(value: Any, where: str, *, least: int = 0) -> int:
+    """A whole number, not a bool (YAML's ``true`` is an int in Python), at least ``least``."""
+    if isinstance(value, bool) or not isinstance(value, int) or value < least:
+        raise CopyError(f"{where}: expected a whole number of at least {least}")
+    return value
+
+
+def _flag(value: Any, where: str) -> bool:
+    if not isinstance(value, bool):
+        raise CopyError(f"{where}: expected true or false")
+    return value
+
+
+def _list(value: Any, where: str) -> list[Any]:
+    if not isinstance(value, list) or not value:
+        raise CopyError(f"{where}: expected a non-empty list")
+    return value
+
+
+def parse_nutri_replay(raw: Any, book: FactBook) -> dict[str, Any]:
+    """Check the invented consultation; it holds no claim about anyone, but it shows what
+    nutriapp does, so it names the facts it depends on (services.nutri_ready)."""
+    data = _mapping(raw, "nutri_replay")
+    if set(data) != NUTRI_KEYS:
+        raise CopyError(f"nutri_replay: expected the keys {sorted(NUTRI_KEYS)}")
+    known = {f.id for f in book.facts}
+    facts = tuple(
+        _text(f, "nutri_replay.facts") for f in _list(data["facts"], "nutri_replay.facts")
+    )
+    if missing := sorted(set(facts) - known):
+        raise CopyError(f"nutri_replay.facts: unknown facts {missing}")
+    lines = []
+    for number, line in enumerate(_list(data["lines"], "nutri_replay.lines"), 1):
+        where = f"nutri_replay.lines[{number}]"
+        if (
+            not isinstance(line, list)
+            or len(line) != 2
+            or not isinstance(line[0], str)
+            or line[0] not in SPEAKERS
+        ):
+            raise CopyError(f"{where}: expected [nutritionist|patient, text]")
+        text = _text(line[1], where)
+        if not ONE_SENTENCE.fullmatch(text):
+            raise CopyError(f"{where}: one sentence per line, so an answer quotes it whole")
+        lines.append({"speaker": str(line[0]), "text": text})
+    fields = []
+    for number, item in enumerate(_list(data["fields"], "nutri_replay.fields"), 1):
+        where = f"nutri_replay.fields[{number}]"
+        entry = _mapping(item, where)
+        if not FIELD_KEYS <= set(entry) <= FIELD_KEYS | {"dose"}:
+            raise CopyError(f"{where}: expected label, value, source and an optional dose")
+        source = _whole(entry["source"], f"{where}.source", least=1)
+        if source > len(lines):
+            raise CopyError(f"{where}.source: no line {source}")
+        fields.append(
+            {
+                "label": _text(entry["label"], where),
+                "value": _text(entry["value"], where),
+                "source": source,
+                "dose": _flag(entry.get("dose", False), f"{where}.dose"),
+            }
+        )
+    foods = []
+    for number, item in enumerate(_list(data["foods"], "nutri_replay.foods"), 1):
+        where = f"nutri_replay.foods[{number}]"
+        entry = _mapping(item, where)
+        if set(entry) != FOOD_KEYS:
+            raise CopyError(f"{where}: expected the keys {sorted(FOOD_KEYS)}")
+        foods.append(
+            {
+                "meal": _text(entry["meal"], where),
+                "food": _text(entry["food"], where),
+                **{key: _whole(entry[key], f"{where}.{key}") for key in NUTRIENTS},
+            }
+        )
+    agenda: list[dict[str, str | bool]] = []
+    for number, item in enumerate(_list(data["agenda"], "nutri_replay.agenda"), 1):
+        where = f"nutri_replay.agenda[{number}]"
+        entry = _mapping(item, where)
+        if set(entry) != SLOT_KEYS:
+            raise CopyError(f"{where}: expected the keys {sorted(SLOT_KEYS)}")
+        time = _text(entry["time"], where)
+        if not CLOCK.fullmatch(time):
+            raise CopyError(f"{where}.time: expected HH:MM")
+        if agenda and time <= str(agenda[-1]["time"]):
+            raise CopyError(f"{where}.time: appointments in order of time")
+        slot: dict[str, str | bool] = {"time": time, "name": _text(entry["name"], where)}
+        slot |= {key: _flag(entry[key], f"{where}.{key}") for key in SLOT_FLAGS}
+        agenda.append(slot)
+    return {
+        "facts": facts,
+        "patient": _text(data["patient"], "nutri_replay.patient"),
+        "recorded": _whole(data["recorded"], "nutri_replay.recorded"),
+        "pace": _whole(data["pace"], "nutri_replay.pace", least=1),
+        "lines": lines,
+        "fields": fields,
+        "foods": foods,
+        "agenda": agenda,
+    }
 
 
 # --------------------------------------------------------------------------- loading

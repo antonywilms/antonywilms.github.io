@@ -222,3 +222,196 @@ def finished_text(labels: Mapping[str, str], summary: str) -> str:
     """'Replay finished.' and the summary's last sentence (the final result)."""
     sentences = [part for part in _SENTENCE_END.split(summary.strip()) if part]
     return f"{labels['finished']} {sentences[-1]}" if sentences else labels["finished"]
+
+
+# --------------------------------------------------------------------------- nutriapp (6b)
+
+# The order of the consultation's moments; every one but "stopped" and "approved" reveals one
+# element of the screens, which carries the moment's number as its step (data-nu-step).
+_NUTRI_ORDER = ("recording", "line", "stopped", "field", "review", "approved", "food", "slot")
+_MANY = {"line": "lines", "field": "fields", "food": "foods", "slot": "agenda"}
+FLAGS = ("confirmed", "reminder", "online")
+
+
+def mmss(seconds: int) -> str:
+    """The recording clock: minutes and seconds."""
+    minutes, rest = divmod(seconds, 60)
+    return f"{minutes:02d}:{rest:02d}"
+
+
+def _nutri_moments(nutri: Mapping[str, Any]) -> list[tuple[str, int]]:
+    """(kind, index) for each moment, in order: one per line, answer, food and appointment."""
+    moments: list[tuple[str, int]] = []
+    for kind in _NUTRI_ORDER:
+        if kind in _MANY:
+            moments += [(kind, i) for i in range(len(nutri[_MANY[kind]]))]
+        else:
+            moments.append((kind, 0))
+    return moments
+
+
+def _totals(labels: Mapping[str, str], foods: list[Mapping[str, Any]]) -> dict[str, str]:
+    """The meal plan's running totals: summed from the foods added so far, never typed."""
+    kcal, protein, carbs, fat = (
+        sum(int(f[key]) for f in foods) for key in ("kcal", "protein", "carbs", "fat")
+    )
+    return {
+        "energy": typeset_plain(_label(labels, "kcal", n=f"{kcal:,}")),
+        "protein": typeset_plain(_label(labels, "grams", n=f"{protein:,}")),
+        "carbs": typeset_plain(_label(labels, "grams", n=f"{carbs:,}")),
+        "fat": typeset_plain(_label(labels, "grams", n=f"{fat:,}")),
+    }
+
+
+def _tags(labels: Mapping[str, str], slot: Mapping[str, Any]) -> list[dict[str, str]]:
+    """An appointment's attributes that hold, each one independent (nutriapp-agenda)."""
+    return [{"key": key, "text": labels[key]} for key in FLAGS if slot[key]]
+
+
+def _quote(text: str) -> str:
+    return f"“{text}”"
+
+
+def _nutri_say(
+    nutri: Mapping[str, Any], labels: Mapping[str, str], kind: str, i: int
+) -> tuple[str, str | None]:
+    """The narration of one moment, and what the live region says of it while playing."""
+    lines = nutri["lines"]
+    if kind == "line":
+        line = lines[i]
+        return _label(labels, "say_line", speaker=labels[line["speaker"]], text=line["text"]), None
+    if kind == "field":
+        field = nutri["fields"][i]
+        source = _quote(lines[field["source"] - 1]["text"])
+        say = _label(labels, "say_field", label=field["label"], value=field["value"], source=source)
+        if field["dose"]:
+            say = " ".join((say, _label(labels, "say_dose", label=field["label"])))
+        return say, None
+    if kind == "food":
+        food = nutri["foods"][i]
+        totals = _totals(labels, nutri["foods"][: i + 1])
+        say = _label(
+            labels,
+            "say_food",
+            meal=food["meal"],
+            food=food["food"],
+            kcal=totals["energy"],
+            protein=totals["protein"],
+            carbs=totals["carbs"],
+            fat=totals["fat"],
+        )
+        return say, None
+    if kind == "slot":
+        slot = nutri["agenda"][i]
+        tags = ", ".join(tag["text"] for tag in _tags(labels, slot))
+        return _label(labels, "say_slot", time=slot["time"], name=slot["name"], tags=tags), None
+    say = labels[f"say_{kind}"]
+    return say, (say if kind == "approved" else None)
+
+
+def nutri_states(
+    nutri: Mapping[str, Any], labels: Mapping[str, str], *, finished: str
+) -> list[dict[str, Any]]:
+    """The consultation as a list of states, one per moment. A state says the last step shown,
+    the recording clock, whether the draft is approved, which lines are cited and the totals;
+    the template renders the last one without script, replay.js steps through all of them."""
+    states: list[dict[str, Any]] = []
+    recording, approved = True, False
+    rec = int(nutri["recorded"])
+    shown = {"field": 0, "food": 0}
+    for step, (kind, i) in enumerate(_nutri_moments(nutri)):
+        t = step * int(nutri["pace"])
+        # The clock runs up to the moment the recording stops, then stands still there.
+        if recording:
+            rec = int(nutri["recorded"]) + t
+        if kind == "stopped":
+            recording = False
+        elif kind == "approved":
+            approved = True
+        elif kind in shown:
+            shown[kind] = i + 1
+        say, announce = _nutri_say(nutri, labels, kind, i)
+        states.append(
+            {
+                "t": t,
+                "step": step,
+                "recording": recording,
+                "rec": rec,
+                "approved": approved,
+                "cited": sorted({f["source"] for f in nutri["fields"][: shown["field"]]}),
+                "totals": _totals(labels, nutri["foods"][: shown["food"]]),
+                "say": typeset_plain(say),
+                "announce": typeset_plain(announce) if announce else None,
+            }
+        )
+    # The end is announced after the last moment's own narration, so the last Step (and the
+    # end of a play) still says what that moment showed.
+    last = states[-1]
+    last["announce"] = " ".join(part for part in (last["say"], finished) if part)
+    return states
+
+
+def nutri_final(
+    nutri: Mapping[str, Any], labels: Mapping[str, str], *, finished: str = ""
+) -> dict[str, Any]:
+    """The last state, shaped for the template, with each element's step: everything shown,
+    the draft approved, the recording stopped."""
+    last = nutri_states(nutri, labels, finished=finished)[-1]
+    steps: dict[str, list[int]] = {}
+    for step, (kind, _) in enumerate(_nutri_moments(nutri)):
+        steps.setdefault(kind, []).append(step)
+    lines, fields = nutri["lines"], nutri["fields"]
+    patient = str(nutri["patient"])
+    return {
+        **last,
+        "consultation": typeset_plain(_label(labels, "consultation", patient=patient)),
+        "initials": "".join(word[0] for word in patient.split() if word[0].isalpha()),
+        "rec_text": typeset_plain(_label(labels, "recorded", time=mmss(last["rec"]))),
+        "lines": [
+            {
+                "n": n,
+                "speaker": line["speaker"],
+                "who": labels[line["speaker"]],
+                "text": line["text"],
+                "step": steps["line"][n - 1],
+                "cited": n in last["cited"],
+            }
+            for n, line in enumerate(lines, 1)
+        ],
+        "fields": [
+            {**field, "quote": lines[field["source"] - 1]["text"], "step": steps["field"][i]}
+            for i, field in enumerate(fields)
+        ],
+        "review": typeset_plain(
+            _label(
+                labels,
+                "review",
+                answers=len(fields),
+                sources=len({field["source"] for field in fields}),
+            )
+        ),
+        "review_step": steps["review"][0],
+        "status": typeset_plain(labels["approved"]),
+        "foods": [
+            {"meal": f["meal"], "food": f["food"], "step": steps["food"][i]}
+            for i, f in enumerate(nutri["foods"])
+        ],
+        "agenda": [
+            {**slot, "tags": _tags(labels, slot), "step": steps["slot"][i]}
+            for i, slot in enumerate(nutri["agenda"])
+        ],
+        # The waveform's bars: drawing only (aria-hidden); their heights come from the CSS.
+        "wave": range(16),
+    }
+
+
+def nutri_data(
+    states: list[dict[str, Any]], labels: Mapping[str, str], engine: Mapping[str, str]
+) -> dict[str, Any]:
+    """What replay.js reads from the nutriapp JSON block: the states and every word it writes
+    (the engine's own words, the controls and the restart, come in ``engine``)."""
+    keys = ("rec", "recorded", "approve", "approved")
+    return {
+        "snapshots": states,
+        "labels": {**{key: typeset_plain(labels[key]) for key in keys}, **engine},
+    }

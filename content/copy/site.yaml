@@ -65,3 +65,44 @@ interface:
     player_screen: "{name}'s phone"
     # Beside the leaderboard row of the player whose phone the replay shows.
     board_me: Phone
+  # The nutriapp replay's screens and narration (V.7 item 6b). Drawn only where every nutriapp
+  # fact may be shown (services.nutri_ready), so these words never appear without them.
+  nutri:
+    consultation_screen: Consultation screen
+    plan_screen: Meal plan and agenda
+    consultation: "Consultation · {patient}"
+    rec: "REC {time}"
+    recorded: "Recorded {time}"
+    transcript: Transcript
+    draft: AI draft · intake form
+    nutritionist: Nutritionist
+    patient: Patient
+    source: Source
+    dose: Medication or dose · check
+    review: "{answers} answers · {sources} sources"
+    approve: Review & approve
+    approved: Approved by the nutritionist · saved
+    meal_plan: Meal plan
+    totals: Plan total
+    energy: Energy
+    protein: Protein
+    carbs: Carbs
+    fat: Fat
+    kcal: "{n} kcal"
+    grams: "{n} g"
+    agenda: Agenda
+    confirmed: Confirmed
+    reminder: Reminder sent
+    online: Online
+    # Visible on the stage, with or without script: the patient and every number are invented.
+    note: Invented patient and data
+    say_recording: Recording started.
+    say_line: "{speaker}: {text}"
+    say_stopped: Recording stopped. The AI drafts the intake form.
+    say_field: "AI draft, {label}: {value}. Source: {source}"
+    say_dose: "Flagged for the nutritionist to check: {label}."
+    say_review: The draft is ready for review.
+    say_approved: The nutritionist approved the draft, and it is saved.
+    say_food: "{meal} added: {food}. Plan total: {kcal}, {protein} protein, {carbs} carbs, {fat}
+      fat."
+    say_slot: "{time}, {name}: {tags}."

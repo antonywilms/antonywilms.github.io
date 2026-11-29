@@ -13,8 +13,10 @@
 // - Pause / Play and Step forward are real buttons, created here (so none exists without the
 //   script), in the "Replay" bar, which stays on screen while the stage scrolls past.
 // - Every state takes the same room: each block that changes keeps the height of its tallest
-//   state, so the page barely moves while the replay plays. The reserve is set after the first
-//   paint, so a small shift remains (measured 0.001 to 0.004; the budget is 0.05).
+//   state, so the page barely moves while the replay plays. The reserve is set before the
+//   first paint (a link can jump straight to a stage, so it cannot wait for the stage to come
+//   near), again only if the fonts were not in yet, and when the stage's width changes. Each
+//   renderer measures only what can differ in size, so it stays a short task.
 // - Reduced motion: never plays by itself; shows the final state; Step forward advances.
 // - A polite live region announces what the data marks (the reveal, the end) while playing,
 //   and the narration of each step when the reader steps, the end and a return to the start
@@ -101,7 +103,9 @@
     // from a script is CSSOM, which the CSP's style-src allows.
     const renderRows = (snap, animate) => {
       const before = el.rows.map((row) => row.querySelector('[data-ql="name"]').textContent);
-      const height = el.rows.length > 1 ? el.rows[1].offsetTop - el.rows[0].offsetTop : 0;
+      // Read only to animate: a read here lays the page out, once per state in reserve().
+      const height =
+        animate && el.rows.length > 1 ? el.rows[1].offsetTop - el.rows[0].offsetTop : 0;
       const moved = [];
       snap.rows.forEach((value, i) => {
         const row = el.rows[i];
@@ -182,7 +186,13 @@
         node.style.minHeight = "";
       });
       const tallest = sized.map(() => 0);
+      // Many states differ only in the timer or the count, which keep their size: a state is
+      // drawn and measured only when what the measured blocks show is new.
+      const seen = new Set();
       snaps.forEach((snap) => {
+        const shown = JSON.stringify([snap.question, snap.options, snap.caption, snap.player]);
+        if (seen.has(shown)) return;
+        seen.add(shown);
         render(snap, false);
         sized.forEach((node, i) => {
           tallest[i] = Math.max(tallest[i], node.getBoundingClientRect().height);
@@ -196,7 +206,101 @@
     return { render, reserve, clock: renderClock };
   };
 
-  const RENDERERS = { quiz: quizRenderer };
+  // The second replay (item 6b) reveals one element per moment, with a running clock, a status
+  // word and running totals, all written from its JSON block. A later element keeps its room
+  // while hidden (visibility, in layout.css), so nothing moves as it appears.
+  const nutriRenderer = (root, data) => {
+    const labels = data.labels;
+    const one = (name) => root.querySelector(`[data-nu="${name}"]`);
+    const steps = [...root.querySelectorAll("[data-nu-step]")].map((node) => [
+      node,
+      Number(node.dataset.nuStep),
+    ]);
+    const lines = [...root.querySelectorAll("[data-nu-line]")].map((node) => [
+      node,
+      Number(node.dataset.nuLine),
+    ]);
+    const el = {
+      rec: one("rec"),
+      status: one("status"),
+      energy: one("energy"),
+      protein: one("protein"),
+      carbs: one("carbs"),
+      fat: one("fat"),
+    };
+
+    const mmss = (seconds) => {
+      const whole = Math.floor(seconds);
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${pad(Math.floor(whole / 60))}:${pad(whole % 60)}`;
+    };
+
+    const render = (snap) => {
+      steps.forEach(([node, step]) => node.classList.toggle("is-later", step > snap.step));
+      lines.forEach(([node, n]) => node.classList.toggle("is-cited", snap.cited.includes(n)));
+      root.classList.toggle("is-recording", snap.recording);
+      el.status?.classList.toggle("is-approved", snap.approved);
+      setText(el.status, snap.approved ? labels.approved : labels.approve);
+      setText(el.energy, snap.totals.energy);
+      setText(el.protein, snap.totals.protein);
+      setText(el.carbs, snap.totals.carbs);
+      setText(el.fat, snap.totals.fat);
+    };
+
+    // The clock runs while the state says so, and stands still while paused.
+    const renderClock = (snap, clock) => {
+      const seconds = snap.recording ? snap.rec + Math.max(0, clock - snap.t) : snap.rec;
+      const label = snap.recording ? labels.rec : labels.recorded;
+      setText(el.rec, label.replace("{time}", mmss(seconds)));
+    };
+
+    // The texts that change keep the room of their longest state (as the quiz does). Only
+    // these texts change size, and their digits are tabular, so each distinct shape of text
+    // ("REC 00:00", "000 g") is measured once, every text in the same pass: a few layouts,
+    // not one per state.
+    const TOTALS = ["energy", "protein", "carbs", "fat"];
+    const sized = [el.rec, el.status, ...TOTALS.map((key) => el[key])].filter(Boolean);
+    const reserve = (snaps) => {
+      const shapes = new Map(sized.map((node) => [node, new Map()]));
+      const add = (node, text, approved = false) => {
+        shapes.get(node)?.set(text.replace(/\d/g, "0"), [text, approved]);
+      };
+      snaps.forEach((snap) => {
+        add(el.rec, labels.rec.replace("{time}", mmss(snap.rec)));
+        add(el.rec, labels.recorded.replace("{time}", mmss(snap.rec)));
+        add(el.status, snap.approved ? labels.approved : labels.approve, snap.approved);
+        TOTALS.forEach((key) => add(el[key], snap.totals[key]));
+      });
+      const texts = sized.map((node) => [...shapes.get(node).values()]);
+      const widest = sized.map(() => [0, 0]);
+      sized.forEach((node) => {
+        node.style.minWidth = "";
+        node.style.minHeight = "";
+      });
+      const rounds = Math.max(...texts.map((list) => list.length));
+      for (let k = 0; k < rounds; k += 1) {
+        sized.forEach((node, i) => {
+          const [text, approved] = texts[i][k] ?? [];
+          if (text === undefined) return;
+          setText(node, text);
+          if (node === el.status) node.classList.toggle("is-approved", approved);
+        });
+        sized.forEach((node, i) => {
+          if (!texts[i][k]) return;
+          const box = node.getBoundingClientRect();
+          widest[i] = [Math.max(widest[i][0], box.width), Math.max(widest[i][1], box.height)];
+        });
+      }
+      sized.forEach((node, i) => {
+        node.style.minWidth = `${Math.ceil(widest[i][0])}px`;
+        node.style.minHeight = `${Math.ceil(widest[i][1])}px`;
+      });
+    };
+
+    return { render, reserve, clock: renderClock };
+  };
+
+  const RENDERERS = { quiz: quizRenderer, nutri: nutriRenderer };
 
   const start = (root) => {
     const source = root.querySelector('script[type="application/json"]');
@@ -213,7 +317,7 @@
     const labels = data.labels;
     const lastIndex = snaps.length - 1;
     const screens = make(root, data);
-    const live = root.querySelector('[data-ql="live"]');
+    const live = root.querySelector("[data-replay-live]");
 
     // The controls exist only when this script runs: two real buttons in the bar's reserved
     // slot; the bar stays on screen (layout.css), so whoever sees the motion can stop it.
@@ -232,14 +336,17 @@
     const stepper = makeButton(labels.step);
     stepper.setAttribute("aria-label", labels.step_name);
     controls.append(toggle, stepper);
-    (root.querySelector('[data-ql="controls"]') ?? root).append(controls);
+    (root.querySelector("[data-replay-controls]") ?? root).append(controls);
 
     let index = lastIndex; // the state the server-rendered HTML shows
     let clock = snaps[lastIndex].t;
     let playing = false;
     let auto = true; // the first play waits until the stage is in view
     let held = false; // paused by the page (hidden tab, stage out of view), not by the reader
+    // Two questions, two observers: is any of the stage on screen (a replay nobody can see is
+    // paused), and is it in the upper two thirds (where the first play starts by itself).
     let inView = !("IntersectionObserver" in window);
+    let inZone = inView;
     let lastTick = 0;
     let intervalId = 0;
 
@@ -256,7 +363,6 @@
       screens.clock?.(snaps[index], clock);
     };
 
-    // Measure every state once the fonts are in, and again when the stage's width changes.
     const fit = () => {
       screens.reserve?.(snaps);
       show(false);
@@ -265,6 +371,8 @@
     const setToggle = () => {
       toggle.textContent = playing ? labels.pause : labels.play;
       toggle.hidden = reduced.matches;
+      // Loops drawn in CSS move only while the replay plays.
+      root.classList.toggle("is-playing", playing);
     };
 
     const tick = () => {
@@ -317,7 +425,8 @@
       held = true;
     };
     const resume = () => {
-      if ((held || auto) && inView && !document.hidden) play();
+      if (document.hidden) return;
+      if ((held && inView) || (auto && inZone)) play();
     };
     // A press of either button is the reader's choice: the page no longer starts or resumes.
     const byReader = () => {
@@ -362,7 +471,8 @@
 
     setToggle();
     fit();
-    document.fonts?.ready.then(fit);
+    // Measured again once the fonts are in, unless they already were.
+    if (document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(fit);
     if ("ResizeObserver" in window) {
       let width = root.clientWidth;
       new ResizeObserver(() => {
@@ -372,11 +482,15 @@
       }).observe(root);
     }
     if ("IntersectionObserver" in window) {
+      new IntersectionObserver((seen) => {
+        inView = seen[seen.length - 1].isIntersecting;
+        if (inView) resume();
+        else hold();
+      }).observe(root);
       new IntersectionObserver(
         (seen) => {
-          inView = seen[seen.length - 1].isIntersecting;
-          if (inView) resume();
-          else hold();
+          inZone = seen[seen.length - 1].isIntersecting;
+          if (inZone) resume();
         },
         { rootMargin: "0px 0px -35% 0px" },
       ).observe(root);
