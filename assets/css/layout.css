@@ -2377,6 +2377,8 @@
 
     .resume {
       padding-block: 0;
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
     }
 
     .resume-head > * + *,
@@ -2438,9 +2440,10 @@
       word-break: break-all;
     }
 
-    /* A project or role moves whole to the next page when it does not fit; a line of one
-       too long for a page still never splits. */
-    .resume-entry,
+    /* Pages break between lines, never inside one, and a heading stays with what follows it.
+       A whole project kept together (item 7b) moved QuizLive to page 2 and left half of page 1
+       blank, in Chrome and in WeasyPrint alike. */
+    .resume-entry > :not(.resume-lines),
     .resume-lines li,
     .resume-h2,
     .resume-h3 {
@@ -2457,6 +2460,20 @@
       border-color: var(--color-line-strong);
       background: none;
       color: var(--color-ink);
+    }
+
+    /* Tailwind's border style is a registered custom property (@property), which WeasyPrint
+       does not read; without this the PDF's chips lose their outline (item 7b2). */
+    .resume .chip {
+      border-style: solid;
+    }
+
+    /* The PDF's last line (item 7b2): where it comes from and when it was made. */
+    .resume-generated {
+      margin-top: calc(var(--spacing) * 8);
+      color: var(--color-muted);
+      font-size: var(--text-xs);
+      line-height: var(--text-xs--line-height);
     }
   }
   }

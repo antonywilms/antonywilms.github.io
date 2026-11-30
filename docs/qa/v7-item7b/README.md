@@ -31,10 +31,34 @@ The background is white. Each link's address is printed after its words.
 
 - **Breaks:** they fall only between entries (projects, roles) and lines, never inside one; a
   section heading never ends a page.
-- **Pages:** the published résumé takes four pages.
-- **The trade-off of whole entries:** QuizLive's entry does not fit what is left of page 1, so it
-  starts page 2, and the bottom of page 1 stays empty.
+- **Pages:** the published résumé took four pages in 7b1; three since 7b2 (body text 14 px in
+  print).
+- **The trade-off of whole entries (7b1):** QuizLive's entry did not fit what was left of page 1,
+  so it started page 2 and the bottom of page 1 stayed empty. Item 7b2 changed this: pages now
+  break between lines, a project's name stays with its first line, and QuizLive starts on page 1.
 
 A first version laid the sections out as grids. In print, a grid section did not break across
 pages: whole sections jumped to the next page and left half a page blank. In print the page is now
 plain block flow.
+
+## The PDF (item 7b2, ADR-0011)
+
+`build_static` writes `build/resume.pdf` with WeasyPrint 70, from the same template and print
+stylesheet. Checked on 2026-11-30 against the build of this branch:
+
+| Check | Result |
+| --- | --- |
+| Pages, size | 3 A4 pages, 27.1 KB (budget 300 KB); Chrome's print is 3 pages too |
+| Fonts embedded | AW Sans (regular, semibold, bold) and AW Mono (regular, medium), as subsets; no system font |
+| Text | selectable; reading order follows the page |
+| Links | LinkedIn and the three CS50 certificates, absolute `https:`; no link to the PDF itself |
+| Metadata | title "Résumé · Antony Wilms", author "Antony Wilms", language `en` |
+| Last line | "Generated from content/facts.yaml on 2026-11-30." |
+| Drafts | none in the build; the preview shows nutriapp and the Yellow Belt with "DRAFT" |
+| Same as Chrome's print | the same pages and breaks, by eye; WeasyPrint keeps the name's top margin (about 25 px lower) |
+
+WeasyPrint understood the Tailwind v4 stylesheet without a PDF-only sheet. It ignores `@property`,
+which Tailwind uses for its border style, so the stack chips lost their outline until the print
+rules set `border-style: solid` on them. Its warnings about the modern CSS it ignores (container
+queries, `@property`, keyframes) are silenced in the logging settings. Screenshots, after the
+review fixes: `resume-pdf-page-1.webp`, `resume-pdf-page-2.webp`.

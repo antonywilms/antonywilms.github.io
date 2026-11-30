@@ -2,7 +2,9 @@
 {% comment %} Résumé (docs/copy/resume.md, V.7 item 7b). Every statement is a fact rendered word for
    word through apps.core.page_copy (content/copy/resume.yaml); services.resume_context drops a
    line whose facts may not be shown and a section left with none. No script. The same page
-   prints as the résumé (@media print in layout.css) and becomes the PDF in item 7b2. {% endcomment %}
+   prints as the résumé (@media print in layout.css) and is the PDF (views.resume_pdf, item 7b2):
+   is_pdf hides the download button and adds the line that says where the PDF comes from.
+   {% endcomment %}
 {% block title %}{% if c.title %}{{ c.title.plain }}{% else %}{{ block.super }}{% endif %}{% endblock %}
 {% block description %}{% if c.description %}{{ c.description.plain }}{% else %}{{ block.super }}{% endif %}{% endblock %}
 
@@ -15,7 +17,7 @@
       {% if c.location %}<li>{{ c.location }}</li>{% endif %}
       {% for contact in contacts %}<li><a href="{{ contact.href }}" class="link">{{ contact.text }}</a></li>{% endfor %}
     </ul>
-    {% if pdf %}<p class="resume-pdf"><a href="{{ pdf.href }}" class="btn btn-primary">{{ pdf.text }}</a></p>{% endif %}
+    {% if pdf and not is_pdf %}<p class="resume-pdf"><a href="{{ pdf.href }}" class="btn btn-primary">{{ pdf.text }}</a></p>{% endif %}
   </header>
 
   {% if "availability" in resume_sections %}
@@ -68,6 +70,10 @@
       {% for language in languages %}<li>{{ language }}</li>{% endfor %}
     </ul>
   </section>
+  {% endif %}
+
+  {% if is_pdf and c.pdf_generated %}
+  <p class="resume-generated">{{ c.pdf_generated }} <time datetime="{{ generated_on|date:'Y-m-d' }}">{{ generated_on|date:"Y-m-d" }}</time>.</p>
   {% endif %}
 </article>
 {% endblock %}

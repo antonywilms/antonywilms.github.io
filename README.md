@@ -29,6 +29,16 @@ uv run python manage.py runserver
 
 Open http://127.0.0.1:8000. In development, facts that are still drafts are shown with a "draft" badge; production renders approved facts only.
 
+### The résumé PDF
+
+`/resume.pdf` is the résumé page rendered by [WeasyPrint](https://doc.courtbouillon.org/weasyprint/stable/first_steps.html) (ADR-0011), in the static build, the tests and the local preview. WeasyPrint needs Pango, a native library:
+
+- **Linux (and CI):** `sudo apt-get install libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0`.
+- **macOS:** `brew install pango`.
+- **Windows:** install [MSYS2](https://www.msys2.org/), run `pacman -S mingw-w64-ucrt-x86_64-pango` in its shell, and add `WEASYPRINT_DLL_DIRECTORIES=C:\msys64\ucrt64\bin` to `.env`.
+
+Without Pango the build stops with these instructions; it never skips the PDF.
+
 ## Quality checks
 
 ```bash

@@ -29,7 +29,8 @@ approved.
   "Email" [ui] → `mailto:` (`SITE_LINKS.email`), "GitHub" [ui] → `SITE_LINKS.github`, "LinkedIn"
   [ui] → the evidence link of `career-product-development-since-2011`. A destination that does not
   exist yet is left out, not drawn dashed: a résumé holds no placeholder.
-- Action: "Download PDF" [ui] → `/resume.pdf`, shown only once the PDF exists (item 7b2).
+- Action: "Download PDF" [ui] → `/resume.pdf`, shown wherever the PDF route exists (the static
+  build and the local preview, item 7b2); never inside the PDF itself.
 
 ## 1. Availability
 
@@ -143,5 +144,9 @@ approved.
 ## 7. Print and PDF
 
 - The page prints as the résumé: no site header, footer or "Download PDF", each link's address
-  written after it, and pages that break between entries, not inside one.
+  written after it, and pages that break between lines, never inside one; a project's or
+  role's name stays with its first line (item 7b2: moving a whole entry left half a page blank).
 - PDF footer (item 7b2): "Generated from content/facts.yaml on {build_date}." [ui]
+  - The last line of the PDF only, after Languages; the date is the day of the build
+    (`DEPLOY_DATE`, UTC), or today in the local preview. The PDF has no other text of its own:
+    it is the résumé page printed by WeasyPrint, without the "Download PDF" button.

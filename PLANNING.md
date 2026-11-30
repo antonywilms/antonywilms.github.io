@@ -65,7 +65,7 @@ Plan, rules, strategy and research: [docs/visual-identity-plan.md](docs/visual-i
     - [ ] 7a — QA of the published Home (`docs/qa/v7-item7a/`): done except the performance budget. Lighthouse performance on the Home is 90–100 (median 93, under 95), from the page's first layout; to profile on a real phone and on GitHub Pages
     - [ ] 7b — `/resume`
       - [x] 7b1 — the HTML page and its print style
-      - [ ] 7b2 — the PDF with WeasyPrint, in `build_static` and CI
+      - [x] 7b2 — the PDF with WeasyPrint, in `build_static` and CI
     - [ ] 7c — the QuizLive case study
 
 ## F3 — Core build

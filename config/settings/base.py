@@ -136,10 +136,17 @@ STATIC_BUILD = False
 STATIC_BUILD_DIR = BASE_DIR / "build"
 # Where the static site is published (ADR-0008); links to it are internal links.
 SITE_ORIGIN = "https://antonywilms.github.io"
+# The résumé PDF route (/resume.pdf, item 7b2) renders with WeasyPrint, a development
+# dependency: it exists in the static build, the local preview and the tests, never in
+# production, where it would advertise a download that a server without WeasyPrint cannot make.
+RESUME_PDF = False
 
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
     "handlers": {"console": {"class": "logging.StreamHandler"}},
     "root": {"handlers": ["console"], "level": env("LOG_LEVEL", default="INFO")},
+    # WeasyPrint and fontTools (the résumé PDF) log every step at INFO, and WeasyPrint warns
+    # about each modern CSS feature it ignores; the PDF is checked on its own (check_pdf).
+    "loggers": {"weasyprint": {"level": "ERROR"}, "fontTools": {"level": "WARNING"}},
 }

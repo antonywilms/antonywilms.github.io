@@ -12,3 +12,5 @@ urlpatterns = [
     path("healthz", core_views.healthz, name="healthz"),
     path(settings.ADMIN_URL, admin.site.urls),
 ]
+if settings.RESUME_PDF:
+    urlpatterns.append(path("resume.pdf", core_views.resume_pdf, name="resume_pdf"))

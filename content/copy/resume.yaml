@@ -22,6 +22,8 @@ resume:
   contact_github: GitHub
   contact_linkedin: LinkedIn
   download_pdf: Download PDF
+  # The PDF's last line (item 7b2): the label here, the date of the build from the view.
+  pdf_generated: Generated from content/facts.yaml on
 
   # 1. Availability
   availability_h2: Availability

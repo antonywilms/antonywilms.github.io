@@ -45,6 +45,10 @@ class Command(BaseCommand):
             raise CommandError(str(exc)) from exc
         for page in report.pages:
             self.stdout.write(f"{page.url}: {page.weight / 1024:.1f} KB compressed")
+        for document in report.documents:
+            self.stdout.write(
+                f"{document.url}: {document.size / 1024:.1f} KB, {document.page_count} pages"
+            )
         self.stdout.write(
             self.style.SUCCESS(f"Built {len(report.pages)} pages, {report.file_count} files.")
         )

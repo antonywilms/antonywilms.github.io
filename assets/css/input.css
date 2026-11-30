@@ -81,55 +81,61 @@
  * Weights 600 and 700 get Arial Bold, because font-synthesis is off. Weight 500
  * (buttons, the quiz question, medium headings) has its own face: Arial has
  * no medium, so regular Arial is scaled to Plex 500's wider advance (V.5).
+ *
+ * Screen only (item 7b2, ADR-0011): in print and in the PDF they would draw
+ * nothing (the web fonts are there), and a local() font is a file on this
+ * machine that WeasyPrint must never be asked to read.
  */
-@font-face {
-  font-family: "AW Sans Fallback";
-  src: local("Arial"), local("ArialMT");
-  font-weight: 400;
-  size-adjust: 101.92%;
-  ascent-override: 100.56%;
-  descent-override: 26.98%;
-  line-gap-override: 0%;
-}
+@media screen {
+  @font-face {
+    font-family: "AW Sans Fallback";
+    src: local("Arial"), local("ArialMT");
+    font-weight: 400;
+    size-adjust: 101.92%;
+    ascent-override: 100.56%;
+    descent-override: 26.98%;
+    line-gap-override: 0%;
+  }
 
-@font-face {
-  font-family: "AW Sans Fallback";
-  src: local("Arial"), local("ArialMT");
-  font-weight: 500;
-  size-adjust: 104.13%;
-  ascent-override: 98.44%;
-  descent-override: 26.41%;
-  line-gap-override: 0%;
-}
+  @font-face {
+    font-family: "AW Sans Fallback";
+    src: local("Arial"), local("ArialMT");
+    font-weight: 500;
+    size-adjust: 104.13%;
+    ascent-override: 98.44%;
+    descent-override: 26.41%;
+    line-gap-override: 0%;
+  }
 
-@font-face {
-  font-family: "AW Sans Fallback";
-  src: local("Arial Bold"), local("Arial-BoldMT");
-  font-weight: 600;
-  size-adjust: 98.04%;
-  ascent-override: 104.55%;
-  descent-override: 28.05%;
-  line-gap-override: 0%;
-}
+  @font-face {
+    font-family: "AW Sans Fallback";
+    src: local("Arial Bold"), local("Arial-BoldMT");
+    font-weight: 600;
+    size-adjust: 98.04%;
+    ascent-override: 104.55%;
+    descent-override: 28.05%;
+    line-gap-override: 0%;
+  }
 
-/* Direction C headings (ADR-0010): Arial Bold scaled to Plex 700's advance. */
-@font-face {
-  font-family: "AW Sans Fallback";
-  src: local("Arial Bold"), local("Arial-BoldMT");
-  font-weight: 700;
-  size-adjust: 99.38%;
-  ascent-override: 103.14%;
-  descent-override: 27.67%;
-  line-gap-override: 0%;
-}
+  /* Direction C headings (ADR-0010): Arial Bold scaled to Plex 700's advance. */
+  @font-face {
+    font-family: "AW Sans Fallback";
+    src: local("Arial Bold"), local("Arial-BoldMT");
+    font-weight: 700;
+    size-adjust: 99.38%;
+    ascent-override: 103.14%;
+    descent-override: 27.67%;
+    line-gap-override: 0%;
+  }
 
-@font-face {
-  font-family: "AW Mono Fallback";
-  src: local("Courier New"), local("CourierNewPSMT");
-  size-adjust: 99.98%;
-  ascent-override: 102.52%;
-  descent-override: 27.5%;
-  line-gap-override: 0%;
+  @font-face {
+    font-family: "AW Mono Fallback";
+    src: local("Courier New"), local("CourierNewPSMT");
+    size-adjust: 99.98%;
+    ascent-override: 102.52%;
+    descent-override: 27.5%;
+    line-gap-override: 0%;
+  }
 }
 
 /* ------------------------------------------------------------------------
