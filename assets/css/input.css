@@ -35,12 +35,18 @@
  * Paths are relative to static/dist/site.css and are rewritten to hashed
  * names by Django's manifest storage.
  * --------------------------------------------------------------------- */
+/*
+ * The face nearly every word uses, preloaded in base.html. "optional": if it is not in within
+ * the first ~100 ms, this visit keeps the metric-matched fallback and never swaps. The fallback
+ * matches the average width, not each word's, so a late swap could rewrap the hero heading
+ * (5 lines to 6 at 320 px, CLS 0.066; item 7a). The next visit finds the font in the cache.
+ */
 @font-face {
   font-family: "AW Sans";
   src: url("../fonts/aw-sans-roman.woff2") format("woff2");
   font-weight: 400 700;
   font-style: normal;
-  font-display: swap;
+  font-display: optional;
 }
 
 @font-face {

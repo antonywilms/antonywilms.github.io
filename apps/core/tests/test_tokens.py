@@ -234,3 +234,14 @@ def test_the_text_face_reaches_weight_700() -> None:
     css = INPUT_CSS.read_text(encoding="utf-8")
     assert css.count("font-weight: 400 700;") == 2  # roman and italic
     assert re.search(r"--font-weight-bold:\s*700;", css)
+
+
+def test_the_preloaded_face_never_swaps_late() -> None:
+    """Item 7a: a late swap rewrapped the hero heading at 320 px (CLS 0.066). The roman face is
+    preloaded and `optional`, so it is used only if it arrives before the first paint."""
+    css = INPUT_CSS.read_text(encoding="utf-8")
+    roman = re.search(r"@font-face \{[^}]*aw-sans-roman\.woff2[^}]*\}", css)
+    assert roman
+    assert "font-display: optional;" in roman.group(0)
+    base = (ROOT / "templates" / "base.html").read_text(encoding="utf-8")
+    assert 'fonts/aw-sans-roman.woff2\' %}" as="font"' in base

@@ -217,6 +217,13 @@ were checked in Chrome in V.4 (0 px of page-height change at 390, 768, 1024 and 
 kept. The 700 face is new and is checked when the hero (item 3) sets its headings in 700. Limit:
 Android has no Arial; there the stack falls through to `system-ui` without overrides.
 
+The averages match, single words do not (in the hero heading, "2011." is 12% wider in Plex, "since"
+3% narrower), so a swap can rewrap a heading: at 320 px the hero's goes from 5 lines to 6 and the
+page moves 44 px (CLS 0.066 with the font 400 ms late; item 7a). The roman face, which is
+preloaded, is therefore `font-display: optional`: in time (about 100 ms) it is used; late, the visit
+keeps the fallback and nothing ever swaps. Italic and mono stay `swap`: they are not in the first
+screen's headings and no shift was measured from them.
+
 ### 4.5 Type scale
 
 Rem values at a 16 px root. Body is 17/28.
@@ -419,16 +426,15 @@ beside a `stage` from 65rem. The stage is a size container on its project's grou
 (`stage-quiz` is `ql-stage`): a caption, then `stage-bar`, the "Replay" label (`stage-label`
 with its dot) and `stage-controls`, a slot that keeps one 48 px row for the two buttons the
 replay script adds, so their arrival moves nothing. Once the buttons exist the bar is sticky at the top of the screen,
-so a phone reader can pause while the tall stage scrolls past. The script measures every state
-and gives each changing block (question, tiles, caption, the phone's result) the height of its
-tallest state. The reserve is set once the script runs (again only if the fonts were not in
-yet, and when the width changes), after the first paint, so a small shift remains: measured
-layout shift is 0.001 to 0.004 at 320, 360, 390 and 1440 px over the first two questions, well
-inside the 0.05 budget, not zero. It cannot wait for the stage to come near view: a link can
-jump straight to a stage (tried in item 6b: the reserve then landed in view, 0.04). Each
-renderer keeps the measure short instead: the quiz draws only the states whose measured blocks
-show something new (12 of 29) and reads the leaderboard rows only to animate them; nutriapp
-measures each distinct shape of its changing texts (tabular digits), not each state.
+so a phone reader can pause while the tall stage scrolls past. Each block that changes from state
+to state (the question, each tile, the caption, the phone's result; nutriapp's clock, review pill
+and totals) keeps the size of its largest version with no script measuring it (item 7a): the live
+layer and an invisible copy of every version the server lists share one grid cell (`.layers`,
+`.layers-inline`; the copies are `.layer-copy`, `visibility: hidden` and `aria-hidden`), so CSS
+sizes the block before the first paint, at any width and with any font. Measured layout shift is
+0.0005 over the quiz's first two questions at 320, 360 and 390 px. The script used to measure
+every state instead; that forced a layout per state and cost 0.8 s of Lighthouse's simulated
+blocking time (`docs/qa/v7-item7a/`).
 QuizLive's screens (`quiz-*`) use its own colours (`ql-*` tokens, nowhere else): lettered
 answer tiles (A violet, B green, C red, D graphite) that turn white with muted words after the
 reveal (no opacity, so the words keep 4.5:1), a countdown ring drawn with `pathLength="100"`

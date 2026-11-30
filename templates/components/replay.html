@@ -12,6 +12,18 @@
 
 {% partialdef mine-mark %}<span class="replay-mark replay-mark-mine" data-ql="mark-mine">{{ replay_ui.your_answer }}</span>{% endpartialdef %}
 
+{% comment %} A block that changes (a question, a tile, the caption, the phone's result) holds,
+   in one grid cell, its live layer and an invisible copy of every version it shows during the
+   replay (`.layers`, `.layer-copy`; aria-hidden). CSS sizes the block to its largest version,
+   so nothing moves and no script measures (item 7a). {% endcomment %}
+{% partialdef tile-copy %}<span class="quiz-tile-layer layer-copy" aria-hidden="true"><span>{{ version.text }}</span>{% if version.correct %}<span class="replay-mark"><span>✓</span> {{ replay_ui.correct }}</span>{% endif %}{% if version.mine %}<span class="replay-mark replay-mark-mine">{{ replay_ui.your_answer }}</span>{% endif %}</span>{% endpartialdef %}
+
+{% partialdef result-copy %}<div class="quiz-result-layer layer-copy" aria-hidden="true">
+  <p class="outcome {{ version.status.cls }}"><span>{{ version.status.glyph }}</span> <span>{{ version.status.text }}</span> <span class="quiz-gain">{{ version.gain }}</span></p>
+  <p class="quiz-rank-line">{{ version.rank }}</p>
+  <p class="quiz-points"><span>{{ replay_ui.points }}</span> <span class="quiz-num">{{ version.points }}</span></p>
+</div>{% endpartialdef %}
+
 {% partialdef quiz %}
 <div class="stage stage-quiz" data-replay="quiz">
   {% if c.ql_stage_caption %}<p class="stage-caption">{{ c.ql_stage_caption }}</p>{% endif %}
@@ -30,7 +42,7 @@
         <span><b class="quiz-brand">{{ c.quizlive_name }}</b> · <span data-ql="label">{{ quiz.label }}</span></span>
         <span class="quiz-pin">{{ quiz.pin_key }} {{ quiz.pin_value }}</span>
       </div>
-      <p class="quiz-question" data-ql="question">{{ quiz.question }}</p>
+      <p class="quiz-question layers"><span data-ql="question">{{ quiz.question }}</span>{% for version in quiz.layers.questions %}<span class="layer-copy" aria-hidden="true">{{ version }}</span>{% endfor %}</p>
       <div class="quiz-mid">
         <div class="quiz-ring">
           {% if ql_marks.3 %}<span class="marker marker-ring" aria-hidden="true">{{ ql_marks.3 }}</span>{% endif %}
@@ -43,10 +55,10 @@
         </div>
       </div>
       <ol class="quiz-tiles" role="list" data-ql-options="host">
-        {% for option in quiz.options %}<li class="quiz-tile quiz-tile-{{ forloop.counter }}{% if option.correct %} is-correct{% endif %}{% if option.dim %} is-dim{% endif %}"><span class="quiz-letter" aria-hidden="true">{{ option.letter }}</span><span data-ql="option-text">{{ option.text }}</span>{% if option.correct %}{% partial correct-mark %}{% endif %}</li>{% endfor %}
+        {% for option in quiz.options %}<li class="quiz-tile quiz-tile-{{ forloop.counter }}{% if option.correct %} is-correct{% endif %}{% if option.dim %} is-dim{% endif %}"><span class="quiz-letter" aria-hidden="true">{{ option.letter }}</span><span class="quiz-tile-body layers"><span class="quiz-tile-layer" data-ql="tile-live"><span data-ql="option-text">{{ option.text }}</span>{% if option.correct %}{% partial correct-mark %}{% endif %}</span>{% for version in option.host_layers %}{% partial tile-copy %}{% endfor %}</span></li>{% endfor %}
       </ol>
       <table class="quiz-board">
-        <caption class="quiz-board-caption" data-ql="caption">{{ quiz.caption }}</caption>
+        <caption class="quiz-board-caption"><span class="layers"><span data-ql="caption">{{ quiz.caption }}</span>{% for version in quiz.layers.captions %}<span class="layer-copy" aria-hidden="true">{{ version }}</span>{% endfor %}</span></caption>
         <thead><tr><th scope="col" class="quiz-rank">{{ replay_ui.col_rank }}</th><th scope="col">{{ replay_ui.col_player }}</th><th scope="col" class="quiz-num">{{ replay_ui.col_points }}</th></tr></thead>
         <tbody>
           {% for row in quiz.rows %}<tr data-ql-row{% if row.name == quiz.player.name %} class="is-me"{% endif %}><td class="quiz-rank">{{ row.rank }}</td><th scope="row"><span data-ql="name">{{ row.name }}</span> <span class="quiz-me" data-ql="me"{% if row.name != quiz.player.name %} hidden{% endif %}>{{ replay_ui.board_me }}</span></th><td class="quiz-num" data-ql="points">{{ row.points }}</td></tr>{% endfor %}
@@ -59,15 +71,15 @@
          hears them once, from the host, and meets the phone's own answer and result. {% endcomment %}
       <div class="quiz-phone" role="group" aria-label="{{ quiz.phone_name }}"><div class="quiz-screen">
         <div class="quiz-phone-top" aria-hidden="true"><span>{{ quiz.player.name }}</span><b data-ql="timer">{{ quiz.timer }}</b></div>
-        <p class="quiz-phone-question" data-ql="question" aria-hidden="true">{{ quiz.question }}</p>
+        <p class="quiz-phone-question layers" aria-hidden="true"><span data-ql="question">{{ quiz.question }}</span>{% for version in quiz.layers.questions %}<span class="layer-copy">{{ version }}</span>{% endfor %}</p>
         <ol class="quiz-tiles quiz-tiles-phone" role="list" data-ql-options="player">
-          {% for option in quiz.options %}<li class="quiz-tile quiz-tile-{{ forloop.counter }}{% if option.correct %} is-correct{% endif %}{% if option.dim %} is-dim{% endif %}{% if option.mine %} is-mine{% endif %}"><span class="quiz-letter" aria-hidden="true">{{ option.letter }}</span><span data-ql="option-text">{{ option.text }}</span>{% if option.correct %}{% partial correct-mark %}{% endif %}{% if option.mine %}{% partial mine-mark %}{% endif %}</li>{% endfor %}
+          {% for option in quiz.options %}<li class="quiz-tile quiz-tile-{{ forloop.counter }}{% if option.correct %} is-correct{% endif %}{% if option.dim %} is-dim{% endif %}{% if option.mine %} is-mine{% endif %}"><span class="quiz-letter" aria-hidden="true">{{ option.letter }}</span><span class="quiz-tile-body layers"><span class="quiz-tile-layer" data-ql="tile-live"><span data-ql="option-text">{{ option.text }}</span>{% if option.correct %}{% partial correct-mark %}{% endif %}{% if option.mine %}{% partial mine-mark %}{% endif %}</span>{% for version in option.phone_layers %}{% partial tile-copy %}{% endfor %}</span></li>{% endfor %}
         </ol>
-        <div class="quiz-result" data-ql="result">
+        <div class="quiz-result layers"><div class="quiz-result-layer">
           <p class="outcome {{ quiz.player.status.cls }}" data-ql="player-status"><span aria-hidden="true" data-ql="glyph">{{ quiz.player.status.glyph }}</span> <span data-ql="text">{{ quiz.player.status.text }}</span> <span class="quiz-gain" data-ql="player-gain">{{ quiz.player.gain }}</span></p>
           <p class="quiz-rank-line" data-ql="player-rank">{{ quiz.player.rank }}</p>
           <p class="quiz-points"><span>{{ replay_ui.points }}</span> <span class="quiz-num" data-ql="player-points">{{ quiz.player.points }}</span></p>
-        </div>
+        </div>{% for version in quiz.layers.results %}{% partial result-copy %}{% endfor %}</div>
       </div></div>
     </div>
   </div>
@@ -102,7 +114,7 @@
       <div class="nu-head">
         <span class="nu-avatar" aria-hidden="true">{{ nu.initials }}</span>
         <b class="nu-patient">{{ nu.consultation }}</b>
-        <span class="nu-rec" data-nu="rec">{{ nu.rec_text }}</span>
+        <span class="nu-rec"><span class="layers-inline"><span data-nu="rec">{{ nu.rec_text }}</span>{% for version in nu.rec_layers %}<span class="layer-copy" aria-hidden="true">{{ version }}</span>{% endfor %}</span></span>
       </div>
       <div class="nu-wave" aria-hidden="true">{% for bar in nu.wave %}<span></span>{% endfor %}</div>
       <div class="nu-grid">
@@ -124,7 +136,7 @@
           <div class="nu-review" data-nu-step="{{ nu.review_step }}">
             {% if nu_marks.3 %}<span class="marker marker-review" aria-hidden="true">{{ nu_marks.3 }}</span>{% endif %}
             <span class="nu-review-count">{{ nu.review }}</span>
-            <span class="nu-approve{% if nu.approved %} is-approved{% endif %}" data-nu="status">{{ nu.status }}</span>
+            <span class="layers-inline"><span class="nu-approve{% if nu.approved %} is-approved{% endif %}" data-nu="status">{{ nu.status }}</span><span class="nu-approve layer-copy" aria-hidden="true">{{ nu.status_layers.0 }}</span><span class="nu-approve is-approved layer-copy" aria-hidden="true">{{ nu.status_layers.1 }}</span></span>
           </div>
         </div>
       </div>
@@ -138,10 +150,10 @@
         </ul>
         <p class="nu-totals-label">{{ nu_ui.totals }}</p>
         <dl class="nu-totals">
-          <div><dt>{{ nu_ui.energy }}</dt><dd data-nu="energy">{{ nu.totals.energy }}</dd></div>
-          <div><dt>{{ nu_ui.protein }}</dt><dd data-nu="protein">{{ nu.totals.protein }}</dd></div>
-          <div><dt>{{ nu_ui.carbs }}</dt><dd data-nu="carbs">{{ nu.totals.carbs }}</dd></div>
-          <div><dt>{{ nu_ui.fat }}</dt><dd data-nu="fat">{{ nu.totals.fat }}</dd></div>
+          <div><dt>{{ nu_ui.energy }}</dt><dd><span class="layers-inline"><span data-nu="energy">{{ nu.totals.energy }}</span>{% for version in nu.total_layers.energy %}<span class="layer-copy" aria-hidden="true">{{ version }}</span>{% endfor %}</span></dd></div>
+          <div><dt>{{ nu_ui.protein }}</dt><dd><span class="layers-inline"><span data-nu="protein">{{ nu.totals.protein }}</span>{% for version in nu.total_layers.protein %}<span class="layer-copy" aria-hidden="true">{{ version }}</span>{% endfor %}</span></dd></div>
+          <div><dt>{{ nu_ui.carbs }}</dt><dd><span class="layers-inline"><span data-nu="carbs">{{ nu.totals.carbs }}</span>{% for version in nu.total_layers.carbs %}<span class="layer-copy" aria-hidden="true">{{ version }}</span>{% endfor %}</span></dd></div>
+          <div><dt>{{ nu_ui.fat }}</dt><dd><span class="layers-inline"><span data-nu="fat">{{ nu.totals.fat }}</span>{% for version in nu.total_layers.fat %}<span class="layer-copy" aria-hidden="true">{{ version }}</span>{% endfor %}</span></dd></div>
         </dl>
       </div>
       <div class="nu-mini">

@@ -18,7 +18,7 @@ from django.urls import reverse
 
 from apps.core import replay as engine
 from apps.core.facts import load_factbook
-from apps.core.page_copy import CopyError, load_copy, parse_nutri_replay
+from apps.core.page_copy import CopyError, load_copy, parse_nutri_replay, typeset_plain
 
 ROOT = Path(__file__).resolve().parents[3]
 FACTS_FILE = ROOT / "content" / "facts.yaml"
@@ -291,3 +291,25 @@ def test_a_missing_label_is_refused(tmp_path: Path) -> None:
     (tmp_path / "home.yaml").write_text((COPY_DIR / "home.yaml").read_text("utf-8"), "utf-8")
     with pytest.raises(CopyError, match=r"interface\.nutri\.approved is missing"):
         load_copy(tmp_path, load_factbook(FACTS_FILE))
+
+
+def test_the_clock_and_the_totals_keep_the_room_of_every_shape() -> None:
+    """Item 7a: each text the script writes has an invisible copy of its shape (the digits are
+    tabular, so "REC 12:41" takes the room of "REC 12:40")."""
+    nutri, labels = real_nutri()
+    states = engine.nutri_states(nutri, labels, finished="")
+    final = engine.nutri_final(nutri, labels)
+
+    def shape(text: str) -> str:
+        return re.sub(r"\d", "0", text)
+
+    recs = {shape(text) for text in final["rec_layers"]}
+    for state in states:
+        for key in ("rec", "recorded"):
+            # The clock runs up to a pace past the state while it records.
+            for seconds in (state["rec"], state["rec"] + nutri["pace"]):
+                text = labels[key].replace("{time}", engine.mmss(seconds))
+                assert shape(typeset_plain(text)) in recs, text
+        for key, total in state["totals"].items():
+            assert shape(total) in {shape(t) for t in final["total_layers"][key]}, total
+    assert final["status_layers"] == [labels["approve"], labels["approved"]]
