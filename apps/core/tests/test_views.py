@@ -459,8 +459,11 @@ def test_header_links_only_to_sections_on_the_page(client: Client) -> None:
         assert f'id="{name}"' in page
     assert "#experience" in header  # item 4
     assert "#skills" in header  # item 5
-    for gone in ("About", "Résumé", "Contact"):  # ADR-0010 page map
+    for gone in ("About", "Contact"):  # ADR-0010 page map
         assert f">{gone}<" not in header
+    # Revised 2026-11-30 (ADR-0010, item 7b): one page link, after the anchors.
+    assert re.findall(r'class="site-nav-link"[^>]*>([^<]+)<', header)[-1] == "Résumé"
+    assert 'href="/resume/" class="site-nav-link">Résumé<' in header
 
 
 def test_hero_renders_the_direction_c_copy(client: Client) -> None:

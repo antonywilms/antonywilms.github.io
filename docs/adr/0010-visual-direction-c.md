@@ -65,6 +65,10 @@ its two breakpoints become `min-width` steps at 600 px and 1040 px.
   anchors on Home: Work, Experience, Skills, and "Email me".
 - The About and Contact pages of plan section 7.1 are absorbed into Home.
 - `/resume` stays, as HTML and PDF.
+  - **Revised 2026-11-30 (Antony, item 7b):** the header gets one page link, "Résumé", after
+    the anchors. Without it nothing on the site led to the HTML résumé (the Contact panel's
+    "Résumé PDF" goes to the PDF). Like the anchors it shows from 600 px; on a phone the header
+    keeps the monogram, the name and "Email me". About and Contact stay absorbed into Home.
 - The case studies stay, starting with `/work/quizlive`: "Read the case study" on each project
   panel goes there.
 

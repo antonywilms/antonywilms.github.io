@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% comment %} Résumé (docs/copy/resume.md, V.7 item 7b). Every statement is a fact rendered word for
+   word through apps.core.page_copy (content/copy/resume.yaml); services.resume_context drops a
+   line whose facts may not be shown and a section left with none. No script. The same page
+   prints as the résumé (@media print in layout.css) and becomes the PDF in item 7b2. {% endcomment %}
+{% block title %}{% if c.title %}{{ c.title.plain }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block description %}{% if c.description %}{{ c.description.plain }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+
+{% block content %}
+<article class="resume" aria-labelledby="resume-name">
+  <header class="resume-head">
+    <h1 class="resume-name" id="resume-name">{% if c.name %}{{ c.name }}{% elif profile %}{{ profile.name }}{% else %}{{ c.fallback_h1 }}{% endif %}</h1>
+    {% if c.headline %}<p class="resume-headline">{{ c.headline }}</p>{% endif %}
+    <ul class="resume-contact" role="list">
+      {% if c.location %}<li>{{ c.location }}</li>{% endif %}
+      {% for contact in contacts %}<li><a href="{{ contact.href }}" class="link">{{ contact.text }}</a></li>{% endfor %}
+    </ul>
+    {% if pdf %}<p class="resume-pdf"><a href="{{ pdf.href }}" class="btn btn-primary">{{ pdf.text }}</a></p>{% endif %}
+  </header>
+
+  {% if "availability" in resume_sections %}
+  <section class="resume-section" aria-labelledby="resume-availability">
+    <h2 class="resume-h2" id="resume-availability">{{ c.availability_h2 }}</h2>
+    <div class="resume-body"><p>{{ c.availability }}</p></div>
+  </section>
+  {% endif %}
+
+  {% if "skills" in resume_sections %}
+  <section class="resume-section" aria-labelledby="resume-skills">
+    <h2 class="resume-h2" id="resume-skills">{{ c.skills_h2 }}</h2>
+    <ul class="resume-body resume-lines" role="list">
+      {% for skill in skills %}<li>{{ skill }}</li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if "projects" in resume_sections %}
+  <section class="resume-section" aria-labelledby="resume-projects">
+    <h2 class="resume-h2" id="resume-projects">{{ c.projects_h2 }}</h2>
+    <div class="resume-body">
+      {% for entry in work %}{% include "core/resume_entry.html" %}{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if "experience" in resume_sections %}
+  <section class="resume-section" aria-labelledby="resume-experience">
+    <h2 class="resume-h2" id="resume-experience">{{ c.experience_h2 }}</h2>
+    <div class="resume-body">
+      {% for entry in roles %}{% include "core/resume_entry.html" %}{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if "education" in resume_sections %}
+  <section class="resume-section" aria-labelledby="resume-education">
+    <h2 class="resume-h2" id="resume-education">{{ c.education_h2 }}</h2>
+    <ul class="resume-body resume-lines" role="list">
+      {% for item in education %}<li>{{ item.line }}{% if item.proof %} <span class="resume-proof">{{ item.proof }}</span>{% endif %}</li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if "languages" in resume_sections %}
+  <section class="resume-section" aria-labelledby="resume-languages">
+    <h2 class="resume-h2" id="resume-languages">{{ c.languages_h2 }}</h2>
+    <ul class="resume-body resume-lines" role="list">
+      {% for language in languages %}<li>{{ language }}</li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</article>
+{% endblock %}

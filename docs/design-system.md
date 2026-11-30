@@ -464,6 +464,19 @@ Carried over until the items that rebuild them: `skip-link`, `wordmark`, `link`,
 `draft-badge`, `state-label`, `panel`, `outcome-*`, `readout`, `annotation`, `figure-*`,
 `callout-*`, `log-*`, `title-block-*` and `kv-*` (the Home of part 1a uses them).
 
+The résumé (`resume-*`, item 7b) is a document, not a landing page: one column of reading
+width (`--container-measure`) on a phone, and from 48rem each section's heading (`resume-h2`, the
+mono label style) moves to an 11rem column on the left. Entries are an `h3` with an optional
+`pill`, plain lines and the stack as `chip`s. Contact links and certificate links keep a 44 px tap
+area without moving the text. `@media print` turns the same page into the printed résumé:
+- the site header, footer and the PDF button are hidden;
+- the body is white (`print:bg-surface` on `<body>`, since a utility outranks a component);
+- each link's address is written after its words;
+- the page is plain block flow. A grid section did not break across pages: a whole section
+  jumped to the next page and left half a page blank.
+
+`@page` sets A4 with 16 mm margins. The PDF (item 7b2) uses this same sheet.
+
 Rules for every component:
 
 - Templates compose classes (`btn btn-amber`); Tailwind v4 cannot `@apply` a component class.

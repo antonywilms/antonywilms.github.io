@@ -143,12 +143,12 @@ def test_build_writes_pages_hashed_static_files_and_markers(env: BuildEnv) -> No
     assert (env.out / css_href.group(1).lstrip("/")).is_file()
     assert not (env.out / "static" / "staticfiles.json").exists()
     assert not (env.out / "static" / "admin").exists()
-    assert [p.url for p in report.pages] == ["/", "/404.html"]
+    assert [p.url for p in report.pages] == ["/", "/resume/", "/404.html"]
 
 
 def test_only_approved_facts_are_published(env: BuildEnv) -> None:
     build(env)
-    for name in ("index.html", "404.html"):
+    for name in ("index.html", "resume/index.html", "404.html"):
         page = (env.out / name).read_text(encoding="utf-8")
         assert "draft-badge" not in page
         assert "Local preview" not in page
@@ -341,7 +341,7 @@ def test_the_real_logo_readme_is_read() -> None:
 
 def test_every_page_carries_the_exact_csp_meta_first_in_head(env: BuildEnv) -> None:
     build(env)
-    for name in ("index.html", "404.html"):
+    for name in ("index.html", "resume/index.html", "404.html"):
         page = (env.out / name).read_text(encoding="utf-8")
         content = csp_content(page)
         assert parse_csp(content) == EXPECTED_CSP
@@ -378,7 +378,10 @@ def test_meta_csp_policy_drops_header_only_directives_and_nonces() -> None:
 def test_routes_are_classified_by_name_and_reversed() -> None:
     from apps.core.static_build import Route, classify_routes
 
-    assert classify_routes() == [Route(name="home", path="/")]
+    assert classify_routes() == [
+        Route(name="home", path="/"),
+        Route(name="resume", path="/resume/"),
+    ]
 
 
 def test_a_changed_admin_prefix_still_passes() -> None:
@@ -390,10 +393,11 @@ def test_a_changed_admin_prefix_still_passes() -> None:
 
     patterns: list[URLPattern | URLResolver] = [
         path("", views.home, name="home"),
+        path("resume/", views.resume, name="resume"),
         path("healthz", views.healthz, name="healthz"),
         path("somewhere-else/", admin.site.urls),
     ]
-    assert [r.name for r in classify_routes(patterns)] == ["home"]
+    assert [r.name for r in classify_routes(patterns)] == ["home", "resume"]
 
 
 def test_an_unclassified_pattern_fails() -> None:
@@ -1074,7 +1078,7 @@ def test_the_real_home_publishes_working_links_and_anchors(env: BuildEnv, settin
     build(env, allow_provisional=True)
     home = (env.out / "index.html").read_text(encoding="utf-8")
     home_ids = set(re.findall(r'\sid="([^"]+)"', home))
-    for name in ("index.html", "404.html"):
+    for name in ("index.html", "resume/index.html", "404.html"):
         page = (env.out / name).read_text(encoding="utf-8")
         assert 'href="#"' not in page
         for fragment in re.findall(r'href="/#([^"]+)"', page):
