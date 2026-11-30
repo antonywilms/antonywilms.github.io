@@ -4,7 +4,8 @@ The site is rendered ahead of time with Django's test client and written to a di
 that GitHub Pages serves as is. The build is also the quality gate of the published site:
 it fails on a route that does not answer 200, an internal link or resource missing from the
 output, a page over the weight budget, a URL pattern nobody classified, and any trace of the
-test host name in a generated file.
+test host name in a generated file. The résumé PDF (item 7b2) is a published file, not a page:
+it is checked on its own (``check_pdf``), as a reader would open it.
 """
 
 from __future__ import annotations
@@ -30,7 +31,9 @@ from django.utils.csp import build_policy
 from django.utils.functional import empty
 
 # Routes that are published, by URL name. Their paths come from ``reverse()``.
-PUBLISHED_ROUTE_NAMES: tuple[str, ...] = ("home", "resume")
+PUBLISHED_ROUTE_NAMES: tuple[str, ...] = ("home", "resume", "resume_pdf")
+# Published routes that are PDF files, not HTML pages: no page checks, ``check_pdf`` instead.
+PDF_ROUTE_NAMES: frozenset[str] = frozenset({"resume_pdf"})
 # Routes that exist for the running server only and never reach the published site.
 EXCLUDED_ROUTE_NAMES: frozenset[str] = frozenset({"healthz"})
 # The admin is excluded by namespace, so a different ADMIN_URL prefix still passes.
@@ -40,6 +43,16 @@ EXCLUDED_NAMESPACES: frozenset[str] = frozenset({"admin"})
 PAGE_BUDGET_BYTES = 200 * 1024
 # A lazy image is not part of the page weight but is limited on its own, on disk.
 LAZY_IMAGE_LIMIT_BYTES = 150 * 1024
+# The résumé PDF (item 7b2): its size on disk, its pages, and the fonts it may embed (the
+# site's own families, "AW Sans" and "AW Mono"; a system font means a fallback crept in).
+PDF_BUDGET_BYTES = 300 * 1024
+PDF_MAX_PAGES = 4
+PDF_FONT_PREFIX = "AW-"
+# A subset font's name: six capital letters, "+", then the font's own name (PDF 32000, 9.6.4).
+_SUBSET_NAME = re.compile(r"^[A-Z]{6}\+(.+)$")
+# A4 in PostScript points, and how far a page may be from it (rounding).
+A4_POINTS = (595.28, 841.89)
+_A4_TOLERANCE = 1.0
 
 # <meta http-equiv> cannot carry these directives (CSP spec, "delivered via meta").
 META_FORBIDDEN_DIRECTIVES: frozenset[str] = frozenset(
@@ -109,9 +122,17 @@ class PageReport:
 
 
 @dataclass(frozen=True)
+class DocumentReport:
+    url: str
+    size: int
+    page_count: int
+
+
+@dataclass(frozen=True)
 class BuildReport:
     pages: tuple[PageReport, ...]
     file_count: int
+    documents: tuple[DocumentReport, ...] = ()
     # Files built only because the caller allowed provisional files (never for publishing).
     provisional: tuple[str, ...] = ()
 
@@ -170,9 +191,13 @@ def classify_routes(
 
 
 def page_file(output_dir: Path, url_path: str) -> Path:
-    """``/`` is ``index.html``; ``/work/`` is ``work/index.html``."""
+    """``/`` is ``index.html``; ``/work/`` is ``work/index.html``; ``/resume.pdf`` is itself."""
     subpath = url_path.strip("/")
-    return output_dir / subpath / "index.html" if subpath else output_dir / "index.html"
+    if not subpath:
+        return output_dir / "index.html"
+    if not url_path.endswith("/") and Path(subpath).suffix:
+        return output_dir / subpath
+    return output_dir / subpath / "index.html"
 
 
 def prepare_output_dir(output_dir: Path, allowed_dir: Path | None = None) -> None:
@@ -312,8 +337,12 @@ def collect_static() -> None:
 
 
 def _get_page(client: Client, url_path: str, expected_status: int) -> bytes:
+    from .pdf import PdfError  # pdf imports nothing native at import time
+
     try:
         response = client.get(url_path)
+    except PdfError as exc:
+        raise BuildError(f"Rendering {url_path} failed: {exc}") from exc
     except ValueError as exc:  # {% static %} cannot find a manifest entry (CSS not built?)
         raise BuildError(
             f"Rendering {url_path} failed: {exc} (run `npm run build:css` first?)"
@@ -562,6 +591,110 @@ def check_site(
     return reports, errors
 
 
+def _font_problem(font: Any) -> tuple[str, str | None]:
+    """A font's own name, and why it is not an embedded subset (None when it is one).
+
+    A reader replaces a font that is only named, so the name alone proves nothing: the font
+    program (``/FontFile``, ``/FontFile2`` or ``/FontFile3``) must be in its descriptor, which a
+    composite (Type0) font keeps in its descendant font.
+    """
+    base = str(font.get("/BaseFont", "")).lstrip("/")
+    match = _SUBSET_NAME.match(base)
+    own_name = match.group(1) if match else base
+    if not match:
+        return own_name, "not a subset"
+    holder = font
+    if font.get("/Subtype") == "/Type0":
+        descendants = font.get("/DescendantFonts")
+        holder = descendants.get_object()[0].get_object() if descendants else {}
+    descriptor = holder.get("/FontDescriptor")
+    descriptor = descriptor.get_object() if descriptor is not None else {}
+    if not any(key in descriptor for key in ("/FontFile", "/FontFile2", "/FontFile3")):
+        return own_name, "not embedded"
+    return own_name, None
+
+
+def check_pdf(
+    pdf_file: Path,
+    *,
+    budget: int = PDF_BUDGET_BYTES,
+    max_pages: int = PDF_MAX_PAGES,
+    font_prefix: str | None = PDF_FONT_PREFIX,
+) -> tuple[DocumentReport | None, list[str]]:
+    """Open the written PDF as a reader would and check it (item 7b2).
+
+    A4 pages, at most ``max_pages``; under ``budget`` bytes; a title and a language; text a
+    reader can select; every font embedded as a subset, and only fonts whose name starts with
+    ``font_prefix`` (the site's own); and links that are absolute ``https:`` or ``mailto:``
+    addresses, none on the test host. The URLs and the text are read decoded, since a PDF
+    compresses its content.
+    """
+    from pypdf import PdfReader  # a development dependency, like WeasyPrint
+    from pypdf.errors import PdfReadError
+
+    name = pdf_file.name
+    data = pdf_file.read_bytes()
+    if not data.startswith(b"%PDF-"):
+        return None, [f"{name} is not a PDF."]
+    try:
+        reader = PdfReader(pdf_file)
+        pages = list(reader.pages)
+        text = "\n".join(page.extract_text() for page in pages)
+    except (PdfReadError, ValueError) as exc:
+        return None, [f"{name} cannot be read: {exc}"]
+    errors: list[str] = []
+    if len(data) > budget:
+        errors.append(f"{name}: {len(data)} bytes, over the budget of {budget}.")
+    if not 1 <= len(pages) <= max_pages:
+        errors.append(f"{name}: {len(pages)} pages; a résumé has 1 to {max_pages}.")
+    if not text.strip():
+        errors.append(f"{name} has no text a reader can select.")
+    metadata: Mapping[str, Any] = reader.metadata or {}
+    if not metadata.get("/Title"):
+        errors.append(f"{name} has no title.")
+    if not reader.root_object.get("/Lang"):
+        errors.append(f"{name} has no language (/Lang).")
+    fonts: set[str] = set()
+    not_embedded: set[str] = set()
+    uris: list[str] = []
+    for number, page in enumerate(pages, start=1):
+        width, height = float(page.mediabox.width), float(page.mediabox.height)
+        if abs(width - A4_POINTS[0]) > _A4_TOLERANCE or abs(height - A4_POINTS[1]) > _A4_TOLERANCE:
+            errors.append(f"{name}: page {number} is {width:.0f}x{height:.0f} pt, not A4.")
+        resources: Any = page.get("/Resources")
+        font_dict: Any = resources.get_object().get("/Font") if resources is not None else None
+        for font in font_dict.get_object().values() if font_dict is not None else ():
+            own_name, problem = _font_problem(font.get_object())
+            fonts.add(own_name)
+            if problem:
+                not_embedded.add(f"{own_name} ({problem})")
+        for annot in page.get("/Annots", None) or []:
+            action = annot.get_object().get("/A")
+            uri = action.get_object().get("/URI") if action else None
+            if uri is not None:
+                uris.append(str(uri))
+    if not_embedded:
+        errors.append(f"{name} has fonts a reader would replace: {sorted(not_embedded)}.")
+    if font_prefix is not None:
+        foreign = sorted(font for font in fonts if not font.startswith(font_prefix))
+        if not fonts or foreign:
+            errors.append(f"{name} embeds fonts that are not the site's: {foreign or 'none'}.")
+    for uri in uris:
+        parts = urlsplit(uri)
+        # A link goes somewhere: a host for https:, someone to write to for mailto:.
+        full = (parts.scheme == "https" and bool(parts.hostname)) or (
+            parts.scheme == "mailto" and "@" in parts.path
+        )
+        if not full:
+            errors.append(f"{name}: link {uri!r} is not a full https: or mailto: address.")
+        if TEST_HOST in uri.lower():
+            errors.append(f"{name}: link {uri!r} names the test host.")
+    trace = [str(v) for v in metadata.values()]
+    if any(TEST_HOST in value for value in [text, *trace]):
+        errors.append(f"{name} contains {TEST_HOST!r} in its text or metadata.")
+    return DocumentReport(url="", size=len(data), page_count=len(pages)), errors
+
+
 def build_site(
     output_dir: Path,
     *,
@@ -569,12 +702,14 @@ def build_site(
     page_budget: int = PAGE_BUDGET_BYTES,
     lazy_image_limit: int = LAZY_IMAGE_LIMIT_BYTES,
     allow_provisional: bool = False,
+    pdf_font_prefix: str | None = PDF_FONT_PREFIX,
 ) -> BuildReport:
     """Build the site into ``output_dir`` or raise ``BuildError`` listing every problem.
 
     ``allowed_dir`` is the only directory the build may clean (see ``prepare_output_dir``).
     ``allow_provisional`` lets the quality gate (check.py, CI) build a tree with provisional
-    files; the build that is published never passes it.
+    files; the build that is published never passes it. ``pdf_font_prefix`` is for the tests,
+    whose synthetic stylesheet has no site fonts.
     """
     _require_static_settings(output_dir)
     registry = logo_registry()
@@ -594,10 +729,23 @@ def build_site(
     (output_dir / ".nojekyll").write_bytes(b"")
     # The manifest only serves ``{% static %}`` during the build; the site does not need it.
     (output_dir / "static" / "staticfiles.json").unlink(missing_ok=True)
+    pdf_paths = {route.path for route in routes if route.name in PDF_ROUTE_NAMES}
+    html_pages = {url: path for url, path in pages.items() if url not in pdf_paths}
     reports, errors = check_site(
-        output_dir, pages, page_budget=page_budget, lazy_image_limit=lazy_image_limit
+        output_dir, html_pages, page_budget=page_budget, lazy_image_limit=lazy_image_limit
     )
+    documents: list[DocumentReport] = []
+    for url in sorted(pdf_paths):
+        document, pdf_errors = check_pdf(pages[url], font_prefix=pdf_font_prefix)
+        errors.extend(pdf_errors)
+        if document is not None:
+            documents.append(replace(document, url=url))
     if errors:
         raise BuildError("Static build failed:\n- " + "\n- ".join(errors))
     file_count = sum(1 for path in output_dir.rglob("*") if path.is_file())
-    return BuildReport(pages=tuple(reports), file_count=file_count, provisional=provisional)
+    return BuildReport(
+        pages=tuple(reports),
+        file_count=file_count,
+        provisional=provisional,
+        documents=tuple(documents),
+    )

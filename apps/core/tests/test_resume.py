@@ -17,7 +17,6 @@ import re
 from pathlib import Path
 from typing import Any
 
-import pytest
 import yaml
 from django.test import Client
 from django.urls import reverse
@@ -211,15 +210,25 @@ def test_contacts_exist_only_with_their_destination(client: Client, settings: An
     assert 'href="mailto:someone@example.com"' in article(resume(client))
 
 
-@pytest.mark.parametrize("absent", ["resume-pdf", "Download PDF", "Case study"])
-def test_links_to_pages_that_do_not_exist_yet_are_left_out(
-    client: Client, settings: Any, absent: str
+def test_a_link_to_a_page_that_does_not_exist_yet_is_left_out(
+    client: Client, settings: Any
 ) -> None:
-    """The PDF (item 7b2) and the case study (item 7c) appear once their pages exist."""
+    """The case study (item 7c) appears once its page exists."""
 
     settings.FACTS_SHOW_DRAFTS = False
 
-    assert absent not in article(resume(client))
+    assert "Case study" not in article(resume(client))
+
+
+def test_the_page_offers_the_pdf(client: Client, settings: Any) -> None:
+    """Item 7b2: a real link, no JavaScript needed."""
+    settings.FACTS_SHOW_DRAFTS = False
+    page = article(resume(client))
+    assert (
+        '<p class="resume-pdf"><a href="/resume.pdf" class="btn btn-primary">Download PDF</a></p>'
+        in page
+    )
+    assert "resume-generated" not in page  # the PDF's own last line stays in the PDF
 
 
 def test_each_certificate_links_to_its_own_evidence(client: Client, settings: Any) -> None:

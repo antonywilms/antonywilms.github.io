@@ -21,6 +21,7 @@ The site is itself the first portfolio piece. A technical recruiter will judge i
 - SQLite in development; the published site is static files, with no database (ADR-0008). PostgreSQL, Redis and Django Channels only for the live demos in v2, hosted separately.
 - Content Security Policy: Django's built-in CSP settings locally, a `<meta>` tag in the published static site (ADR-0008); no third-party origins (fonts, scripts and styles are self-hosted).
 - Hosting (ADR-0008): Django generates the site ahead of time (`manage.py build_static`) and GitHub Pages serves it at `antonywilms.github.io`, from the public repository of that name. No server at request time: the CSP is a `<meta>` tag, and the real QuizLive demo and the AI assistant come in v2, hosted elsewhere.
+- Résumé PDF (ADR-0011): WeasyPrint renders `/resume.pdf` from the résumé page at build time; it needs Pango (README, "The résumé PDF"), and the route never exists in production settings.
 
 ## Layout
 

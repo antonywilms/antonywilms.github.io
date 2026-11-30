@@ -89,7 +89,7 @@ def test_the_weekly_hours_come_from_the_fact(client: Client, settings: Any, tmp_
 def test_undecided_links_are_not_anchors(client: Client) -> None:
     page = home(client)
     assert 'href="#"' not in page
-    for words in ("Email me", "Résumé PDF", "Read the case study"):
+    for words in ("Email me", "Read the case study"):
         # Plain text, not a disabled link: a screen reader hears the words and "not available
         # yet", never a list of dead links (accessibility review, round 1).
         unset = re.compile(
@@ -101,6 +101,8 @@ def test_undecided_links_are_not_anchors(client: Client) -> None:
         assert f">{words}</a>" not in page
     assert '<a href="/#work" class="site-nav-link">Work</a>' in page
     assert '<a href="/#work" class="btn btn-outline-on-navy">See the work</a>' in page
+    # The résumé PDF exists (item 7b2): a real link that works without JavaScript.
+    assert '<a href="/resume.pdf" class="btn btn-outline-on-navy">Résumé PDF</a>' in page
 
 
 def test_the_skip_link_target_takes_focus(client: Client) -> None:

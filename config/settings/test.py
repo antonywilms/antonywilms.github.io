@@ -3,6 +3,7 @@
 from .base import *  # noqa: F403
 from .base import MIDDLEWARE
 
+RESUME_PDF = True
 SECRET_KEY = "test-only-key-not-secret"  # noqa: S105  # nosec B105
 ALLOWED_HOSTS = ["testserver", "localhost"]
 

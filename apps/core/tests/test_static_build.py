@@ -112,6 +112,9 @@ def override_home(settings: Any, build_env: BuildEnv, body: str) -> None:
 def build(build_env: BuildEnv, **kwargs: Any) -> Any:
     from apps.core.static_build import build_site
 
+    # The synthetic stylesheet has no site fonts, so the PDF is drawn in a system font; the
+    # font rule is tested on the real build (test_resume_pdf.py).
+    kwargs.setdefault("pdf_font_prefix", None)
     return build_site(build_env.out, **kwargs)
 
 
@@ -372,6 +375,18 @@ def test_meta_csp_policy_drops_header_only_directives_and_nonces() -> None:
     assert meta_csp_policy(policy) == "script-src 'self'"
 
 
+def test_a_pdf_that_cannot_be_made_stops_the_build(env: BuildEnv) -> None:
+    """Without Pango, say, the build stops with the reason instead of skipping the PDF."""
+    from apps.core.pdf import PdfError
+    from apps.core.static_build import BuildError
+
+    with (
+        mock.patch("apps.core.views.pdf.render_pdf", side_effect=PdfError("install Pango")),
+        pytest.raises(BuildError, match=r"Rendering /resume\.pdf failed: install Pango"),
+    ):
+        build(env)
+
+
 # --- routes -------------------------------------------------------------------------------
 
 
@@ -381,6 +396,7 @@ def test_routes_are_classified_by_name_and_reversed() -> None:
     assert classify_routes() == [
         Route(name="home", path="/"),
         Route(name="resume", path="/resume/"),
+        Route(name="resume_pdf", path="/resume.pdf"),
     ]
 
 
@@ -394,10 +410,11 @@ def test_a_changed_admin_prefix_still_passes() -> None:
     patterns: list[URLPattern | URLResolver] = [
         path("", views.home, name="home"),
         path("resume/", views.resume, name="resume"),
+        path("resume.pdf", views.resume_pdf, name="resume_pdf"),
         path("healthz", views.healthz, name="healthz"),
         path("somewhere-else/", admin.site.urls),
     ]
-    assert [r.name for r in classify_routes(patterns)] == ["home", "resume"]
+    assert [r.name for r in classify_routes(patterns)] == ["home", "resume", "resume_pdf"]
 
 
 def test_an_unclassified_pattern_fails() -> None:
@@ -774,9 +791,13 @@ PUBLISH_MODULE = "config.settings.static"
 
 
 def fake_report() -> Any:
-    from apps.core.static_build import BuildReport, PageReport
+    from apps.core.static_build import BuildReport, DocumentReport, PageReport
 
-    return BuildReport(pages=(PageReport("/", 2048), PageReport("/404.html", 1024)), file_count=7)
+    return BuildReport(
+        pages=(PageReport("/", 2048), PageReport("/404.html", 1024)),
+        file_count=7,
+        documents=(DocumentReport("/resume.pdf", 27648, 3),),
+    )
 
 
 def test_command_builds_the_repository_build_dir_and_reports_every_page(settings: Any) -> None:
@@ -797,6 +818,7 @@ def test_command_builds_the_repository_build_dir_and_reports_every_page(settings
     text = out.getvalue()
     assert "/: 2.0 KB compressed" in text
     assert "/404.html: 1.0 KB compressed" in text
+    assert "/resume.pdf: 27.0 KB, 3 pages" in text
     assert "Built 2 pages, 7 files." in text
 
 

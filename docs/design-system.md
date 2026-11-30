@@ -475,7 +475,12 @@ area without moving the text. `@media print` turns the same page into the printe
 - the page is plain block flow. A grid section did not break across pages: a whole section
   jumped to the next page and left half a page blank.
 
-`@page` sets A4 with 16 mm margins. The PDF (item 7b2) uses this same sheet.
+- body text is 14 px (`--text-sm`), the usual résumé size, which fits the résumé on 3 pages;
+- pages break between lines, never inside one, and a heading stays with what follows it.
+
+`@page` sets A4 with 16 mm margins. The PDF (item 7b2, ADR-0011) uses this same sheet. WeasyPrint
+does not read `@property`, so rules the PDF needs cannot rely on Tailwind's registered properties
+(the chips' `border-style` is set plainly in print).
 
 Rules for every component:
 

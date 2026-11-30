@@ -19,10 +19,12 @@ dev = [
     "mypy>=2.4.1",
     "pip-audit>=2.10.1",
     "pre-commit>=4.7.0",
+    "pypdf>=7.2.0",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "pytest-django>=4.14.0",
     "ruff>=0.17.6",
+    "weasyprint>=70.0",
 ]
 
 [tool.uv]
@@ -49,7 +51,7 @@ plugins = ["mypy_django_plugin.main"]
 exclude = ["migrations/", "node_modules/", "\\.venv/"]
 
 [[tool.mypy.overrides]]
-module = ["environ", "environ.*"]
+module = ["environ", "environ.*", "weasyprint", "weasyprint.*"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
