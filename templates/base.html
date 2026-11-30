@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="{% static 'dist/site.css' %}">
   <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
 </head>
-<body class="site min-h-dvh bg-canvas text-ink antialiased">
+<body class="site min-h-dvh bg-canvas text-ink antialiased print:bg-surface">
   {% comment %} The draft notice comes first, so the header and the hero stay one band. {% endcomment %}
   {% if show_drafts %}{% include "partials/draft_banner.html" %}{% endif %}
   {% include "components/header.html" %}

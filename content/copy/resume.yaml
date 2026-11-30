@@ -1,0 +1,112 @@
+# Résumé copy (docs/copy/resume.md), in page order (ADR-0009). Rules: see site.yaml.
+#
+# Every statement about Antony is a fact rendered word for word (verbatim); this file writes
+# only headings and labels, so the résumé can never drift from the facts.
+
+resume:
+  title:
+    text: Résumé · Antony Wilms
+    facts: [profile.name]
+  description:
+    text: >-
+      Résumé of Antony Wilms, Python/Django developer: skills, projects, career,
+      education and languages.
+    facts: [profile.name, profile.headline]
+
+  # 0. Header. "Résumé" is the heading when the profile may not be shown (a draft profile).
+  name: {verbatim: profile.name}
+  fallback_h1: Résumé
+  headline: {verbatim: profile.headline}
+  location: {verbatim: profile.location}
+  contact_email: Email
+  contact_github: GitHub
+  contact_linkedin: LinkedIn
+  download_pdf: Download PDF
+
+  # 1. Availability
+  availability_h2: Availability
+  availability: {verbatim: profile.availability}
+
+  # 2. Skills
+  skills_h2: Skills
+  skill_1: {verbatim: skills-backend}
+  skill_2: {verbatim: skills-frontend}
+  skill_3: {verbatim: skills-tooling}
+  skill_4: {verbatim: skills-ai}
+
+  # 3. Projects
+  projects_h2: Projects
+  # nutriapp: drawn only where every fact its replay names may be shown (services.nutri_ready),
+  # so in the preview with its badges and on the site once the partner agrees (D7).
+  nutriapp_name: {verbatim: projects.nutriapp.name}
+  nutriapp_status: {verbatim: projects.nutriapp.status}
+  nutriapp_1: {verbatim: nutriapp-what}
+  nutriapp_2: {verbatim: nutriapp-ai}
+  nutriapp_3: {verbatim: nutriapp-role}
+  quizlive_name: {verbatim: projects.quizlive.name}
+  quizlive_status: {verbatim: projects.quizlive.status}
+  quizlive_1: {verbatim: quizlive-what}
+  quizlive_2: {verbatim: quizlive-server-authority}
+  # In order of time: the 2023 prototype, the 2026 rebuild, then whose rebuild it is.
+  quizlive_3: {verbatim: quizlive-origin}
+  quizlive_4: {verbatim: quizlive-rebuild}
+  quizlive_5: {verbatim: quizlive-role}
+  stack: "Stack:"
+  case_study: Case study
+  portfolio_name: This portfolio
+  portfolio_1: {verbatim: skills-ai-assisted-workflow}
+  portfolio_2: {verbatim: skills-pr-workflow}
+  portfolio_3: {verbatim: skills-ci-pipeline}
+  cs50_name:
+    text: CS50 final projects
+    facts: [education-cs50-final-projects]
+  cs50_1: {verbatim: education-cs50-final-projects}
+
+  # 4. Experience
+  # "Career", not "Experience": these are engineering roles (Antony, 2026-11-30).
+  experience_h2: Career
+  electrolux_name:
+    text: Electrolux Group
+    facts: [career-electrolux]
+  electrolux_1: {verbatim: career-electrolux}
+  electrolux_2: {verbatim: career-electrolux-scope}
+  electrolux_3: {verbatim: career-electrolux-internal-tools}
+  volvo_name:
+    text: Volvo Group
+    facts: [career-volvo]
+  volvo_1: {verbatim: career-volvo}
+  x1_name:
+    text: X1 Tecnologias
+    facts: [career-x1-internship]
+  x1_1: {verbatim: career-x1-internship}
+
+  # 5. Education
+  education_h2: Education
+  education_1: {verbatim: education-ufpr}
+  education_2: {verbatim: education-bme-exchange}
+  education_3: {verbatim: education-mba-fgv}
+  education_4: {verbatim: education-mba-fgv-focus}
+  education_5: {verbatim: education-cs50x}
+  education_5_proof:
+    text: CS50x certificate
+    facts: [education-cs50x]
+    links: {CS50x certificate: "fact:education-cs50x"}
+  education_6: {verbatim: education-cs50p}
+  education_6_proof:
+    text: CS50P certificate
+    facts: [education-cs50p]
+    links: {CS50P certificate: "fact:education-cs50p"}
+  education_7: {verbatim: education-cs50w}
+  education_7_proof:
+    text: CS50W certificate
+    facts: [education-cs50w]
+    links: {CS50W certificate: "fact:education-cs50w"}
+  # A draft until Antony approves it: in the preview with its badge, not on the site.
+  education_8: {verbatim: education-lean-six-sigma-yellow-belt}
+
+  # 6. Languages
+  languages_h2: Languages
+  language_1: {verbatim: skills-language-english}
+  language_2: {verbatim: skills-language-portuguese}
+  language_3: {verbatim: skills-language-spanish}
+  language_4: {verbatim: skills-language-german}

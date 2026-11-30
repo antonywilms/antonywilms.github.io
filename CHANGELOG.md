@@ -5,6 +5,7 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 ## [Unreleased]
 
 ### Added
+- V.7 item 7b1, the résumé page `/resume/` (docs/copy/resume.md): availability, skills, projects, career, education and languages, every statement a fact rendered word for word (`content/copy/resume.yaml`), so it cannot drift from the facts. Drafts stay off the published page, a section with no line is not drawn, and a contact link appears only once its destination exists. It prints as a clean A4 résumé (`@media print`), the sheet the PDF will use in 7b2, breaking only between entries. nutriapp (first under Projects, every nutriapp fact or none, as on Home) and the Lean Six Sigma Yellow Belt cite drafts: the preview shows them with their badges, the site once they are approved. The header gets a "Résumé" link after the anchors (ADR-0010 revised by Antony), marked `aria-current` on the page, and Home's Contact panel gets a "Résumé" pill, the way there on a phone where the header's links are hidden. QA in `docs/qa/v7-item7b/`: Lighthouse mobile 99–100 and 100 in the other three categories, axe 0, CLS 0, 97.3 KB.
 
 - Django 6.1 project managed with uv; settings split into base, dev, test and prod.
 - `content/facts.yaml` as the single source of truth, with a validating loader, a start-up system check and tests (ADR-0002).

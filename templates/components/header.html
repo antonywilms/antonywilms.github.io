@@ -1,5 +1,6 @@
 {% comment %} Skip link, then the navy header (home.md, section 0; ADR-0010): the AW monogram and the
-   name, the anchors of the Home sections that exist (services.header_nav) and the "Email me" pill.
+   name, the anchors of the Home sections that exist and the pages that exist ("Résumé";
+   services.header_nav) and the "Email me" pill.
    On a phone the anchors are hidden. It is a band, so the header and the hero share one grid. {% endcomment %}
 <a href="#main" class="skip-link">{{ shared.skip }}</a>
 <header class="site-header band">
@@ -10,7 +11,7 @@
     </a>{% endif %}
     <nav class="site-nav-wrap" aria-label="{{ ui.nav }}">
       {% if header_nav %}<ul class="site-nav" role="list">
-        {% for target, text in header_nav %}<li><a href="{{ target.href }}" class="site-nav-link">{{ text }}</a></li>{% endfor %}
+        {% for target, text in header_nav %}<li><a href="{{ target.href }}" class="site-nav-link"{% if request.path == target.href %} aria-current="page"{% endif %}>{{ text }}</a></li>{% endfor %}
       </ul>{% endif %}
       {% include "components/action.html" with target=links.email text=shared.email_me kind="btn btn-amber btn-compact" %}
     </nav>

@@ -25,7 +25,9 @@ Direction C (ADR-0010), V.7 item 3. In this item `profile.headline` takes the te
 - Monogram: "AW" [ui] — decorative, `aria-hidden="true"`; the name beside it is the link text.
 - Name link (to the top of Home): "Antony Wilms" [profile.name]
 - Navigation, anchors on Home (ADR-0010 page map): "Work" → `#work` · "Experience" →
-  `#experience` · "Skills" → `#skills` [ui]
+  `#experience` · "Skills" → `#skills` [ui], then the pages: "Résumé" → `/resume/` [ui]
+  (Antony, 2026-11-30; item 7b). Like the anchors, it shows from 37.5rem: on a phone the header
+  keeps only the monogram, the name and "Email me" (ADR-0010).
   - Each link renders only when its section is on the page. In item 3 only "Work" has a section;
     "Experience" arrives in item 4 and "Skills" in item 5.
   - "About", "Résumé" and "Contact" leave the header: ADR-0010 absorbs About and Contact into
@@ -403,8 +405,10 @@ Home (D11, ADR-0010).
   - Clock hours, not "weekday evenings and Saturday mornings in Brazil" (the reference): D11 asks
     for the hours a client can plan around.
 - Actions: "Email me" → `mailto:{contact_email}` (dashed, with "(not available yet)" for screen
-  readers, until the address exists) · "LinkedIn" → `{linkedin_url}` · "Résumé PDF"
-  → `/resume.pdf` (dashed until item 7) [ui]
+  readers, until the address exists) · "LinkedIn" → `{linkedin_url}` · "Résumé" → `/resume/`
+  · "Résumé PDF" → `/resume.pdf` (dashed until item 7) [ui]
+  - "Résumé" (item 7b, Codex review): on a phone the header's links are hidden (ADR-0010), so
+    Contact is the way to the HTML résumé there.
   - "Résumé PDF", the reference's shorter label (Antony, 2026-11-25), so the three pills fit on a
     phone; it replaces "Download my résumé (PDF)" in the shared copy.
   - "Book a call" leaves Home (Antony, 2026-11-24); the booking setting stays for later.

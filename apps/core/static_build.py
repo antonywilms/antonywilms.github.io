@@ -30,7 +30,7 @@ from django.utils.csp import build_policy
 from django.utils.functional import empty
 
 # Routes that are published, by URL name. Their paths come from ``reverse()``.
-PUBLISHED_ROUTE_NAMES: tuple[str, ...] = ("home",)
+PUBLISHED_ROUTE_NAMES: tuple[str, ...] = ("home", "resume")
 # Routes that exist for the running server only and never reach the published site.
 EXCLUDED_ROUTE_NAMES: frozenset[str] = frozenset({"healthz"})
 # The admin is excluded by namespace, so a different ADMIN_URL prefix still passes.

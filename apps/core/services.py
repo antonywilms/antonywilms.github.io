@@ -63,6 +63,9 @@ HEADER_NAV: tuple[tuple[str, str], ...] = (
     ("experience", "nav_experience"),
     ("skills", "nav_skills"),
 )
+# The header's links to other pages, after the anchors: (destination, shared copy key). One
+# appears only once its page exists (Antony, 2026-11-30: "Résumé" beside the anchors, item 7b).
+HEADER_PAGES: tuple[tuple[str, str], ...] = (("resume", "nav_resume"),)
 # The ids of the sections templates/core/home.html can render; home_sections says which of them
 # a given Home draws, so the header never links to one that is not there.
 HOME_SECTIONS: frozenset[str] = frozenset({"work", "experience", "skills", "contact"})
@@ -114,11 +117,13 @@ def header_nav(
     shared: Mapping[str, Rendered],
     sections: frozenset[str] = HOME_SECTIONS,
 ) -> list[tuple[Destination, Rendered]]:
-    """The header's section links whose section Home draws and whose word may be shown."""
+    """The header's section links whose section Home draws and whose word may be shown, then
+    the links to other pages that exist."""
+    anchors = [(name, key) for name, key in HEADER_NAV if name in sections]
     return [
         (links[name], shared[key])
-        for name, key in HEADER_NAV
-        if name in sections and key in shared and links[name].href
+        for name, key in (*anchors, *HEADER_PAGES)
+        if key in shared and links[name].href
     ]
 
 
@@ -344,3 +349,128 @@ def hero_stats(c: Mapping[str, Rendered]) -> list[tuple[Rendered, Rendered]]:
         for cell in cells
         if f"stat_{cell}_value" in c and f"stat_{cell}_label" in c
     ]
+
+
+# --------------------------------------------------------------------------- résumé (7b)
+
+# The résumé's contact links, in order: (destination, copy key). One whose destination does not
+# exist yet is left out: a résumé holds no dashed placeholder (docs/copy/resume.md, header).
+RESUME_CONTACTS: tuple[tuple[str, str], ...] = (
+    ("email", "contact_email"),
+    ("github", "contact_github"),
+    ("linkedin", "contact_linkedin"),
+)
+# The projects after QuizLive and the roles, in order, by copy prefix.
+RESUME_PROJECTS: tuple[str, ...] = ("portfolio", "cs50")
+RESUME_ROLES: tuple[str, ...] = ("electrolux", "volvo", "x1")
+MAX_LINES = 8
+
+
+@dataclass(frozen=True)
+class ResumeLink:
+    text: Rendered
+    href: str
+
+
+@dataclass(frozen=True)
+class ResumeEntry:
+    """A project or a role: its name, its lines, and for a project its status, stack and link."""
+
+    name: Rendered
+    lines: tuple[Rendered, ...]
+    status: Rendered | None = None
+    stack: tuple[str, ...] = ()
+    link: ResumeLink | None = None
+
+
+@dataclass(frozen=True)
+class ResumeLine:
+    """An education line and, for a certificate, the link to it."""
+
+    line: Rendered
+    proof: Rendered | None = None
+
+
+def numbered(c: Mapping[str, Rendered], prefix: str) -> list[Rendered]:
+    """``<prefix>_1`` onwards, in order; a line whose facts may not be shown is already gone."""
+    return [c[key] for n in range(1, MAX_LINES + 1) if (key := f"{prefix}_{n}") in c]
+
+
+def _entry(c: Mapping[str, Rendered], prefix: str) -> ResumeEntry | None:
+    """A named entry with at least one line that may be shown, or None."""
+    lines = numbered(c, prefix)
+    if f"{prefix}_name" not in c or not lines:
+        return None
+    return ResumeEntry(name=c[f"{prefix}_name"], lines=tuple(lines))
+
+
+def resume_context(book: FactBook, copy: CopyBook, *, show_drafts: bool) -> dict[str, Any]:
+    """The résumé (docs/copy/resume.md): every statement is a fact rendered word for word, so a
+    section is the lines whose facts may be shown, and a section with none is not drawn."""
+    render = renderer(book, copy, show_drafts=show_drafts)
+    c = render.group(copy, "resume")
+    links = destinations(book, show_drafts=show_drafts)
+    projects = {p.slug: p for p in book.visible_projects(show_drafts=show_drafts)}
+    contacts = [
+        ResumeLink(c[key], href)
+        for name, key in RESUME_CONTACTS
+        if key in c and (href := links[name].href)
+    ]
+    work: list[ResumeEntry] = []
+    nutriapp = _entry(c, "nutriapp") if "nutriapp" in projects else None
+    if nutriapp is not None and nutri_ready(book, copy, show_drafts=show_drafts):
+        work.append(
+            ResumeEntry(
+                name=nutriapp.name,
+                lines=nutriapp.lines,
+                status=c.get("nutriapp_status"),
+                stack=projects["nutriapp"].stack if "stack" in c else (),
+            )
+        )
+    quizlive = _entry(c, "quizlive") if "quizlive" in projects else None
+    if quizlive is not None:
+        case_study = links["case_quizlive"].href
+        work.append(
+            ResumeEntry(
+                name=quizlive.name,
+                lines=quizlive.lines,
+                status=c.get("quizlive_status"),
+                stack=projects["quizlive"].stack if "stack" in c else (),
+                link=(
+                    ResumeLink(c["case_study"], case_study)
+                    if case_study and "case_study" in c
+                    else None
+                ),
+            )
+        )
+    work += [entry for prefix in RESUME_PROJECTS if (entry := _entry(c, prefix))]
+    roles = [entry for prefix in RESUME_ROLES if (entry := _entry(c, prefix))]
+    education = [
+        ResumeLine(line=c[f"education_{n}"], proof=c.get(f"education_{n}_proof"))
+        for n in range(1, MAX_LINES + 1)
+        if f"education_{n}" in c
+    ]
+    skills, languages = numbered(c, "skill"), numbered(c, "language")
+    pdf = links["resume_pdf"].href
+    shown = {
+        "availability": "availability" in c,
+        "skills": bool(skills),
+        "projects": bool(work),
+        "experience": bool(roles),
+        "education": bool(education),
+        "languages": bool(languages),
+    }
+    return {
+        "c": c,
+        "contacts": contacts,
+        "pdf": ResumeLink(c["download_pdf"], pdf) if pdf and "download_pdf" in c else None,
+        "skills": skills,
+        "work": work,
+        "roles": roles,
+        "education": education,
+        "languages": languages,
+        # A section is drawn with its heading and at least one line.
+        "resume_sections": {
+            name for name, has_lines in shown.items() if has_lines and f"{name}_h2" in c
+        },
+    }

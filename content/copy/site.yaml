@@ -13,6 +13,7 @@ shared:
   nav_work: Work
   nav_experience: Experience
   nav_skills: Skills
+  nav_resume: Résumé
   email_me: Email me
   how_built: How this site is built
   resume_pdf: Résumé PDF

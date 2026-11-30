@@ -1,0 +1,9 @@
+{% comment %} One résumé entry (a project or a role): its name, an optional status pill, its lines,
+   the stack as chips and one link. Parameter: entry (services.ResumeEntry). {% endcomment %}<div class="resume-entry">
+  <h3 class="resume-h3">{{ entry.name }}{% if entry.status %} <span class="pill">{{ entry.status }}</span>{% endif %}</h3>
+  <ul class="resume-lines" role="list">
+    {% for line in entry.lines %}<li>{{ line }}</li>{% endfor %}
+  </ul>
+  {% if entry.stack %}<p class="resume-stack"><span>{{ c.stack }}</span> {% for tech in entry.stack %}<span class="chip">{{ tech }}</span>{% if not forloop.last %} {% endif %}{% endfor %}</p>{% endif %}
+  {% if entry.link %}<p><a href="{{ entry.link.href }}" class="link">{{ entry.link.text }}</a></p>{% endif %}
+</div>
