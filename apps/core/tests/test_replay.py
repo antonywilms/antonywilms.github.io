@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import re
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
@@ -94,8 +95,11 @@ def test_replay_states_end_in_the_rendered_state(real: Any) -> None:
     replay, labels = real
     last = engine.replay_states(replay, labels, finished="Done.")[-1]
     final = engine.final_state(replay, labels)
-    for key in ("label", "question", "count", "share", "options", "caption", "rows", "player"):
+    for key in ("label", "question", "count", "share", "caption", "rows", "player"):
         assert final[key] == last[key], key
+    # The template's options also carry each tile's versions (item 7a); the rest is the state.
+    shown = [{k: v for k, v in o.items() if not k.endswith("_layers")} for o in final["options"]]
+    assert shown == last["options"]
     assert final["timer"] == f"0{NBSP}s"
     assert final["phone_name"] == "Alex\u2019s phone"
     # The script writes the timer from labels.seconds: the states carry no timer text.
@@ -137,3 +141,88 @@ def test_the_script_writes_no_words_of_its_own() -> None:
         assert f'"{word}' not in code, word
     assert 'setAttribute("style"' not in code
     assert ".innerHTML" not in code
+
+
+# --- the room each block keeps (item 7a) ----------------------------------------------------
+
+
+def test_every_version_a_block_shows_has_an_invisible_copy(real: Any) -> None:
+    """CSS sizes each changing block to its largest version only if every version is there."""
+    replay, labels = real
+    states = engine.replay_states(replay, labels, finished="Done.")
+    layers = engine.final_state(replay, labels)["layers"]
+    for state in states:
+        assert state["question"] in layers["questions"]
+        assert state["caption"] in layers["captions"]
+        assert state["player"] in layers["results"]
+        for i, option in enumerate(state["options"]):
+            assert {"text": option["text"], "correct": option["correct"]} in layers["host"][i]
+            phone = {"text": option["text"], "correct": option["correct"], "mine": option["mine"]}
+            assert phone in layers["phone"][i]
+
+
+class _Copies(HTMLParser):
+    """Each element inside a layer copy: whether a hidden ancestor covers it, and its hooks."""
+
+    VOID = frozenset({"br", "img", "input", "meta", "link", "hr", "source", "wbr"})
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.stack: list[tuple[bool, bool]] = []  # (inside a copy, hidden from readers)
+        self.copies = 0
+        self.nutri_copies = 0
+        self.in_nutri = 0  # depth inside the nutriapp stage, 0 outside it
+        self.exposed: list[str] = []
+        self.hooks: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        names = dict(attrs)
+        inside, hidden = self.stack[-1] if self.stack else (False, False)
+        hidden = hidden or names.get("aria-hidden") == "true"
+        if names.get("data-replay") == "nutri":
+            self.in_nutri = 1
+        elif self.in_nutri and tag not in self.VOID:
+            self.in_nutri += 1
+        if "layer-copy" in (names.get("class") or "").split():
+            self.copies += 1
+            self.nutri_copies += bool(self.in_nutri)
+            inside = True
+            if not hidden:
+                self.exposed.append(tag)
+        if inside and any(key in names for key in ("data-ql", "data-nu")):
+            self.hooks.append(tag)
+        if tag not in self.VOID:
+            self.stack.append((inside, hidden))
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag not in self.VOID and self.stack:
+            self.stack.pop()
+        if self.in_nutri and tag not in self.VOID:
+            self.in_nutri -= 1
+
+
+def test_the_copies_are_hidden_from_readers_and_from_the_script(
+    client: Client, settings: Any
+) -> None:
+    """A copy is hidden from screen readers (itself or by an ancestor) and holds no hook the
+    script writes to, so only the live layer ever changes and is read. Checked in the preview,
+    where both replays are drawn (round 2, TEST-3: nutriapp's clock, pill and totals too)."""
+    settings.FACTS_SHOW_DRAFTS = True
+    page = client.get("/").content.decode()
+    assert 'data-replay="quiz"' in page
+    assert 'data-replay="nutri"' in page
+    parser = _Copies()
+    parser.feed(page)
+    assert parser.copies > 20
+    assert parser.nutri_copies >= 8  # the clock's shapes, the two pills, the four totals
+    assert parser.exposed == []
+    assert parser.hooks == []
+
+
+def test_the_replay_no_longer_measures_states_to_reserve_room() -> None:
+    """Item 7a: the room is CSS's (the copies); measuring every state at start, on font load
+    and on resize cost 0.8 s of blocking time (TBT). The leaderboard still reads two row
+    offsets, on purpose, only to animate a change of rank."""
+    script = (ROOT / "static" / "js" / "replay.js").read_text(encoding="utf-8")
+    for measure in ("getBoundingClientRect", "minHeight", "minWidth", "ResizeObserver"):
+        assert measure not in script, measure

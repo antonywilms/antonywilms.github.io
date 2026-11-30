@@ -12,11 +12,10 @@
 //   Pause or Step.
 // - Pause / Play and Step forward are real buttons, created here (so none exists without the
 //   script), in the "Replay" bar, which stays on screen while the stage scrolls past.
-// - Every state takes the same room: each block that changes keeps the height of its tallest
-//   state, so the page barely moves while the replay plays. The reserve is set before the
-//   first paint (a link can jump straight to a stage, so it cannot wait for the stage to come
-//   near), again only if the fonts were not in yet, and when the stage's width changes. Each
-//   renderer measures only what can differ in size, so it stays a short task.
+// - Every state takes the same room, with no measuring here: each block that changes holds,
+//   in one grid cell, invisible copies of every version it can show (the server writes them;
+//   `.layers` in layout.css), so CSS sizes it to the largest at any width and with any font.
+//   This script only writes the live layer.
 // - Reduced motion: never plays by itself; shows the final state; Step forward advances.
 // - A polite live region announces what the data marks (the reveal, the end) while playing,
 //   and the narration of each step when the reader steps, the end and a return to the start
@@ -56,7 +55,6 @@
       playerTiles: [...root.querySelectorAll('[data-ql-options="player"] > li')],
       caption: one("caption"),
       rows: [...root.querySelectorAll("[data-ql-row]")],
-      result: one("result"),
       status: one("player-status"),
       gain: one("player-gain"),
       rank: one("player-rank"),
@@ -94,7 +92,7 @@
       setText(item.querySelector('[data-ql="option-text"]'), option.text);
       item.classList.toggle("is-correct", option.correct);
       item.classList.toggle("is-dim", option.dim);
-      setMarks(item, marks);
+      setMarks(item.querySelector('[data-ql="tile-live"]') ?? item, marks);
     };
 
     // Rows keep their place in the table; a player who changes rank slides from the old row
@@ -103,7 +101,7 @@
     // from a script is CSSOM, which the CSP's style-src allows.
     const renderRows = (snap, animate) => {
       const before = el.rows.map((row) => row.querySelector('[data-ql="name"]').textContent);
-      // Read only to animate: a read here lays the page out, once per state in reserve().
+      // Read only to animate: a read here lays the page out.
       const height =
         animate && el.rows.length > 1 ? el.rows[1].offsetTop - el.rows[0].offsetTop : 0;
       const moved = [];
@@ -171,39 +169,7 @@
       setText(el.points, snap.player.points);
     };
 
-    // The blocks whose height changes from state to state (a longer question, a mark on a
-    // tile, the phone's status line). Each one is measured in every state and keeps the
-    // height of its tallest, as a min-height (CSSOM, like the rows).
-    const sized = [
-      ...el.questions,
-      ...el.hostTiles,
-      ...el.playerTiles,
-      el.caption,
-      el.result,
-    ].filter(Boolean);
-    const reserve = (snaps) => {
-      sized.forEach((node) => {
-        node.style.minHeight = "";
-      });
-      const tallest = sized.map(() => 0);
-      // Many states differ only in the timer or the count, which keep their size: a state is
-      // drawn and measured only when what the measured blocks show is new.
-      const seen = new Set();
-      snaps.forEach((snap) => {
-        const shown = JSON.stringify([snap.question, snap.options, snap.caption, snap.player]);
-        if (seen.has(shown)) return;
-        seen.add(shown);
-        render(snap, false);
-        sized.forEach((node, i) => {
-          tallest[i] = Math.max(tallest[i], node.getBoundingClientRect().height);
-        });
-      });
-      sized.forEach((node, i) => {
-        node.style.minHeight = `${Math.ceil(tallest[i])}px`;
-      });
-    };
-
-    return { render, reserve, clock: renderClock };
+    return { render, clock: renderClock };
   };
 
   // The second replay (item 6b) reveals one element per moment, with a running clock, a status
@@ -254,50 +220,7 @@
       setText(el.rec, label.replace("{time}", mmss(seconds)));
     };
 
-    // The texts that change keep the room of their longest state (as the quiz does). Only
-    // these texts change size, and their digits are tabular, so each distinct shape of text
-    // ("REC 00:00", "000 g") is measured once, every text in the same pass: a few layouts,
-    // not one per state.
-    const TOTALS = ["energy", "protein", "carbs", "fat"];
-    const sized = [el.rec, el.status, ...TOTALS.map((key) => el[key])].filter(Boolean);
-    const reserve = (snaps) => {
-      const shapes = new Map(sized.map((node) => [node, new Map()]));
-      const add = (node, text, approved = false) => {
-        shapes.get(node)?.set(text.replace(/\d/g, "0"), [text, approved]);
-      };
-      snaps.forEach((snap) => {
-        add(el.rec, labels.rec.replace("{time}", mmss(snap.rec)));
-        add(el.rec, labels.recorded.replace("{time}", mmss(snap.rec)));
-        add(el.status, snap.approved ? labels.approved : labels.approve, snap.approved);
-        TOTALS.forEach((key) => add(el[key], snap.totals[key]));
-      });
-      const texts = sized.map((node) => [...shapes.get(node).values()]);
-      const widest = sized.map(() => [0, 0]);
-      sized.forEach((node) => {
-        node.style.minWidth = "";
-        node.style.minHeight = "";
-      });
-      const rounds = Math.max(...texts.map((list) => list.length));
-      for (let k = 0; k < rounds; k += 1) {
-        sized.forEach((node, i) => {
-          const [text, approved] = texts[i][k] ?? [];
-          if (text === undefined) return;
-          setText(node, text);
-          if (node === el.status) node.classList.toggle("is-approved", approved);
-        });
-        sized.forEach((node, i) => {
-          if (!texts[i][k]) return;
-          const box = node.getBoundingClientRect();
-          widest[i] = [Math.max(widest[i][0], box.width), Math.max(widest[i][1], box.height)];
-        });
-      }
-      sized.forEach((node, i) => {
-        node.style.minWidth = `${Math.ceil(widest[i][0])}px`;
-        node.style.minHeight = `${Math.ceil(widest[i][1])}px`;
-      });
-    };
-
-    return { render, reserve, clock: renderClock };
+    return { render, clock: renderClock };
   };
 
   const RENDERERS = { quiz: quizRenderer, nutri: nutriRenderer };
@@ -363,10 +286,6 @@
       screens.clock?.(snaps[index], clock);
     };
 
-    const fit = () => {
-      screens.reserve?.(snaps);
-      show(false);
-    };
 
     const setToggle = () => {
       toggle.textContent = playing ? labels.pause : labels.play;
@@ -470,17 +389,7 @@
     });
 
     setToggle();
-    fit();
-    // Measured again once the fonts are in, unless they already were.
-    if (document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(fit);
-    if ("ResizeObserver" in window) {
-      let width = root.clientWidth;
-      new ResizeObserver(() => {
-        if (root.clientWidth === width) return;
-        width = root.clientWidth;
-        fit();
-      }).observe(root);
-    }
+    show(false);
     if ("IntersectionObserver" in window) {
       new IntersectionObserver((seen) => {
         inView = seen[seen.length - 1].isIntersecting;

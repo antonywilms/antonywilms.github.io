@@ -1409,6 +1409,29 @@
     white-space: nowrap;
   }
 
+  /*
+   * A block that changes during a replay keeps the size of its largest version: the live layer
+   * and an invisible copy of each version the server lists share one grid cell, so CSS sizes
+   * the block before any script runs, at any width and with any font (item 7a). The copies are
+   * hidden and aria-hidden: never seen or read.
+   */
+  .layers {
+    display: grid;
+  }
+
+  .layers-inline {
+    display: inline-grid;
+  }
+
+  .layers > *,
+  .layers-inline > * {
+    grid-area: 1 / 1;
+  }
+
+  .layer-copy {
+    visibility: hidden;
+  }
+
   .quiz-question {
     border-radius: var(--radius-tile);
     background: var(--color-inset);
@@ -1546,6 +1569,20 @@
     border-color: var(--color-line);
     background: var(--color-surface);
     color: var(--color-muted);
+  }
+
+  /* The tile's words and marks, beside the letter; the marks wrap under the words, and the
+     whole body under the letter when its longest word does not fit beside it. */
+  .quiz-tile-body {
+    flex: 1 1 0;
+    min-width: min-content;
+  }
+
+  .quiz-tile-layer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
   }
 
   .quiz-letter {
@@ -1700,19 +1737,27 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .quiz-tiles-phone .quiz-tile.is-mine {
-    border-color: var(--color-ink);
+  /* The edge keeps its width in every state (only its colour marks the answer), so marking
+     the answer moves nothing: the copies in the tile reserve the words, not the edge. */
+  .quiz-tiles-phone .quiz-tile {
     border-width: 2px;
   }
 
+  .quiz-tiles-phone .quiz-tile.is-mine {
+    border-color: var(--color-ink);
+  }
+
   .quiz-result {
-    display: grid;
-    gap: calc(var(--spacing) * 1);
     border-radius: var(--radius-tile);
     background: var(--color-surface);
     padding: calc(var(--spacing) * 3);
     font-size: var(--text-sm);
     line-height: var(--text-sm--line-height);
+  }
+
+  .quiz-result-layer {
+    display: grid;
+    gap: calc(var(--spacing) * 1);
   }
 
   .quiz-result .outcome {
@@ -2005,6 +2050,10 @@
     padding: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
   }
 
+  .nu-totals .layers-inline > * {
+    justify-self: end;
+  }
+
   .nu-totals dd {
     text-align: end;
     white-space: nowrap;
@@ -2150,7 +2199,11 @@
   }
 
   @media (forced-colors: active) {
-    .quiz-tile,
+    /* Tiles: one width in every state, the colour marks the answer (as above). */
+    .quiz-tile {
+      border: 3px solid CanvasText;
+    }
+
     .quiz-host,
     .quiz-result,
     .nu-consult,
@@ -2163,7 +2216,7 @@
 
     .quiz-tile.is-correct,
     .quiz-tiles-phone .quiz-tile.is-mine {
-      border: 3px solid Highlight;
+      border-color: Highlight;
     }
   }
   }

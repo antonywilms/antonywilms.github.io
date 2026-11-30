@@ -14,7 +14,7 @@ shows the player's result, rank and points.
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
@@ -191,14 +191,52 @@ def final_state(
 ) -> dict[str, Any]:
     """The last state, shaped for the template: the PIN, the timer as text and the phone's
     name (the script writes the timer itself, from ``labels.seconds``)."""
-    last = replay_states(replay, labels, finished=finished)[-1]
+    states = replay_states(replay, labels, finished=finished)
+    last = states[-1]
     pin_key, _, pin_value = replay["pin"].partition(" ")
+    layers = quiz_layers(states)
     return {
         **last,
+        "options": [
+            {**option, "host_layers": layers["host"][i], "phone_layers": layers["phone"][i]}
+            for i, option in enumerate(last["options"])
+        ],
+        "layers": layers,
         "pin_key": pin_key,
         "pin_value": pin_value,
         "timer": typeset_plain(_label(labels, "seconds", n=last["timer"])),
         "phone_name": typeset_plain(_label(labels, "player_screen", name=replay["player_view"])),
+    }
+
+
+def distinct(values: Iterable[Any]) -> list[Any]:
+    """Each value once, in order of first appearance (values may be dicts, so no set)."""
+    seen: list[Any] = []
+    for value in values:
+        if value not in seen:
+            seen.append(value)
+    return seen
+
+
+def quiz_layers(states: list[dict[str, Any]]) -> dict[str, Any]:
+    """Every version each changing block of the quiz shows across the replay. The template
+    stacks them in one grid cell, invisible, under the live one, so each block takes the size
+    of its largest version by CSS alone: no script measures anything (item 7a)."""
+    count = max(len(state["options"]) for state in states)
+
+    def tile(i: int, keys: tuple[str, ...]) -> list[Any]:
+        return distinct(
+            {key: state["options"][i][key] for key in keys}
+            for state in states
+            if i < len(state["options"])
+        )
+
+    return {
+        "questions": distinct(state["question"] for state in states),
+        "captions": distinct(state["caption"] for state in states),
+        "results": distinct(state["player"] for state in states),
+        "host": [tile(i, ("text", "correct")) for i in range(count)],
+        "phone": [tile(i, ("text", "correct", "mine")) for i in range(count)],
     }
 
 
@@ -266,6 +304,15 @@ def _totals(labels: Mapping[str, str], foods: list[Mapping[str, Any]]) -> dict[s
 def _tags(labels: Mapping[str, str], slot: Mapping[str, Any]) -> list[dict[str, str]]:
     """An appointment's attributes that hold, each one independent (nutriapp-agenda)."""
     return [{"key": key, "text": labels[key]} for key in FLAGS if slot[key]]
+
+
+def shapes(texts: Iterable[str]) -> list[str]:
+    """One text per shape: with tabular digits, "REC 12:40" and "REC 12:42" take the same room,
+    so only one of them needs an invisible copy."""
+    kept: dict[str, str] = {}
+    for text in texts:
+        kept.setdefault(re.sub(r"\d", "0", text), text)
+    return list(kept.values())
 
 
 def _quote(text: str) -> str:
@@ -356,7 +403,8 @@ def nutri_final(
 ) -> dict[str, Any]:
     """The last state, shaped for the template, with each element's step: everything shown,
     the draft approved, the recording stopped."""
-    last = nutri_states(nutri, labels, finished=finished)[-1]
+    states = nutri_states(nutri, labels, finished=finished)
+    last = states[-1]
     steps: dict[str, list[int]] = {}
     for step, (kind, _) in enumerate(_nutri_moments(nutri)):
         steps.setdefault(kind, []).append(step)
@@ -400,6 +448,16 @@ def nutri_final(
             {**slot, "tags": _tags(labels, slot), "step": steps["slot"][i]}
             for i, slot in enumerate(nutri["agenda"])
         ],
+        # The versions the clock and the totals take, stacked invisible under the live text.
+        "rec_layers": shapes(
+            typeset_plain(_label(labels, key, time=mmss(state["rec"])))
+            for state in states
+            for key in ("rec", "recorded")
+        ),
+        "status_layers": [typeset_plain(labels[key]) for key in ("approve", "approved")],
+        "total_layers": {
+            key: shapes(state["totals"][key] for state in states) for key in last["totals"]
+        },
         # The waveform's bars: drawing only (aria-hidden); their heights come from the CSS.
         "wave": range(16),
     }

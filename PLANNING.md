@@ -62,6 +62,9 @@ Plan, rules, strategy and research: [docs/visual-identity-plan.md](docs/visual-i
   - [x] Item 5 — Skills, contact and footer
   - [x] Item 6 — Selected work with the two replays: QuizLive first (part 1b's engine), nutriapp after the partner agrees (D7). 6a (#9) and 6b built; nutriapp's panel shows only in the local preview until every nutriapp fact is approved (D7)
   - [ ] Item 7 — Responsive QA at 360/390/768/1040/1440, axe, Lighthouse, `build_static` and the CSP `<meta>`; then `/resume` and the QuizLive case study
+    - [ ] 7a — QA of the published Home (`docs/qa/v7-item7a/`): done except the performance budget. Lighthouse performance on the Home is 90–100 (median 93, under 95), from the page's first layout; to profile on a real phone and on GitHub Pages
+    - [ ] 7b — `/resume`
+    - [ ] 7c — the QuizLive case study
 
 ## F3 — Core build
 

@@ -462,7 +462,11 @@ def test_not_found_page_is_usable_from_any_depth(env: BuildEnv) -> None:
     assert "<h1" in page
     assert 'href="#main"' in page
     assert 'id="main"' in page
-    assert re.search(r'<a href="/"[^>]*>Back to the home page</a>', page)
+    back = re.search(r"<a ([^>]*)>Back to the home page</a>", page)
+    assert back
+    assert 'href="/"' in back.group(1)
+    # Item 7a: a 48 px button, not a 22 px text link (touch targets of at least 44 px).
+    assert 'class="btn btn-primary"' in back.group(1)
 
 
 # --- links, resources and weight ----------------------------------------------------------

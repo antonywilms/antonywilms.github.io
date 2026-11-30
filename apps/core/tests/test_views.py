@@ -242,7 +242,7 @@ def test_the_replay_names_its_screens_and_the_phone_row(client: Client) -> None:
     assert '<div class="quiz-host" role="group" aria-label="Host screen">' in page
     assert f'<div class="quiz-phone" role="group" aria-label="Alex{RSQUO}s phone">' in page
     assert '<div class="quiz-phone-top" aria-hidden="true">' in page
-    assert '<p class="quiz-phone-question" data-ql="question" aria-hidden="true">' in page
+    assert '<p class="quiz-phone-question layers" aria-hidden="true">' in page
     pattern = (
         r'<span data-ql="name">(\w+)</span> <span class="quiz-me" data-ql="me"( hidden)?>'
         r"Phone</span>"
