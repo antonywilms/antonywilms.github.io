@@ -2,6 +2,10 @@ version: 2
 updates:
   - package-ecosystem: uv
     directory: /
+    # A new release waits a week before it is proposed: a compromised version is usually
+    # pulled within days (supply-chain hardening, zizmor dependabot-cooldown).
+    cooldown:
+      default-days: 7
     schedule:
       interval: weekly
     groups:
@@ -9,9 +13,19 @@ updates:
         patterns: ["*"]
   - package-ecosystem: npm
     directory: /
+    # A new release waits a week before it is proposed: a compromised version is usually
+    # pulled within days (supply-chain hardening, zizmor dependabot-cooldown).
+    cooldown:
+      default-days: 7
     schedule:
       interval: weekly
+  # Pinned by SHA with a version comment, which Dependabot updates; the local action's own
+  # pins live in its folder.
   - package-ecosystem: github-actions
-    directory: /
+    directories: [/, /.github/actions/build-site]
+    # A new release waits a week before it is proposed: a compromised version is usually
+    # pulled within days (supply-chain hardening, zizmor dependabot-cooldown).
+    cooldown:
+      default-days: 7
     schedule:
       interval: monthly

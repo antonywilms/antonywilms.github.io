@@ -49,6 +49,23 @@ uv run python scripts/check.py   # the CI quality gates: CSS build, prototypes c
 
 The secrets scan (gitleaks) runs in CI and in the pre-commit hook. `make check` is a shortcut for the same command where `make` is available.
 
+## Publishing
+
+`.github/workflows/pages.yml` publishes `build/` to GitHub Pages (ADR-0008). It runs the CI
+checks (it calls `ci.yml`), asks `scripts/pages_gate.py` whether this run may publish, builds
+with `build_static` (no provisional files) and deploys from `main` only. It is switched off
+until launch: the gate publishes only when the repository is public, the repository variable
+`PUBLISH_SITE` is `true`, and the run is a manual dispatch with `mode: publish` whose
+`approved_sha` is the commit `/release-check` approved. Pushes and the weekly schedule publish
+only once `PUBLISH_AUTO` is also `true`.
+
+A dispatch with `mode: dry-run` (the default) runs the same checks and build and uploads the
+site as the `site-dry-run` artifact, never deployed.
+
+At launch, in GitHub's settings: Pages → Source "GitHub Actions"; Environments →
+`github-pages` limited to the `main` branch; branch protection on `main`; then the variables.
+The full launch gate is in `PLANNING.md`.
+
 ## Project layout
 
 ```

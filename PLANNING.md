@@ -74,16 +74,24 @@ Plan, rules, strategy and research: [docs/visual-identity-plan.md](docs/visual-i
 - [ ] Apps: `work` (case studies), `engineering`; pages Home, Work, About, Résumé (HTML + PDF via WeasyPrint), Contact (rate-limited, bot-protected)
 - [ ] Keyboard navigation (the theme toggle and the ⌘K palette are not in v1: plan decisions D5 and D13)
 - [ ] Playwright (visual, accessibility with axe, interaction) and Lighthouse CI in the pipeline
-- [ ] Pin third-party GitHub Actions (`astral-sh/setup-uv`, `gitleaks/gitleaks-action`) to commit SHAs, bumped by Dependabot
+- [x] Pin every GitHub Action (first- and third-party) to a commit SHA with its version as a comment, bumped by Dependabot after a seven-day cooldown; a test enforces it (2026-12-01)
 - [x] Static build: `manage.py build_static` with tests (ADR-0008)
 - [ ] Employer logos on the career timeline (D17): Volvo Group and Electrolux Group
 - [x] History scan and rewrite, then the clean history pushed to the new repository `antonywilms.github.io` (Antony pushed on 2026-11-21; it stays private until the Pages item makes it public; the old `portfolio` repository stays private)
-- [ ] GitHub Actions: CI, `build_static` and publication to GitHub Pages from `main`; a weekly scheduled build
+- [x] GitHub Actions: CI, `build_static` and publication to GitHub Pages from `main`; a weekly scheduled build. `pages.yml` lands switched off behind `scripts/pages_gate.py`; it publishes only through the launch gate below (2026-12-01)
 - [ ] Home performance budget (from V.7 item 7a): Lighthouse mobile performance on the Home is 90–100 locally (median 93, under 95), from the page's first layout; profile it on GitHub Pages and on a real phone, then fix or record the cause
 - [x] Make `antonywilms/cs50-final-projects` public (evidence for approved facts) (Antony, 2026-12-01)
 - [ ] Update LinkedIn to match the site (Antony): job title and English level done (2026-12-01); Volvo teams in Sweden and Mexico to do. LinkedIn keeps only the latest title per employer, by choice
 - [ ] Known gaps from ADR-0006: fonts on Android without Arial (metric-matched fallback), and the replay's live region and scrollable log with a real screen reader
 - [ ] On the published site (`antonywilms.github.io`): 10-second test with 3 real people (a developer, a recruiter or hiring manager, a non-native English speaker) and Safari on a real iPhone and Mac; headline A, B or C decided from them (plan decision D2)
+- [ ] Launch gate (ADR-0008 amendment), in order:
+  - [ ] D7 settled with the nutriapp partner. Any material he keeps private is removed from the files **and** the history; because GitHub keeps pull-request diffs (`refs/pull/*`, PR #11 holds the nutriapp panel), that means a fresh public repository with a clean history (this one renamed and kept private) or a purge by GitHub Support
+  - [ ] Before the visibility changes: a full-history gitleaks scan; branches, tags, open and closed PRs, their diffs and comments, Actions logs and artifacts (including dry runs) reviewed
+  - [ ] Confirm all five logo files are marked `official` in `static/img/logos/README.md` (PR #19) and that `build_static` without `--allow-provisional` passes; `SITE_LINKS` (email, booking, GitHub, repository) set
+  - [ ] `/release-check` passes; note the approved commit SHA
+  - [ ] Repository public; Pages source "GitHub Actions"; `github-pages` environment limited to `main`; branch protection on `main`; variable `PUBLISH_SITE=true`
+  - [ ] Dispatch `Pages` with `mode: publish` and `approved_sha` = the approved SHA; then check the served site (no-JS navigation, contact links, CSP meta, `404.html`, budget, the PDF)
+  - [ ] Decide `PUBLISH_AUTO` (pushes and the weekly build publish on their own) and record how each later revision meets the release gate
 - [ ] `/release-check` → Launch v1
 
 ## F4 — Demos and signature features
