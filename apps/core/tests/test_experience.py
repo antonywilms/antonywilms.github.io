@@ -258,7 +258,7 @@ def test_a_draft_exchange_takes_its_logo_out_of_the_school_card() -> None:
     section = html[start : html.index("</section>", start)]
     assert "bme.png" not in section
     assert "logo-tile-rule" not in section
-    assert "ufpr.png" in section  # the degree stays
+    assert "ufpr.webp" in section  # the degree stays
 
 
 def test_the_software_card_dates_the_coding_not_the_title(client: Client) -> None:

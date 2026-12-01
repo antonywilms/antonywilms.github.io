@@ -116,25 +116,25 @@
   <ul class="exp-cards" role="list">
     {% if c.card_electrolux_role %}
     <li class="card exp-card">
-      <span class="logo-tile"><img src="{% static 'img/logos/electrolux-group.png' %}" width="480" height="132" alt="{{ c.alt_electrolux.plain }}" loading="lazy" decoding="async"></span>
+      <span class="logo-tile"><img src="{% static 'img/logos/electrolux-group.svg' %}" width="749" height="206" alt="{{ c.alt_electrolux.plain }}" loading="lazy" decoding="async"></span>
       {% include "core/exp-card-text.html" with when=c.card_electrolux_when role=c.card_electrolux_role org=c.card_electrolux_org body=c.card_electrolux_body %}
     </li>
     {% endif %}
     {% if c.card_volvo_role %}
     <li class="card exp-card">
-      <span class="logo-tile"><img src="{% static 'img/logos/volvo.svg' %}" width="612" height="86" alt="{{ c.alt_volvo.plain }}" loading="lazy" decoding="async"></span>
+      <span class="logo-tile"><img src="{% static 'img/logos/volvo.svg' %}" width="97" height="8" alt="{{ c.alt_volvo.plain }}" loading="lazy" decoding="async"></span>
       {% include "core/exp-card-text.html" with when=c.card_volvo_when role=c.card_volvo_role org=c.card_volvo_org body=c.card_volvo_body more=c.card_volvo_x1 %}
     </li>
     {% endif %}
     {% if c.card_school_role %}
     <li class="card exp-card">
-      <span class="logo-tile"><img src="{% static 'img/logos/ufpr.png' %}" width="533" height="348" alt="{{ c.alt_ufpr.plain }}" loading="lazy" decoding="async">{% if c.alt_bme %}<span class="logo-tile-rule" aria-hidden="true"></span><img src="{% static 'img/logos/bme.png' %}" width="480" height="128" alt="{{ c.alt_bme.plain }}" loading="lazy" decoding="async">{% endif %}</span>
+      <span class="logo-tile"><img src="{% static 'img/logos/ufpr.webp' %}" width="640" height="419" alt="{{ c.alt_ufpr.plain }}" loading="lazy" decoding="async">{% if c.alt_bme %}<span class="logo-tile-rule" aria-hidden="true"></span><img src="{% static 'img/logos/bme.png' %}" width="967" height="210" alt="{{ c.alt_bme.plain }}" loading="lazy" decoding="async">{% endif %}</span>
       {% include "core/exp-card-text.html" with when=c.card_school_when role=c.card_school_role org=c.card_school_org body=c.card_school_body %}
     </li>
     {% endif %}
     {% if c.card_mba_role %}
     <li class="card card-focus exp-card">
-      <span class="logo-tile"><img src="{% static 'img/logos/fgv.png' %}" width="846" height="152" alt="{{ c.alt_fgv.plain }}" loading="lazy" decoding="async"></span>
+      <span class="logo-tile"><img src="{% static 'img/logos/fgv.svg' %}" width="249" height="44" alt="{{ c.alt_fgv.plain }}" loading="lazy" decoding="async"></span>
       {% include "core/exp-card-text.html" with when=c.card_mba_when role=c.card_mba_role org=c.card_mba_org body=c.card_mba_body %}
       {% if mba_chips %}<ul class="stack exp-chips" role="list">{% for chip in mba_chips %}<li class="chip chip-on-navy">{{ chip }}</li>{% endfor %}</ul>{% endif %}
     </li>
