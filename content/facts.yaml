@@ -234,7 +234,7 @@ facts:
       CS50 final projects: a car marketplace in Flask (CS50x), a Python
       command-line tool with tests and PDF export (CS50P), and a Django
       chatbot on the OpenAI API (CS50W).
-    evidence: {type: repo, ref: "https://github.com/antonywilms/cs50-final-projects (public at launch; folders cs50x-carstore, cs50p-motorcycle-service-list, cs50w-ai-chat)"}
+    evidence: {type: repo, ref: "https://github.com/antonywilms/cs50-final-projects (public since 2026-12-01; folders cs50x-carstore, cs50p-motorcycle-service-list, cs50w-ai-chat)"}
     public: true
     status: approved
 
