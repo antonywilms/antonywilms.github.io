@@ -1,0 +1,49 @@
+{% comment %} Figure 1 of the QuizLive case study (docs/copy/work-quizlive.md, section 4; item 7c, D4).
+   The drawing holds only the five numbers and the connections; the parts' words are the HTML list
+   beside it, so they reflow and stay legible at any width and zoom. The drawing has its own name
+   and description (title, desc, aria-labelledby, aria-describedby). Colours come from the tokens
+   through the arch-* classes in layout.css; no script.
+   Context: c (work_quizlive copy), parts (services.arch_parts). {% endcomment %}
+<figure class="arch">
+  <div class="arch-layout">
+    <svg class="arch-svg" viewBox="0 0 400 220" role="img" aria-labelledby="arch-name" aria-describedby="arch-desc" focusable="false">
+      <title id="arch-name">{{ c.arch_name.plain }}</title>
+      <desc id="arch-desc">{{ c.arch_alt.plain }}</desc>
+      <defs>
+        <marker id="arch-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path class="arch-arrowhead" d="M0 0 L10 5 L0 10 Z"/>
+        </marker>
+      </defs>
+      {# 3: WebSockets, both ways between the browsers and the server #}
+      <path class="arch-wire" d="M136 58 C176 58 182 96 212 100" marker-start="url(#arch-arrow)" marker-end="url(#arch-arrow)"/>
+      <path class="arch-wire" d="M130 162 C176 162 182 134 212 130" marker-start="url(#arch-arrow)" marker-end="url(#arch-arrow)"/>
+      {# the server and the database #}
+      <path class="arch-wire" d="M284 116 H318" marker-start="url(#arch-arrow)" marker-end="url(#arch-arrow)"/>
+      {# 1: the host's laptop #}
+      <rect class="arch-node" x="28" y="26" width="100" height="62" rx="6"/>
+      <rect class="arch-fill" x="38" y="36" width="80" height="42" rx="2"/>
+      <path class="arch-node" d="M16 94 H140 L132 104 H24 Z"/>
+      {# 2: the players' phones #}
+      <rect class="arch-node" x="30" y="134" width="26" height="52" rx="6"/>
+      <rect class="arch-node" x="64" y="134" width="26" height="52" rx="6"/>
+      <rect class="arch-node" x="98" y="134" width="26" height="52" rx="6"/>
+      {# 4: the server #}
+      <rect class="arch-node" x="214" y="70" width="64" height="92" rx="8"/>
+      <path class="arch-rule" d="M226 100 H266 M226 130 H266"/>
+      {# 5: the database #}
+      <path class="arch-node" d="M322 88 V146 A26 8 0 0 0 374 146 V88"/>
+      <ellipse class="arch-node" cx="348" cy="88" rx="26" ry="8"/>
+      <path class="arch-rule" d="M322 108 A26 8 0 0 0 374 108 M322 127 A26 8 0 0 0 374 127"/>
+      {# the numbers, as the list beside numbers the parts #}
+      <g class="arch-badge"><circle cx="28" cy="26" r="12"/><text x="28" y="26">1</text></g>
+      <g class="arch-badge"><circle cx="30" cy="134" r="12"/><text x="30" y="134">2</text></g>
+      <g class="arch-badge"><circle cx="176" cy="114" r="12"/><text x="176" y="114">3</text></g>
+      <g class="arch-badge"><circle cx="214" cy="70" r="12"/><text x="214" y="70">4</text></g>
+      <g class="arch-badge"><circle cx="374" cy="74" r="12"/><text x="374" y="74">5</text></g>
+    </svg>
+    <ol class="arch-parts" role="list">
+      {% for part in parts %}<li><span class="marker" aria-hidden="true">{{ part.number }}</span><p><b>{{ part.lead }}</b> {{ part.tail }}</p></li>{% endfor %}
+    </ol>
+  </div>
+  <figcaption class="arch-caption">{{ c.arch_caption }}</figcaption>
+</figure>

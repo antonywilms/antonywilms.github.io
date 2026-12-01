@@ -1,24 +1,44 @@
-# QuizLive case study (`/work/quizlive`) — V.3 script, V.6 round 2
+# QuizLive case study (`/work/quizlive/`) — V.3 script, V.6 round 2, V.7 item 7c
 
 V.3 script for the QuizLive case study (plan section 7.3), revised in V.6 copy round 2
-(2026-11-18). Same conventions as `home.md`: fact ids in brackets, `[ui]` for interface text,
-"render verbatim" means the page reads the fact's text.
+(2026-11-18) and for the page's build in V.7 item 7c (2026-11-30). Same conventions as `home.md`:
+fact ids in brackets, `[ui]` for interface text, "render verbatim" means the page reads the fact's
+text. The copy is `content/copy/work-quizlive.yaml`; a test checks that every sentence there is
+quoted here word for word.
+
+Revisions in item 7c (Antony, 2026-11-30):
+
+- D2: "This site is server-rendered Django too" predates the static build (ADR-0008).
+- D3: "How this site is built" pointed to an About page that Home absorbed (ADR-0010); it now
+  links to this site's repository, and only when the repository is public.
+- D4: the architecture figure is the static drawing; the four-state interactive version is a
+  future item.
+- D6: the replay is Home's, with its numbered legend, as redesigned in V.7 item 6a; the "What the
+  server sent" log it replaced is gone.
+- Citations the copy layer can check: a project backs only its name and status
+  (`projects.quizlive` for a sentence about the project as a whole).
+- Review of item 7c (Antony, 2026-12-01): the "No React" decision is withdrawn. No approved fact
+  states what QuizLive's front end is built with, and the page does not need the claim. Each
+  decision's heading now cites the fact it sums up, so withdrawing that fact withdraws the
+  heading with it.
 
 ## Head
 
 - `<title>`: "QuizLive case study · Antony Wilms" [profile.name]
 - Meta description: "QuizLive is a real-time quiz app for sales-team training, rebuilt in 2026 on
-  Django Channels and WebSockets. In development." [quizlive-what, quizlive-rebuild,
-  projects.quizlive.status]
+  Django Channels and WebSockets." [quizlive-what, quizlive-rebuild], then the project's status,
+  verbatim, and a full stop [projects.quizlive.status] ("In development."), so the description
+  changes with the status.
 
 ## 0. Title and status line
 
-- Breadcrumb: "Work" → "QuizLive" [ui]
-- `<h1>`: "QuizLive" [projects.quizlive.name]
+- Breadcrumb: "Work" → "QuizLive" [ui]. "Work" goes to `/#work` when Home draws its Work section,
+  else to `/`.
+- `<h1>`: "QuizLive" [projects.quizlive.name, verbatim]
 - Subtitle: "A real-time quiz app for sales-team training." [quizlive-what]
-- Status line (first thing under the subtitle): "Status: in development. The first version (2023)
-  was a prototype built with a partner. It was never put into use." [projects.quizlive.status,
-  quizlive-origin]
+- Status line (first thing under the subtitle): "Status:" [ui], then the project's status, verbatim
+  [projects.quizlive.status], then "The first version (2023) was a prototype built with a partner.
+  It was never put into use." [quizlive-origin]
   - This is the one place the page says "in development" and "never put into use". "Limits and
     status" does not repeat them.
 
@@ -41,49 +61,42 @@ V.3 script for the QuizLive case study (plan section 7.3), revised in V.6 copy r
 ## 3. The replay
 
 - `<h2>`: "A game, step by step" [ui]
-- State label: "Simulated replay · synthetic players" [ui]
-- Two clients side by side, each with a visible label:
-  - "Host · laptop" — question, timer, number of answers, leaderboard [ui]
-  - "Player · Alex's phone" — the four options, then the result [ui]
-- Beside them, the log titled "What the server sent", in plain words (script in `home.md`,
-  section "Synthetic replay content"). [ui]
-- Log caption: "A simplified log of the messages in this replay." [ui]
-- Controls: "Pause replay" / "Play replay" / "Step forward" [ui]
-- No caption under the replay: the state label says it is simulated, and "Limits and status" says
-  what the replay is and is not, once.
-- Without JavaScript: the final state of all three panes renders on the server, with the full log.
+- Then Home's QuizLive legend and replay, the same partial with the same copy (`home.md`,
+  section 3, and "Synthetic replay content"): the stage caption, the "Replay" label, the numbered
+  legend (join by PIN, every screen in sync, the server owns the game) with its markers on the
+  stage, the host screen and Alex's phone, the controls and the screen-reader summary.
+- No caption under the replay: the stage says it is a replay, and "Limits and status" says what
+  the replay is and is not, once.
+- Without JavaScript: the final state renders on the server.
 
 ## 4. Architecture
 
 - `<h2>`: "Architecture" [ui]
-- **Figure 1** (static SVG, renders first, no script needed). Numbered callouts:
-  1. "Host browser — shows each question, the countdown and the leaderboard" [quizlive-what]
-  2. "Player browsers — join by PIN, no account; send answers" [quizlive-what]
-  3. "WebSockets — carry every update in real time" [quizlive-what, quizlive-rebuild]
-  4. "Django Channels server — runs the timer, scores each answer, holds the correct answer until
-     the reveal" [quizlive-rebuild, quizlive-server-authority]
-  5. "PostgreSQL — the database" [projects.quizlive.stack]
+- **Figure 1** (static SVG, no script): the five numbers and the connections between them. The
+  five parts are an HTML list beside the drawing at every width, each a bold lead and the rest:
+  1. "Host browser" — "shows each question, the countdown and the leaderboard" [quizlive-what]
+  2. "Player browsers" — "join by PIN, no account; send answers" [quizlive-what]
+  3. "WebSockets" — "carry every update in real time" [quizlive-what, quizlive-rebuild]
+  4. "Django Channels server" — "runs the timer, scores each answer, holds the correct answer
+     until the reveal" [quizlive-rebuild, quizlive-server-authority]
+  5. "PostgreSQL" — "holds the state of a running game" [quizlive-state-in-postgres]
+  - Each part reads as one sentence, the lead its subject (as Home's legend does).
 - Figure caption: "Figure 1. How a QuizLive game moves between the browsers and the server."
   [ui]
-- Alt text: "Diagram with five numbered parts. 1, the host browser, and 2, the player browsers,
-  connect over 3, WebSockets, to 4, a Django Channels server. The server runs the timer, scores
-  each answer and holds the correct answer until the reveal. 5, a PostgreSQL database, sits behind
-  the server." [quizlive-what, quizlive-rebuild, quizlive-server-authority,
-  projects.quizlive.stack]
-- Interactive enhancement (optional, after the static figure): four states, each with this text
-  alternative:
-  1. "Question sent. The server sends the question and its options to the players' browsers. The
-     correct answer is not in that message." [quizlive-server-authority]
-  2. "Answers arrive. Each player's answer goes to the server, which scores it." [quizlive-server-authority]
-  3. "Time is up. The server's timer ends the question." [quizlive-server-authority]
-  4. "Reveal. The server sends the correct answer and the new leaderboard." [quizlive-server-authority,
-     quizlive-what]
+- The drawing's name: "QuizLive architecture diagram" [ui]
+- The drawing's description (its alt text): "Diagram with five numbered parts. 1, the host
+  browser, and 2, the player browsers, connect over 3, WebSockets, to 4, a Django Channels server.
+  The server runs the timer, scores each answer and holds the correct answer until the reveal. 5,
+  a PostgreSQL database, sits behind the server." [quizlive-what, quizlive-rebuild,
+  quizlive-server-authority, quizlive-state-in-postgres]
 
 ## 5. Decisions and trade-offs
 
 - `<h2>`: "Decisions and trade-offs" [ui]
 
 ### The server owns the game
+
+[quizlive-server-authority]
 
 - "The server runs the timer and scores each answer." [quizlive-server-authority]
 - "It never sends the correct answer to players' browsers before the reveal." [quizlive-server-authority]
@@ -94,6 +107,8 @@ V.3 script for the QuizLive case study (plan section 7.3), revised in V.6 copy r
 
 ### WebSockets instead of polling
 
+[quizlive-rebuild]
+
 - "In the 2023 prototype, every browser asked the server for news once a second." [quizlive-origin]
 - "The 2026 rebuild replaced polling with WebSockets on Django Channels. The connection stays open,
   and the server sends each change when it happens." [quizlive-rebuild, quizlive-what]
@@ -103,6 +118,8 @@ V.3 script for the QuizLive case study (plan section 7.3), revised in V.6 copy r
 
 ### Game state in PostgreSQL, not Redis
 
+[quizlive-state-in-postgres]
+
 - "The state of a running game lives in PostgreSQL, not in Redis. In the 2023 prototype, every
   browser polled the server once a second and each poll read the database, even when nothing had
   changed. With WebSockets, the server uses the database when something happens, mostly when an
@@ -111,33 +128,18 @@ V.3 script for the QuizLive case study (plan section 7.3), revised in V.6 copy r
 - "Redis is configured only as the production channel layer, which carries messages between
   connections." [quizlive-state-in-postgres]
 
-### No React
-
-- "QuizLive's front end is JavaScript, Tailwind CSS and DaisyUI on Django pages."
-  [projects.quizlive.stack]
-- "This site is server-rendered Django too." [ADR-0001, this repository] Once this site ships an interaction
-  built with them, the sentence becomes "This site is server-rendered Django too, with HTMX and
-  Alpine.js." [ADR-0001] QuizLive uses neither, and this site uses neither yet, so the longer
-  sentence must not render before that.
-- "The cost, recorded in ADR-0001: the quality of each interaction on this site depends on careful
-  front-end work — progressive enhancement, keyboard support and designed states." [ADR-0001,
-  "Consequences"]
-  Link: "Read ADR-0001" → `docs/adr/0001-django-htmx-monolith.md` in this site's repository (only
-  when the repository is public, D8). [ui]
-
 ## 6. Limits and status
 
 - `<h2>`: "Limits and status" [ui]
 - "QuizLive is not deployed, and it has no automated test suite yet." [quizlive-how-built]
 - "The replay on this page is scripted, with invented players, and it does not connect to a
   QuizLive server. It is not a live demo." [ui]
-- "Its screens are redrawn for this page and are not QuizLive's own interface."
-  [projects.quizlive.stack]
+- "Its screens are redrawn for this page and are not QuizLive's own interface." [ui]
 
 ## 7. How it was built
 
 - `<h2>`: "How it was built" [ui]
-- "Stack:" then render `projects.quizlive.stack` as a plain list. [projects.quizlive.stack]
+- "Stack:" [ui] then the project's `stack` as a plain list, from the visible project.
 - "Rebuilt from scratch in 2026." [quizlive-rebuild]
 - "Most steps record, in the planning file or the commit message, the checks used to verify them.
   Those checks are not kept as a test suite. The deployment configuration is written. It runs
@@ -145,7 +147,8 @@ V.3 script for the QuizLive case study (plan section 7.3), revised in V.6 copy r
   [quizlive-how-built]
 - AI assistance on QuizLive is stated in "My role" [quizlive-role]. The approved
   `skills-ai-assisted-workflow` fact covers this site only and must not be used here.
-- Link: "How this site is built" → `/about#how-this-site-is-built` [ui]
+- Link: "How this site is built" (`shared.how_built`) → this site's repository, only when the
+  repository is public (D3). [ui]
 
 ## 8. What's next
 
@@ -155,7 +158,7 @@ V.3 script for the QuizLive case study (plan section 7.3), revised in V.6 copy r
 
 ## 9. Links
 
-- "Email me" → `mailto:{contact_email}` [ui]
-- "View the code" → `{quizlive_repo_url}` — renders only when the QuizLive repository is public
-  (D8). [ui]
-- "Back to Work" → `/#work` [ui]
+- "Email me" (`shared.email_me`) → `mailto:{contact_email}`, when the address is set [ui]
+- "View the code" → the QuizLive repository (`SITE_LINKS["quizlive_repo"]`), only when that
+  repository is public, independently of this site's repository. [ui]
+- "Back to Work" → `/#work` when Home draws its Work section, else `/` [ui]

@@ -1,0 +1,204 @@
+# QuizLive case study copy (docs/copy/work-quizlive.md), in page order (ADR-0009). Rules: see
+# site.yaml. The replay and its legend are Home's (content/copy/home.yaml, ql_*), so the two
+# pages show the same game in the same words (item 7c, D6).
+
+work_quizlive:
+  title:
+    text: QuizLive case study · Antony Wilms
+    facts: [profile.name]
+  # The page appends the project's status (the `status` entry below), so it follows the facts.
+  description:
+    text: >-
+      QuizLive is a real-time quiz app for sales-team training, rebuilt in 2026
+      on Django Channels and WebSockets.
+    facts: [quizlive-what, quizlive-rebuild]
+
+  # 0. Title and status line
+  crumb_label: Breadcrumb
+  crumb_work: Work
+  name: {verbatim: projects.quizlive.name}
+  subtitle:
+    text: A real-time quiz app for sales-team training.
+    facts: [quizlive-what]
+  status_label: "Status:"
+  status: {verbatim: projects.quizlive.status}
+  origin:
+    text: >-
+      The first version (2023) was a prototype built with a partner. It was
+      never put into use.
+    facts: [quizlive-origin]
+
+  # 1. The problem
+  problem_h2: The problem
+  problem_1:
+    text: Hosts build quizzes. Players join by PIN, without an account.
+    facts: [quizlive-what]
+  problem_2:
+    text: >-
+      The questions, the remaining time and the leaderboard must reach every
+      screen in real time.
+    facts: [quizlive-what]
+
+  # 2. My role
+  role_h2: My role
+  role_1:
+    text: >-
+      The first version, in 2023, was a prototype for a construction company's
+      sales team. I built it together with a partner, and we both worked across
+      the whole app.
+    facts: [quizlive-origin]
+  role_2:
+    text: >-
+      The 2026 rebuild is my own project, built without the 2023 partner. I
+      build it with Claude Code, an AI coding assistant, in small steps. The
+      project's planning file and commit messages record the steps and the
+      reasons for the main decisions.
+    facts: [quizlive-role]
+
+  # 3. The replay: Home's legend and stage (home.yaml), under this heading.
+  replay_h2: A game, step by step
+
+  # 4. Architecture. Each part is a bold lead and the rest, both citing the same facts, so a
+  # part shows whole or not at all; the drawing is drawn only when all five show.
+  arch_h2: Architecture
+  arch_1_lead:
+    text: Host browser
+    facts: [quizlive-what]
+  arch_1_tail:
+    text: shows each question, the countdown and the leaderboard
+    facts: [quizlive-what]
+  arch_2_lead:
+    text: Player browsers
+    facts: [quizlive-what]
+  arch_2_tail:
+    text: join by PIN, no account; send answers
+    facts: [quizlive-what]
+  arch_3_lead:
+    text: WebSockets
+    facts: [quizlive-what, quizlive-rebuild]
+  arch_3_tail:
+    text: carry every update in real time
+    facts: [quizlive-what, quizlive-rebuild]
+  arch_4_lead:
+    text: Django Channels server
+    facts: [quizlive-rebuild, quizlive-server-authority]
+  arch_4_tail:
+    text: >-
+      runs the timer, scores each answer, holds the correct answer until the
+      reveal
+    facts: [quizlive-rebuild, quizlive-server-authority]
+  arch_5_lead:
+    text: PostgreSQL
+    facts: [quizlive-state-in-postgres]
+  arch_5_tail:
+    text: holds the state of a running game
+    facts: [quizlive-state-in-postgres]
+  arch_caption: Figure 1. How a QuizLive game moves between the browsers and the server.
+  arch_name: QuizLive architecture diagram
+  arch_alt:
+    text: >-
+      Diagram with five numbered parts. 1, the host browser, and 2, the player
+      browsers, connect over 3, WebSockets, to 4, a Django Channels server. The
+      server runs the timer, scores each answer and holds the correct answer
+      until the reveal. 5, a PostgreSQL database, sits behind the server.
+    facts:
+      - quizlive-what
+      - quizlive-rebuild
+      - quizlive-server-authority
+      - quizlive-state-in-postgres
+
+  # 5. Decisions and trade-offs
+  decisions_h2: Decisions and trade-offs
+  authority_h3:
+    text: The server owns the game
+    facts: [quizlive-server-authority]
+  authority_1:
+    text: The server runs the timer and scores each answer.
+    facts: [quizlive-server-authority]
+  authority_2:
+    text: >-
+      It never sends the correct answer to players' browsers before the
+      reveal.
+    facts: [quizlive-server-authority]
+  authority_cost:
+    text: >-
+      The cost: the countdown in the browser is display only. The server
+      measures each answer's time on its own clock. It sends the remaining time
+      with the question, so a reloaded page shows the right countdown. It waits
+      half a second after the limit before it closes the round.
+    facts: [quizlive-tradeoff-server-authority]
+  sockets_h3:
+    text: WebSockets instead of polling
+    facts: [quizlive-rebuild]
+  sockets_1:
+    text: >-
+      In the 2023 prototype, every browser asked the server for news once a
+      second.
+    facts: [quizlive-origin]
+  sockets_2:
+    text: >-
+      The 2026 rebuild replaced polling with WebSockets on Django Channels. The
+      connection stays open, and the server sends each change when it happens.
+    facts: [quizlive-rebuild, quizlive-what]
+  sockets_cost:
+    text: >-
+      The cost: an ASGI server (Daphne), a channel layer between connections,
+      and reconnection code in the browser. Development uses the in-memory
+      channel layer. The Redis layer is configured for production and has not
+      yet run in a deployment.
+    facts: [quizlive-tradeoff-websockets]
+  state_h3:
+    text: Game state in PostgreSQL, not Redis
+    facts: [quizlive-state-in-postgres]
+  state_1:
+    text: >-
+      The state of a running game lives in PostgreSQL, not in Redis. In the
+      2023 prototype, every browser polled the server once a second and each
+      poll read the database, even when nothing had changed. With WebSockets,
+      the server uses the database when something happens, mostly when an
+      answer arrives, and there is no second copy of the state to keep in sync.
+    facts: [quizlive-state-in-postgres]
+  state_2:
+    text: >-
+      Redis is configured only as the production channel layer, which carries
+      messages between connections.
+    facts: [quizlive-state-in-postgres]
+
+  # 6. Limits and status
+  limits_h2: Limits and status
+  limits_1:
+    text: QuizLive is not deployed, and it has no automated test suite yet.
+    facts: [quizlive-how-built]
+  limits_replay: >-
+    The replay on this page is scripted, with invented players, and it does
+    not connect to a QuizLive server. It is not a live demo.
+  limits_screens: >-
+    Its screens are redrawn for this page and are not QuizLive's own
+    interface.
+
+  # 7. How it was built. The stack is the visible project's list.
+  built_h2: How it was built
+  stack_label: "Stack:"
+  built_1:
+    text: Rebuilt from scratch in 2026.
+    facts: [quizlive-rebuild]
+  built_2:
+    text: >-
+      Most steps record, in the planning file or the commit message, the checks
+      used to verify them. Those checks are not kept as a test suite. The
+      deployment configuration is written. It runs Django's deployment check
+      locally with no errors and two warnings left on purpose.
+    facts: [quizlive-how-built]
+
+  # 8. What's next
+  next_h2: What's next
+  next_1:
+    text: >-
+      Next in the plan: sign-in with a social account and email confirmation,
+      then the first deployment.
+    facts: [quizlive-next]
+
+  # 9. Links
+  links_label: Links
+  view_code: View the code
+  back_work: Back to Work

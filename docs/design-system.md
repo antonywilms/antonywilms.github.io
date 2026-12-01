@@ -96,6 +96,15 @@ browser painted), because the replay is rebuilt only in item 6.
 pending carries … and the words; the player's choice carries a 2 px edge and "Your answer"; a
 scripted replay is labelled "Replay", never "Live demo" (ADR-0010).
 
+**The replay's phone (item 7c, D7)** is a modern smartphone drawn in CSS: `ql-phone` for the body,
+`ql-phone-edge` for the metal edge and the side buttons, `ql-phone-glint` just inside the edge.
+The edge and the glint are decoration (the dark body already draws the shape), so they need no
+contrast pair. The screen is at least about 1 : 2.05 and grows taller with its content, never
+clipping it; the status bar, camera pill and home indicator are empty `aria-hidden` elements, and
+the time is generated content with an empty alternative. **The case study's figure** (`arch-*`)
+uses `ink` strokes on `surface`, the `accent` for the connections and the markers' `amber` for the
+numbers; in forced colours every stroke is `CanvasText`.
+
 ## 4. Type
 
 ### 4.1 Families

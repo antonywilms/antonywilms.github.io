@@ -5,7 +5,8 @@
    ("Correct" on the right tile, "Your answer" on the player's choice), so nothing false shows
    without CSS. The numbered markers repeat the panel's legend for the eye only (aria-hidden);
    a marker whose legend item does not show is not drawn (services.legend_marks).
-   Context: c (home copy), shared, quiz (replay.final_state), quiz_data, ql_marks, replay_ui.
+   Context: services.quizlive_replay (quiz, quiz_data, ql_marks, ql_stage: the stage's words
+   from Home's copy, on every page that shows it), shared, replay_ui.
 {% endcomment %}
 
 {% partialdef correct-mark %}<span class="replay-mark" data-ql="mark-correct"><span aria-hidden="true">✓</span> {{ replay_ui.correct }}</span>{% endpartialdef %}
@@ -26,7 +27,7 @@
 
 {% partialdef quiz %}
 <div class="stage stage-quiz" data-replay="quiz">
-  {% if c.ql_stage_caption %}<p class="stage-caption">{{ c.ql_stage_caption }}</p>{% endif %}
+  {% if ql_stage.caption %}<p class="stage-caption">{{ ql_stage.caption }}</p>{% endif %}
   {% comment %} The "Replay" label and the controls' slot. Once the script has added its buttons,
      the bar stays at the top of the screen while the stage scrolls past (layout.css), so whoever
      sees the motion can stop it without scrolling back. {% endcomment %}
@@ -34,12 +35,12 @@
     <p class="stage-label"><span class="stage-dot" aria-hidden="true"></span>{{ shared.replay }}</p>
     <div class="stage-controls" data-replay-controls></div>
   </div>
-  {% if c.ql_summary %}<p class="sr-only">{{ c.ql_summary }}</p>{% endif %}
+  {% if ql_stage.summary %}<p class="sr-only">{{ ql_stage.summary }}</p>{% endif %}
   <div class="quiz">
     <div class="quiz-host" role="group" aria-label="{{ replay_ui.host_screen }}">
       {% if ql_marks.2 %}<span class="marker marker-host" aria-hidden="true">{{ ql_marks.2 }}</span>{% endif %}
       <div class="quiz-top">
-        <span><b class="quiz-brand">{{ c.quizlive_name }}</b> · <span data-ql="label">{{ quiz.label }}</span></span>
+        <span><b class="quiz-brand">{{ ql_stage.name }}</b> · <span data-ql="label">{{ quiz.label }}</span></span>
         <span class="quiz-pin">{{ quiz.pin_key }} {{ quiz.pin_value }}</span>
       </div>
       <p class="quiz-question layers"><span data-ql="question">{{ quiz.question }}</span>{% for version in quiz.layers.questions %}<span class="layer-copy" aria-hidden="true">{{ version }}</span>{% endfor %}</p>
@@ -69,7 +70,10 @@
       {% if ql_marks.1 %}<span class="marker marker-phone" aria-hidden="true">{{ ql_marks.1 }}</span>{% endif %}
       {% comment %} The phone's name, timer and question repeat the host screen: a screen reader
          hears them once, from the host, and meets the phone's own answer and result. {% endcomment %}
+      {% comment %} The phone's body is drawn in CSS: the status bar, the camera pill and the home
+         indicator are decoration, hidden from screen readers and holding no words (D7, item 7c). {% endcomment %}
       <div class="quiz-phone" role="group" aria-label="{{ quiz.phone_name }}"><div class="quiz-screen">
+        <div class="phone-status" aria-hidden="true"><span class="phone-clock"></span><span class="phone-island"></span><span class="phone-icons"><span class="phone-signal"></span><span class="phone-battery"></span></span></div>
         <div class="quiz-phone-top" aria-hidden="true"><span>{{ quiz.player.name }}</span><b data-ql="timer">{{ quiz.timer }}</b></div>
         <p class="quiz-phone-question layers" aria-hidden="true"><span data-ql="question">{{ quiz.question }}</span>{% for version in quiz.layers.questions %}<span class="layer-copy">{{ version }}</span>{% endfor %}</p>
         <ol class="quiz-tiles quiz-tiles-phone" role="list" data-ql-options="player">
@@ -80,6 +84,7 @@
           <p class="quiz-rank-line" data-ql="player-rank">{{ quiz.player.rank }}</p>
           <p class="quiz-points"><span>{{ replay_ui.points }}</span> <span class="quiz-num" data-ql="player-points">{{ quiz.player.points }}</span></p>
         </div>{% for version in quiz.layers.results %}{% partial result-copy %}{% endfor %}</div>
+        <span class="phone-home" aria-hidden="true"></span>
       </div></div>
     </div>
   </div>

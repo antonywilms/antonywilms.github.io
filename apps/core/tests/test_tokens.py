@@ -172,8 +172,9 @@ def test_text_and_edges_on_the_band_survive_the_grid(foreground: str, kind: str)
     assert ratio >= MINIMUM[kind], f"{foreground} on a grid crossing: {ratio:.2f}:1"
 
 
-# Tokens drawn only as decoration (hairlines, card edges, the blueprint grid): no pair needed.
-DECORATIVE = frozenset({"line", "grid"})
+# Tokens drawn only as decoration (hairlines, card edges, the blueprint grid, the replay phone's
+# metal edge and its glint, whose shape the dark body already draws): no pair needed.
+DECORATIVE = frozenset({"line", "grid", "ql-phone-edge", "ql-phone-glint"})
 _COLOUR_UTILITY = re.compile(
     r"(?<![\w-])(?:[a-z-]+:)*(?:text|bg|border(?:-[lrtbxy])?|decoration|outline|fill|stroke)"
     r"-([a-z0-9-]+?)(?:/\d+)?(?![\w-])"

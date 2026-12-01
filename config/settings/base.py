@@ -28,6 +28,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "apps.core",
+    "apps.work",
 ]
 
 MIDDLEWARE = [
@@ -125,6 +126,8 @@ SITE_LINKS: dict[str, str | None] = {
     "booking": None,
     "github": None,
     "repo": None,
+    # QuizLive's repository, set once it is public (item 7c).
+    "quizlive_repo": None,
 }
 
 # The day of the static build (``config.settings.static``); None under runserver, where the

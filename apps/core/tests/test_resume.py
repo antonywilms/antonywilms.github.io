@@ -16,11 +16,13 @@ import html
 import re
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 import yaml
 from django.test import Client
 from django.urls import reverse
 
+from apps.core import services
 from apps.core.facts import load_factbook
 from apps.core.page_copy import load_copy
 
@@ -210,14 +212,21 @@ def test_contacts_exist_only_with_their_destination(client: Client, settings: An
     assert 'href="mailto:someone@example.com"' in article(resume(client))
 
 
+def test_the_case_study_is_linked_once_its_page_exists(client: Client, settings: Any) -> None:
+    """Item 7c: QuizLive's entry links to its case study."""
+    settings.FACTS_SHOW_DRAFTS = False
+
+    assert '<a href="/work/quizlive/" class="link">Case study</a>' in article(resume(client))
+
+
 def test_a_link_to_a_page_that_does_not_exist_yet_is_left_out(
     client: Client, settings: Any
 ) -> None:
-    """The case study (item 7c) appears once its page exists."""
-
+    """Without the route, the résumé holds no dashed placeholder: the line is left out."""
     settings.FACTS_SHOW_DRAFTS = False
 
-    assert "Case study" not in article(resume(client))
+    with mock.patch.dict(services.DESTINATIONS, {"case_quizlive": "page:no_such_page"}):
+        assert "Case study" not in article(resume(client))
 
 
 def test_the_page_offers_the_pdf(client: Client, settings: Any) -> None:

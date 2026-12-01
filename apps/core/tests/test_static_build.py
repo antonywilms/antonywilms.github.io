@@ -27,7 +27,7 @@ import pytest
 from django.core.management import call_command
 from django.core.management.base import CommandError
 
-from apps.core.tests.content import DRAFT_PROFILE_FACTS, use_content
+from apps.core.tests.content import DRAFT_PROFILE_FACTS, FACTS, use_content
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -146,12 +146,46 @@ def test_build_writes_pages_hashed_static_files_and_markers(env: BuildEnv) -> No
     assert (env.out / css_href.group(1).lstrip("/")).is_file()
     assert not (env.out / "static" / "staticfiles.json").exists()
     assert not (env.out / "static" / "admin").exists()
-    assert [p.url for p in report.pages] == ["/", "/resume/", "/404.html"]
+    assert [p.url for p in report.pages] == ["/", "/resume/", "/work/quizlive/", "/404.html"]
+
+
+def test_the_build_publishes_the_case_study(env: BuildEnv) -> None:
+    """Item 7c: /work/quizlive/ is a published page, with its own title and its way back."""
+    build(env)
+    page = (env.out / "work" / "quizlive" / "index.html").read_text(encoding="utf-8")
+    assert "<title>Test Quiz case study · Test Person</title>" in page
+    assert '<h1 class="case-name" id="case-name">Test Quiz</h1>' in page
+    assert "Quiz project claim text." in page
+    assert "Draft claim text." not in page
+    # The synthetic Home draws no Work section, so "Back to Work" goes to Home itself.
+    assert '<a href="/" class="link link-tap">Back to Work</a>' in page
+    # Every way in leads to it: the internal-link check passed, and the file is there.
+    assert re.search(r'href="/static/dist/site\.[0-9a-f]{12}\.css"', page)
+
+
+def test_a_case_study_without_a_visible_project_fails_the_build(
+    env: BuildEnv, settings: Any, tmp_path: Path
+) -> None:
+    """Review 7c: while QuizLive's only fact is a draft its page is a 404, and the build stops
+    rather than publish a site without the page its links point to."""
+    from apps.core import static_build
+
+    approved = (
+        'claim: Quiz project claim text.\n    evidence: {type: self, ref: "test"}\n'
+        "    public: true\n    status: approved"
+    )
+    assert FACTS.count(approved) == 1
+    use_content(
+        settings, tmp_path / "draft-project", facts=FACTS.replace(approved, approved[:-8] + "draft")
+    )
+    error = r"/work/quizlive/ answered 404, expected 200"
+    with pytest.raises(static_build.BuildError, match=error):
+        build(env)
 
 
 def test_only_approved_facts_are_published(env: BuildEnv) -> None:
     build(env)
-    for name in ("index.html", "resume/index.html", "404.html"):
+    for name in ("index.html", "resume/index.html", "work/quizlive/index.html", "404.html"):
         page = (env.out / name).read_text(encoding="utf-8")
         assert "draft-badge" not in page
         assert "Local preview" not in page
@@ -344,7 +378,7 @@ def test_the_real_logo_readme_is_read() -> None:
 
 def test_every_page_carries_the_exact_csp_meta_first_in_head(env: BuildEnv) -> None:
     build(env)
-    for name in ("index.html", "resume/index.html", "404.html"):
+    for name in ("index.html", "resume/index.html", "work/quizlive/index.html", "404.html"):
         page = (env.out / name).read_text(encoding="utf-8")
         content = csp_content(page)
         assert parse_csp(content) == EXPECTED_CSP
@@ -396,6 +430,7 @@ def test_routes_are_classified_by_name_and_reversed() -> None:
     assert classify_routes() == [
         Route(name="home", path="/"),
         Route(name="resume", path="/resume/"),
+        Route(name="work_quizlive", path="/work/quizlive/"),
         Route(name="resume_pdf", path="/resume.pdf"),
     ]
 
@@ -406,15 +441,22 @@ def test_a_changed_admin_prefix_still_passes() -> None:
 
     from apps.core import views
     from apps.core.static_build import classify_routes
+    from apps.work import views as work_views
 
     patterns: list[URLPattern | URLResolver] = [
         path("", views.home, name="home"),
         path("resume/", views.resume, name="resume"),
+        path("work/quizlive/", work_views.quizlive, name="work_quizlive"),
         path("resume.pdf", views.resume_pdf, name="resume_pdf"),
         path("healthz", views.healthz, name="healthz"),
         path("somewhere-else/", admin.site.urls),
     ]
-    assert [r.name for r in classify_routes(patterns)] == ["home", "resume", "resume_pdf"]
+    assert [r.name for r in classify_routes(patterns)] == [
+        "home",
+        "resume",
+        "work_quizlive",
+        "resume_pdf",
+    ]
 
 
 def test_an_unclassified_pattern_fails() -> None:
@@ -1100,7 +1142,7 @@ def test_the_real_home_publishes_working_links_and_anchors(env: BuildEnv, settin
     build(env, allow_provisional=True)
     home = (env.out / "index.html").read_text(encoding="utf-8")
     home_ids = set(re.findall(r'\sid="([^"]+)"', home))
-    for name in ("index.html", "resume/index.html", "404.html"):
+    for name in ("index.html", "resume/index.html", "work/quizlive/index.html", "404.html"):
         page = (env.out / name).read_text(encoding="utf-8")
         assert 'href="#"' not in page
         for fragment in re.findall(r'href="/#([^"]+)"', page):
@@ -1115,6 +1157,13 @@ def test_the_real_home_publishes_working_links_and_anchors(env: BuildEnv, settin
     assert script, "the replay script is not referenced by its hashed name"
     assert (env.out / script.group(1).lstrip("/")).is_file()
     assert "<script" not in (env.out / "404.html").read_text(encoding="utf-8")
+    # The case study (item 7c): every way in, and its own replay under the same hashed name.
+    resume = (env.out / "resume" / "index.html").read_text(encoding="utf-8")
+    case = (env.out / "work" / "quizlive" / "index.html").read_text(encoding="utf-8")
+    assert '<a href="/work/quizlive/" class="link link-tap">Read the case study</a>' in home
+    assert '<a href="/work/quizlive/" class="link">QuizLive</a>' in home
+    assert '<a href="/work/quizlive/" class="link">Case study</a>' in resume
+    assert f'<script src="{script.group(1)}" defer>' in case
 
 
 def test_the_published_home_shows_quizlive_alone(env: BuildEnv, settings: Any) -> None:

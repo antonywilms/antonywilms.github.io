@@ -138,6 +138,7 @@ def dated_book(**periods: Period) -> Any:
     data = copy.deepcopy(raw_facts())
     template = data["facts"][0]
     data["facts"] = []
+    data.pop("projects", None)  # a project's facts are gone with the list
     for fact_id, period in periods.items():
         claim = f"From {period.start} to {period.end}." if period.end else f"Since {period.start}."
         fact = dict(template, id=fact_id, claim=claim)

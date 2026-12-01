@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% load static %}
+{% comment %} The QuizLive case study (docs/copy/work-quizlive.md, V.7 item 7c). Every sentence comes
+   from content/copy/work-quizlive.yaml through apps.core.page_copy; apps.work.services drops a
+   sentence whose facts may not be shown and a section left with none. The replay and its legend
+   are Home's (services.quizlive_replay): the same game in the same words. A document, as the
+   résumé is: one column on a phone, the headings in a narrow column from 48rem.
+   {% endcomment %}
+{% block title %}{% if c.title %}{{ c.title.plain }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block description %}{% if c.description %}{{ c.description.plain }}{% if c.status %} {{ c.status.plain }}.{% endif %}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block scripts %}{% if quiz %}<script src="{% static 'js/replay.js' %}" defer></script>{% endif %}{% endblock %}
+
+{% block content %}
+<article class="case" aria-labelledby="case-name">
+  <header class="case-head">
+    {% if c.crumb_work %}<nav class="case-crumbs" aria-label="{{ c.crumb_label.plain }}">
+      <ol role="list">
+        <li><a href="{{ work_href }}" class="link link-tap">{{ c.crumb_work }}</a></li>
+        <li><span aria-current="page">{{ c.name }}</span></li>
+      </ol>
+    </nav>{% endif %}
+    <h1 class="case-name" id="case-name">{{ c.name }}</h1>
+    {% if c.subtitle %}<p class="case-subtitle">{{ c.subtitle }}</p>{% endif %}
+    {% if c.status or c.origin %}<p class="case-status">{% if c.status %}<b>{{ c.status_label }}</b> {{ c.status }}.{% endif %}{% if c.origin %} {{ c.origin }}{% endif %}</p>{% endif %}
+  </header>
+
+  {% if "problem" in case_sections %}
+  <section class="case-section" aria-labelledby="case-problem">
+    <h2 class="case-h2" id="case-problem">{{ c.problem_h2 }}</h2>
+    <div class="case-body">{% if c.problem_1 %}<p>{{ c.problem_1 }}</p>{% endif %}{% if c.problem_2 %}<p>{{ c.problem_2 }}</p>{% endif %}</div>
+  </section>
+  {% endif %}
+
+  {% if "role" in case_sections %}
+  <section class="case-section" aria-labelledby="case-role">
+    <h2 class="case-h2" id="case-role">{{ c.role_h2 }}</h2>
+    <div class="case-body">{% if c.role_1 %}<p>{{ c.role_1 }}</p>{% endif %}{% if c.role_2 %}<p>{{ c.role_2 }}</p>{% endif %}</div>
+  </section>
+  {% endif %}
+
+  {% if "replay" in case_sections %}
+  <section class="case-section case-section-wide" aria-labelledby="case-replay">
+    <h2 class="case-h2" id="case-replay">{{ c.replay_h2 }}</h2>
+    <div class="case-body case-replay">
+      {% if ql_legend %}<ol class="project-legend" role="list">
+        {% for item in ql_legend %}<li><span class="marker" aria-hidden="true">{{ item.number }}</span><p><b>{{ item.lead.html }}</b> {{ item.tail }}</p></li>{% endfor %}
+      </ol>{% endif %}
+      {% include "components/replay.html#quiz" %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if "arch" in case_sections %}
+  <section class="case-section case-section-arch" aria-labelledby="case-architecture">
+    <h2 class="case-h2" id="case-architecture">{{ c.arch_h2 }}</h2>
+    <div class="case-body case-arch-body">{% include "components/architecture-quizlive.html" %}</div>
+  </section>
+  {% endif %}
+
+  {% if "decisions" in case_sections %}
+  <section class="case-section" aria-labelledby="case-decisions">
+    <h2 class="case-h2" id="case-decisions">{{ c.decisions_h2 }}</h2>
+    <div class="case-body">
+      {% for decision in decisions %}<div class="case-decision">
+        <h3 class="case-h3">{{ decision.heading }}</h3>
+        {% for line in decision.lines %}<p>{{ line }}</p>{% endfor %}
+      </div>{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if "limits" in case_sections %}
+  <section class="case-section" aria-labelledby="case-limits">
+    <h2 class="case-h2" id="case-limits">{{ c.limits_h2 }}</h2>
+    <div class="case-body">{% if c.limits_1 %}<p>{{ c.limits_1 }}</p>{% endif %}{% if quiz and c.limits_replay %}<p>{{ c.limits_replay }}</p>{% if c.limits_screens %}<p>{{ c.limits_screens }}</p>{% endif %}{% endif %}</div>
+  </section>
+  {% endif %}
+
+  {% if "built" in case_sections %}
+  <section class="case-section" aria-labelledby="case-built">
+    <h2 class="case-h2" id="case-built">{{ c.built_h2 }}</h2>
+    <div class="case-body">
+      {% if stack and c.stack_label %}<div class="case-stack"><p id="case-stack-label">{{ c.stack_label }}</p><ul class="stack" role="list" aria-labelledby="case-stack-label">{% for item in stack %}<li class="chip">{{ item }}</li>{% endfor %}</ul></div>{% endif %}
+      {% if c.built_1 %}<p>{{ c.built_1 }}</p>{% endif %}
+      {% if c.built_2 %}<p>{{ c.built_2 }}</p>{% endif %}
+      {% if links.how_built.href and shared.how_built %}<p><a href="{{ links.how_built.href }}" class="link link-tap">{{ shared.how_built }}</a></p>{% endif %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if "next" in case_sections %}
+  <section class="case-section" aria-labelledby="case-next">
+    <h2 class="case-h2" id="case-next">{{ c.next_h2 }}</h2>
+    <div class="case-body"><p>{{ c.next_1 }}</p></div>
+  </section>
+  {% endif %}
+
+  <nav class="case-links" aria-label="{{ c.links_label.plain }}">
+    {% if links.email.href and shared.email_me %}<a href="{{ links.email.href }}" class="btn btn-primary">{{ shared.email_me }}</a>{% endif %}
+    {% if links.quizlive_repo.href and c.view_code %}<a href="{{ links.quizlive_repo.href }}" class="btn btn-secondary">{{ c.view_code }}</a>{% endif %}
+    {% if c.back_work %}<a href="{{ work_href }}" class="link link-tap">{{ c.back_work }}</a>{% endif %}
+  </nav>
+</article>
+{% endblock %}

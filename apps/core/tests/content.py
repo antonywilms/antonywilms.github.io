@@ -36,6 +36,19 @@ facts:
     evidence: {type: self, ref: "test"}
     public: false
     status: approved
+  - id: quiz-fact
+    section: projects
+    claim: Quiz project claim text.
+    evidence: {type: self, ref: "test"}
+    public: true
+    status: approved
+# The case study page (apps.work, item 7c) is published for the project slugged quizlive.
+projects:
+  - slug: quizlive
+    name: Test Quiz
+    status: in-development
+    stack: [Python, Django]
+    facts: [quiz-fact]
 """
 FACTS = FACTS.replace("~", chr(0x2013))  # an en dash, as in content/facts.yaml
 DRAFT_PROFILE_FACTS = FACTS.replace("status: approved\nfacts:", "status: draft\nfacts:", 1)
@@ -99,8 +112,32 @@ home:
 """
 
 
+# The case study's copy: its title and name, one approved and one draft sentence.
+WORK_COPY = """
+work_quizlive:
+  title:
+    text: Test Quiz case study · Test Person
+    facts: [profile.name]
+  crumb_work: Work
+  name: {verbatim: projects.quizlive.name}
+  problem_h2: The problem
+  problem_1:
+    text: Quiz project claim text.
+    facts: [quiz-fact]
+  problem_2:
+    text: Draft claim text.
+    facts: [draft-fact]
+  back_work: Back to Work
+"""
+
+
 def write_content(
-    directory: Path, *, facts: str = FACTS, site: str = SITE_COPY, home: str = HOME_COPY
+    directory: Path,
+    *,
+    facts: str = FACTS,
+    site: str = SITE_COPY,
+    home: str = HOME_COPY,
+    work: str = WORK_COPY,
 ) -> tuple[Path, Path]:
     """Write a facts file and a copy folder; return their paths."""
     directory.mkdir(parents=True, exist_ok=True)
@@ -110,6 +147,7 @@ def write_content(
     copy_dir.mkdir(exist_ok=True)
     (copy_dir / "site.yaml").write_text(site, encoding="utf-8")
     (copy_dir / "home.yaml").write_text(home, encoding="utf-8")
+    (copy_dir / "work-quizlive.yaml").write_text(work, encoding="utf-8")
     return facts_file, copy_dir
 
 
