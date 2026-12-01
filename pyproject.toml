@@ -18,11 +18,13 @@ dev = [
     "django-stubs>=6.1.2",
     "mypy>=2.4.1",
     "pip-audit>=2.10.1",
+    "playwright>=1.65.2",
     "pre-commit>=4.7.0",
     "pypdf>=7.2.0",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "pytest-django>=4.14.0",
+    "pytest-playwright>=0.10.0",
     "ruff>=0.17.6",
     "weasyprint>=70.0",
 ]
@@ -67,7 +69,9 @@ exclude_dirs = ["tests", ".venv", "node_modules"]
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings.test"
 python_files = ["test_*.py"]
-addopts = "--strict-markers --cov --cov-report=term-missing"
+# Browser tests (ADR-0012) need a build and a browser: `uv run pytest -m e2e --no-cov`.
+addopts = "--strict-markers --cov --cov-report=term-missing -m 'not e2e'"
+markers = ["e2e: a browser test of the published build (apps/core/tests/e2e/; ADR-0012)"]
 
 [tool.coverage.run]
 branch = true

@@ -19,6 +19,9 @@ media/
 # Front-end
 node_modules/
 static/dist/
+# Browser tests and Lighthouse CI (ADR-0012): reports, screenshots, raw runs
+e2e-artifacts/
+.lighthouseci/
 
 # Local environment
 .env

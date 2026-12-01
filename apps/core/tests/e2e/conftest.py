@@ -1,0 +1,143 @@
+"""Browser tests of the published build (ADR-0012).
+
+They run against ``build/`` exactly as ``build_static`` wrote it, served by
+``scripts/serve_build.py`` the way GitHub Pages serves it (gzip, 404.html). Run them with::
+
+    export DJANGO_SETTINGS_MODULE=config.settings.static
+    uv run python manage.py build_static --allow-provisional
+    uv run pytest -m e2e --no-cov
+
+Every page fixture listens for console errors, uncaught exceptions and Content Security Policy
+violations from the first byte, so a test that only looks at layout still fails on any of them.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import sys
+from collections.abc import Iterator
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import pytest
+from playwright.sync_api import Browser, BrowserContext, Page
+
+ROOT = Path(__file__).resolve().parents[4]
+BUILD = ROOT / "build"
+AXE = ROOT / "node_modules" / "axe-core" / "axe.min.js"
+ARTIFACTS = ROOT / "e2e-artifacts"
+
+PAGES = ("/", "/resume/", "/work/quizlive/", "/404.html")
+
+# Collected in the page before any of its own scripts run; the listener is installed by the
+# browser, not by the page, so the CSP does not apply to it.
+LISTEN = """
+window.__cspViolations = [];
+document.addEventListener("securitypolicyviolation", (e) => {
+  window.__cspViolations.push(`${e.violatedDirective} ${e.blockedURI}`);
+});
+"""
+
+
+def _load_server() -> Any:
+    spec = importlib.util.spec_from_file_location(
+        "serve_build", ROOT / "scripts" / "serve_build.py"
+    )
+    assert spec
+    assert spec.loader
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["serve_build"] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.fixture(scope="session")
+def site() -> Iterator[str]:
+    if not (BUILD / "index.html").is_file():
+        pytest.fail("build/ holds no site: run build_static first (see this file's docstring)")
+    server, url = _load_server().serve_in_thread(BUILD)
+    yield url
+    server.shutdown()
+    server.server_close()
+
+
+@pytest.fixture(scope="session")
+def artifacts() -> Path:
+    (ARTIFACTS / "screenshots").mkdir(parents=True, exist_ok=True)
+    return ARTIFACTS
+
+
+@dataclass
+class Watched:
+    """A page and what went wrong on it."""
+
+    page: Page
+    console_errors: list[str] = field(default_factory=list)
+    page_errors: list[str] = field(default_factory=list)
+
+    def csp_violations(self) -> list[str]:
+        # The listener is a script: with JavaScript off there is none, and nothing to read.
+        if not self.page.context.pages or self.page.is_closed():
+            return []
+        try:
+            return list(self.page.evaluate("window.__cspViolations || []"))
+        except Exception:  # noqa: BLE001  # a page without scripts cannot answer
+            return []
+
+    def problems(self) -> list[str]:
+        return [*self.console_errors, *self.page_errors, *self.csp_violations()]
+
+
+def open_context(
+    browser: Browser, *, width: int, reduced: bool = False, javascript: bool = True
+) -> BrowserContext:
+    context = browser.new_context(
+        viewport={"width": width, "height": 900},
+        reduced_motion="reduce" if reduced else "no-preference",
+        java_script_enabled=javascript,
+    )
+    context.add_init_script(LISTEN)
+    if AXE.is_file():
+        context.add_init_script(path=str(AXE))
+    return context
+
+
+def watch(context: BrowserContext) -> Watched:
+    page = context.new_page()
+    watched = Watched(page)
+    page.on(
+        "console",
+        lambda message: (
+            watched.console_errors.append(message.text) if message.type == "error" else None
+        ),
+    )
+    page.on("pageerror", lambda error: watched.page_errors.append(str(error)))
+    return watched
+
+
+@pytest.fixture
+def visit(browser: Browser, site: str) -> Iterator[Any]:
+    """``visit(path, width=..., reduced=..., javascript=...)`` opens a watched page."""
+    contexts: list[BrowserContext] = []
+    pages: list[Watched] = []
+
+    def open_page(
+        path: str, *, width: int = 390, reduced: bool = False, javascript: bool = True
+    ) -> Watched:
+        context = open_context(browser, width=width, reduced=reduced, javascript=javascript)
+        contexts.append(context)
+        watched = watch(context)
+        pages.append(watched)
+        watched.page.goto(site + path, wait_until="load")
+        watched.page.evaluate("document.fonts.ready") if javascript else None
+        return watched
+
+    yield open_page
+    # Checked once the test is done, so an error a click or a keypress causes counts as much
+    # as one during loading.
+    problems = [problem for watched in pages for problem in watched.problems()]
+    for context in contexts:
+        context.close()
+    if problems:
+        pytest.fail(f"errors on the page: {problems}")

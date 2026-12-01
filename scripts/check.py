@@ -2,7 +2,8 @@
 
 Usage:
     uv run python scripts/check.py           # everything
-    uv run python scripts/check.py --fast    # skip the CSS build and the dependency audits
+    uv run python scripts/check.py --fast    # skip the CSS build, the dependency audits,
+                                             # the browser tests and Lighthouse CI
 """
 
 from __future__ import annotations
@@ -14,6 +15,7 @@ import shutil
 # Runs a fixed list of developer commands; no user input reaches them.
 import subprocess  # nosec B404
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -28,7 +30,27 @@ DEPLOY_ENV = {  # nosec B105
 }
 
 
-def steps(fast: bool) -> list[tuple[str, list[str], dict[str, str]]]:
+def playwright_chromium() -> str | None:
+    """The Chromium that Playwright installed, or None when it is not installed."""
+    try:
+        # Imported here: only the full check needs it.
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return None
+    with sync_playwright() as playwright:
+        path = Path(playwright.chromium.executable_path)
+    return str(path) if path.exists() else None
+
+
+LHCI = ROOT / "node_modules" / ".bin" / ("lhci.cmd" if os.name == "nt" else "lhci")
+
+
+def steps(
+    fast: bool,
+    *,
+    find_chromium: Callable[[], str | None] = playwright_chromium,
+    lhci: Path = LHCI,
+) -> list[tuple[str, list[str], dict[str, str]]]:
     npm = shutil.which("npm") or "npm"
     py = [sys.executable]
     result: list[tuple[str, list[str], dict[str, str]]] = []
@@ -65,6 +87,24 @@ def steps(fast: bool) -> list[tuple[str, list[str], dict[str, str]]]:
             {},
         ),
         ("Tests with coverage", [*py, "-m", "pytest"], {}),
+    ]
+    # The browser tests and Lighthouse CI (ADR-0012) need the build above, Chromium and the npm
+    # tools; they run in the full check when those are here, as in CI's browser job.
+    # The browser is looked for only in the full check: --fast never starts Playwright's driver.
+    if fast:
+        print("Skipping the browser tests and Lighthouse CI (--fast).")
+    elif find_chromium() is None or not lhci.exists():
+        print(
+            "Skipping the browser tests and Lighthouse CI: run `uv run playwright install "
+            "chromium` and `npm ci` to include them."
+        )
+    else:
+        result += [
+            ("Browser tests (Playwright, axe)", [*py, "-m", "pytest", "-m", "e2e", "--no-cov"], {}),
+            # Serves build/ like GitHub Pages, refuses to measure without gzip, then runs LHCI.
+            ("Lighthouse CI", [*py, "scripts/lighthouse_ci.py"], {}),
+        ]
+    result += [
         (
             "Production configuration (check --deploy)",
             [*py, "manage.py", "check", "--deploy", "--fail-level", "WARNING"],

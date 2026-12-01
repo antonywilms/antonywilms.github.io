@@ -579,8 +579,9 @@
   }
 
   /* Card: white, hairline edge, large radius. "card card-focus" is the navy focus card (MBA). */
+  /* One column that never grows past the card: wide content (a row of logos) shrinks instead. */
   .card {
-    @apply grid content-start gap-2 rounded-card border border-line bg-surface p-6;
+    @apply grid grid-cols-1 content-start gap-2 rounded-card border border-line bg-surface p-6;
   }
 
   .card-focus {
@@ -617,13 +618,14 @@
    * (ADR-0010). The image keeps its own colours; its alt text is the organisation's name.
    */
   .logo-tile {
-    @apply inline-flex h-16 w-fit items-center gap-2 rounded-tile border border-line bg-surface px-3.5;
+    /* Never wider than its card: two logos side by side shrink to fit a 320 px phone. */
+    @apply inline-flex h-16 w-fit max-w-full items-center gap-2 rounded-tile border border-line bg-surface px-3.5;
   }
 
   /* A fixed height and the width from the logo's own proportions, so an SVG with only a viewBox
      sizes like a bitmap; a logo wider than the cap shrinks inside its box, never stretched. */
   .logo-tile > img {
-    @apply block h-10 w-auto max-w-40 object-contain;
+    @apply block h-10 w-auto max-w-40 min-w-0 shrink object-contain;
   }
 
   /*

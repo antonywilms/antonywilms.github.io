@@ -908,8 +908,11 @@
     white-space: nowrap;
   }
 
+  /* One column that may be narrower than a card's widest content: the logos shrink to fit a
+     320 px phone instead of widening the page (found by the browser tests, ADR-0012). */
   .exp-cards {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: calc(var(--spacing) * 4);
     margin: 0;
     padding: 0;
