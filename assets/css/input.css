@@ -218,6 +218,9 @@
   --color-ql-me: #EEECFB;
   --color-ql-me-ink: #3E338F;
   --color-ql-phone: #111317;
+  /* The phone's metal edge and the glint just inside it (D7, item 7c). */
+  --color-ql-phone-edge: #9A9CA3;
+  --color-ql-phone-glint: #3A3D44;
   /*
    * nutriapp's own screens in the replay (item 6b), from the direction C reference: its blue,
    * the stage, the two speakers' bubbles, the cited sentence's amber, the recording's and the

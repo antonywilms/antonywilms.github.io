@@ -89,7 +89,7 @@ def test_the_weekly_hours_come_from_the_fact(client: Client, settings: Any, tmp_
 def test_undecided_links_are_not_anchors(client: Client) -> None:
     page = home(client)
     assert 'href="#"' not in page
-    for words in ("Email me", "Read the case study"):
+    for words in ("Email me",):
         # Plain text, not a disabled link: a screen reader hears the words and "not available
         # yet", never a list of dead links (accessibility review, round 1).
         unset = re.compile(
@@ -100,6 +100,8 @@ def test_undecided_links_are_not_anchors(client: Client) -> None:
         assert unset.search(page), words
         assert f">{words}</a>" not in page
     assert '<a href="/#work" class="site-nav-link">Work</a>' in page
+    # The QuizLive case study exists (item 7c): its link is a real one.
+    assert '<a href="/work/quizlive/" class="link link-tap">Read the case study</a>' in page
     assert '<a href="/#work" class="btn btn-outline-on-navy">See the work</a>' in page
     # The résumé PDF exists (item 7b2): a real link that works without JavaScript.
     assert '<a href="/resume.pdf" class="btn btn-outline-on-navy">Résumé PDF</a>' in page
@@ -156,13 +158,13 @@ def test_certificate_names_link_to_their_evidence(client: Client) -> None:
     assert re.search(
         r'<a href="https://cs50\.harvard\.edu/certificates/[^"]+" class="link">CS50x</a>', page
     )
-    # The certificates sit in the Experience software card (V.7 item 4). "QuizLive" there waits
-    # for the case study page: plain text, not a link.
+    # The certificates sit in the Experience software card (V.7 item 4). "QuizLive" there links
+    # to its case study since item 7c.
     card = page[page.index('class="card exp-card exp-card-wide"') :]
     certificate = r'<a href="https://cs50\.harvard\.edu/certificates/[^"]+" class="link">'
     for name in ("CS50x", "CS50P", "CS50W"):
         assert re.search(certificate + name + "</a>", card), name
-    assert ">QuizLive</a>" not in card
+    assert '<a href="/work/quizlive/" class="link">QuizLive</a>' in card
 
 
 class _Replay(HTMLParser):

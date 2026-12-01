@@ -31,7 +31,7 @@ from django.utils.csp import build_policy
 from django.utils.functional import empty
 
 # Routes that are published, by URL name. Their paths come from ``reverse()``.
-PUBLISHED_ROUTE_NAMES: tuple[str, ...] = ("home", "resume", "resume_pdf")
+PUBLISHED_ROUTE_NAMES: tuple[str, ...] = ("home", "resume", "work_quizlive", "resume_pdf")
 # Published routes that are PDF files, not HTML pages: no page checks, ``check_pdf`` instead.
 PDF_ROUTE_NAMES: frozenset[str] = frozenset({"resume_pdf"})
 # Routes that exist for the running server only and never reach the published site.

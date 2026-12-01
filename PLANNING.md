@@ -66,7 +66,7 @@ Plan, rules, strategy and research: [docs/visual-identity-plan.md](docs/visual-i
     - [ ] 7b — `/resume`
       - [x] 7b1 — the HTML page and its print style
       - [x] 7b2 — the PDF with WeasyPrint, in `build_static` and CI
-    - [ ] 7c — the QuizLive case study
+    - [x] 7c — the QuizLive case study
 
 ## F3 — Core build
 

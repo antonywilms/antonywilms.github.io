@@ -13,7 +13,6 @@ from collections.abc import Iterator
 from io import BytesIO
 from pathlib import Path
 from typing import Any
-from unittest import mock
 
 import pytest
 from django.test import Client
@@ -312,20 +311,10 @@ def test_links_on_the_site_become_absolute_on_its_origin(client: Client, setting
 @needs_css
 def test_the_view_resolves_internal_links_on_the_site_origin(client: Client, settings: Any) -> None:
     """Codex review round 2: the case study (item 7c) is an internal link; in the PDF it is
-    the full address on SITE_ORIGIN, whatever that origin is."""
-    from apps.core import services
-
-    real = services.destinations
-
-    def with_case_study(*args: Any, **kwargs: Any) -> dict[str, services.Destination]:
-        links = real(*args, **kwargs)
-        links["case_quizlive"] = services.Destination("case_quizlive", "/work/quizlive/")
-        return links
-
+    the full address on SITE_ORIGIN, whatever that origin is. The real route, no stand-in."""
     settings.FACTS_SHOW_DRAFTS = False
     settings.SITE_ORIGIN = "https://portfolio.example"
-    with mock.patch.object(services, "destinations", with_case_study):
-        reader, _ = read(pdf_of(client))
+    reader, _ = read(pdf_of(client))
     assert "https://portfolio.example/work/quizlive/" in links(reader)
 
 
@@ -541,7 +530,7 @@ def test_the_build_publishes_the_pdf_and_checks_it(settings: Any, tmp_path: Path
     assert [d.url for d in report.documents] == ["/resume.pdf"]
     assert report.documents[0].size == pdf_file.stat().st_size
     # The PDF is a file, not a page: no HTML checks, no resume.pdf/index.html.
-    assert [p.url for p in report.pages] == ["/", "/resume/", "/404.html"]
+    assert [p.url for p in report.pages] == ["/", "/resume/", "/work/quizlive/", "/404.html"]
     assert not (out / "resume.pdf" / "index.html").exists()
     for html_page in ("index.html", "resume/index.html"):
         assert 'href="/resume.pdf"' in (out / html_page).read_text(encoding="utf-8")

@@ -27,8 +27,10 @@ from .replay import (
 
 # Where every action and navigation link goes. ``page:`` is a URL name (with an optional
 # fragment), ``fact:`` an approved fact's https evidence (``evidence_href``), ``setting:`` a
-# key of ``settings.SITE_LINKS`` (mailto for ``email``). A destination that does not exist yet
-# renders as a dashed placeholder, never as a link to "#" (docs/prototypes/visual-identity/).
+# key of ``settings.SITE_LINKS`` (mailto for ``email``; an optional ``#fragment`` is kept on
+# the address). A destination
+# that does not exist yet renders as a dashed placeholder, never as a link to "#"
+# (docs/prototypes/visual-identity/).
 DESTINATIONS: dict[str, str] = {
     "home": "page:home",
     "work": "page:home#work",
@@ -36,7 +38,8 @@ DESTINATIONS: dict[str, str] = {
     "skills": "page:home#skills",
     "contact": "page:home#contact",
     "about": "page:about",
-    "how_built": "page:about#how-this-site-is-built",
+    # The About page was absorbed into Home (ADR-0010): how the site is built is its README.
+    "how_built": "setting:repo#readme",
     "resume": "page:resume",
     "resume_pdf": "page:resume_pdf",
     "case_nutriapp": "page:work_nutriapp",
@@ -47,6 +50,8 @@ DESTINATIONS: dict[str, str] = {
     "booking": "setting:booking",
     "github": "setting:github",
     "repo": "setting:repo",
+    # QuizLive's own repository, public or not independently of this site's (item 7c).
+    "quizlive_repo": "setting:quizlive_repo",
 }
 
 
@@ -150,9 +155,11 @@ def resolve_destination(name: str, book: FactBook, *, show_drafts: bool) -> Dest
     elif kind == "fact":
         href = evidence_href(book, ref)
     else:
-        value: str | None = settings.SITE_LINKS.get(ref)
+        key, _, fragment = ref.partition("#")
+        value: str | None = settings.SITE_LINKS.get(key)
         if value:
-            href = f"mailto:{value}" if ref == "email" else value
+            href = f"mailto:{value}" if key == "email" else value
+            href = f"{href}#{fragment}" if fragment else href
     return Destination(name=name, href=href)
 
 
@@ -196,15 +203,8 @@ def home_context(book: FactBook, copy: CopyBook, *, show_drafts: bool) -> dict[s
     c = render.group(copy, "home")
     shared = render.group(copy, "shared")
     labels = copy.interface.get("replay", {})
-    controls: dict[str, str] = {
-        key: shared[key].plain for key in ("pause", "play", "step") if key in shared
-    }
-    quiz = quiz_data = None
-    if copy.replay is not None and "ql_title" in c and "quizlive" in projects:
-        finished = finished_text(labels, c["ql_summary"].plain if "ql_summary" in c else "")
-        quiz = final_state(copy.replay, labels, finished=finished)
-        states = replay_states(copy.replay, labels, finished=finished)
-        quiz_data = replay_data(states, labels, controls)
+    controls = replay_controls(shared)
+    replay = quizlive_replay(c, controls, copy, has_project="quizlive" in projects)
     nutri = "nutriapp" in projects and nutri_ready(book, copy, show_drafts=show_drafts)
     panels = work_panels(c, nutri=nutri)
     nu = nu_data = None
@@ -221,10 +221,7 @@ def home_context(book: FactBook, copy: CopyBook, *, show_drafts: bool) -> dict[s
         "panels": panels,
         "work_h2": work_heading(c, panels),
         "quizlive_stack": projects["quizlive"].stack if "quizlive" in projects else (),
-        "ql_legend": legend(c, "ql"),
-        "ql_marks": legend_marks(legend(c, "ql")),
-        "quiz": quiz,
-        "quiz_data": quiz_data,
+        **replay,
         "nutriapp_stack": projects["nutriapp"].stack if "nutriapp" in panels else (),
         "nu_legend": legend(c, "nu"),
         "nu_marks": legend_marks(legend(c, "nu")),
@@ -237,6 +234,43 @@ def home_context(book: FactBook, copy: CopyBook, *, show_drafts: bool) -> dict[s
         "mba_chips": chips(c, "card_mba"),
         "skills": skill_cards(c),
         "sections": home_sections(c),
+    }
+
+
+def replay_controls(shared: Mapping[str, Rendered]) -> dict[str, str]:
+    """The replay buttons' words that may be shown, for the script's JSON block."""
+    return {key: shared[key].plain for key in ("pause", "play", "step") if key in shared}
+
+
+def quizlive_replay(
+    c: Mapping[str, Rendered],
+    controls: Mapping[str, str],
+    copy: CopyBook,
+    *,
+    has_project: bool,
+) -> dict[str, Any]:
+    """The QuizLive replay's context, from Home's copy ``c`` (the ``ql_*`` entries): the same
+    game in the same words wherever it is shown (Home, the case study; item 7c, D6). The stage
+    is drawn only with its title line's facts (``ql_title``) and a visible QuizLive project.
+    The partial reads its words from ``ql_stage``, never from a page's own ``c``."""
+    labels = copy.interface.get("replay", {})
+    quiz = quiz_data = None
+    if copy.replay is not None and "ql_title" in c and has_project:
+        finished = finished_text(labels, c["ql_summary"].plain if "ql_summary" in c else "")
+        quiz = final_state(copy.replay, labels, finished=finished)
+        states = replay_states(copy.replay, labels, finished=finished)
+        quiz_data = replay_data(states, labels, dict(controls))
+    items = legend(c, "ql")
+    return {
+        "quiz": quiz,
+        "quiz_data": quiz_data,
+        "ql_legend": items,
+        "ql_marks": legend_marks(items),
+        "ql_stage": {
+            "caption": c.get("ql_stage_caption"),
+            "summary": c.get("ql_summary"),
+            "name": c.get("quizlive_name"),
+        },
     }
 
 

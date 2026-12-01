@@ -1687,26 +1687,149 @@
     width: calc(var(--spacing) * 20);
   }
 
-  /* The player's phone: a CSS frame around the screen. */
+  /*
+   * The player's phone (D7, item 7c): a modern smartphone drawn in CSS. A thin, even bezel inside
+   * a metal edge, the screen's corners concentric with the body's, side buttons, a camera pill
+   * in the status bar and a home indicator. At least a phone's proportions (about 1 : 2.05); a
+   * longer state makes it taller, never clips it. Decoration only: no words, aria-hidden.
+   */
   .quiz-phone-slot {
+    --phone-edge: 2px;
+    --phone-button: 3px;
     position: relative;
+    padding-inline: calc(var(--phone-button) + var(--phone-edge));
   }
 
   .quiz-phone {
-    width: calc(var(--spacing) * 60);
+    --phone-width: calc(var(--spacing) * 60);
+    --phone-bezel: calc(var(--spacing) * 2);
+    --phone-radius: calc(var(--spacing) * 11);
+    position: relative;
+    width: var(--phone-width);
     max-width: 100%;
-    border-radius: calc(var(--radius-panel) + var(--spacing) * 2);
+    border-radius: var(--phone-radius);
     background: var(--color-ql-phone);
-    padding: calc(var(--spacing) * 2);
-    box-shadow: var(--shadow-lift);
+    padding: var(--phone-bezel);
+    box-shadow:
+      0 0 0 var(--phone-edge) var(--color-ql-phone-edge),
+      inset 0 0 0 1px var(--color-ql-phone-glint),
+      var(--shadow-lift);
+  }
+
+  /* Side buttons: the action button and the two volume keys on the left (one element and two
+     copies of its shadow), the side button on the right. */
+  .quiz-phone::before,
+  .quiz-phone::after {
+    content: "";
+    position: absolute;
+    width: var(--phone-button);
+    background: var(--color-ql-phone-edge);
+  }
+
+  .quiz-phone::before {
+    inset-inline-end: calc(100% + var(--phone-edge));
+    top: calc(var(--spacing) * 22);
+    height: calc(var(--spacing) * 6);
+    border-radius: 2px 0 0 2px;
+    box-shadow:
+      0 calc(var(--spacing) * 10) 0 0 var(--color-ql-phone-edge),
+      0 calc(var(--spacing) * 19) 0 0 var(--color-ql-phone-edge);
+  }
+
+  .quiz-phone::after {
+    inset-inline-start: calc(100% + var(--phone-edge));
+    top: calc(var(--spacing) * 30);
+    height: calc(var(--spacing) * 16);
+    border-radius: 0 2px 2px 0;
   }
 
   .quiz-screen {
-    display: grid;
-    gap: calc(var(--spacing) * 2);
-    border-radius: var(--radius-panel);
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 1.5);
+    min-height: calc((var(--phone-width) - var(--phone-bezel) * 2) * 2.05);
+    border-radius: calc(var(--phone-radius) - var(--phone-bezel));
     background: var(--color-inset);
-    padding: calc(var(--spacing) * 6) calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3) calc(var(--spacing) * 2);
+  }
+
+  /* Status bar: the time's place, the camera pill, then signal and battery. */
+  .phone-status {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    margin-block-end: calc(var(--spacing) * 1);
+    color: var(--color-ink);
+  }
+
+  /* A phone's time, as every phone mock-up shows it. Generated content with an empty
+     alternative, so it is never read out; the template holds no digit. */
+  .phone-clock {
+    justify-self: center;
+    font-size: var(--text-xs);
+    line-height: 1;
+    font-weight: var(--font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .phone-clock::before {
+    content: "9:41" / "";
+  }
+
+  .phone-island {
+    width: calc(var(--spacing) * 18);
+    height: calc(var(--spacing) * 5.5);
+    border-radius: var(--radius-pill);
+    background: var(--color-ql-phone);
+  }
+
+  .phone-icons {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: calc(var(--spacing) * 1);
+  }
+
+  /* Four rising bars: one gradient per bar. */
+  .phone-signal {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 2.5);
+    background:
+      linear-gradient(currentcolor, currentcolor) 0 100% / 2px 35% no-repeat,
+      linear-gradient(currentcolor, currentcolor) 33% 100% / 2px 55% no-repeat,
+      linear-gradient(currentcolor, currentcolor) 67% 100% / 2px 78% no-repeat,
+      linear-gradient(currentcolor, currentcolor) 100% 100% / 2px 100% no-repeat;
+  }
+
+  .phone-battery {
+    position: relative;
+    width: calc(var(--spacing) * 5.5);
+    height: calc(var(--spacing) * 2.75);
+    border: 1px solid currentcolor;
+    border-radius: 3px;
+    background: linear-gradient(currentcolor, currentcolor) 1px 50% / 70% calc(100% - 2px) no-repeat;
+  }
+
+  .phone-battery::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: calc(100% + 1px);
+    top: 30%;
+    width: 1.5px;
+    height: 40%;
+    border-radius: 0 1px 1px 0;
+    background: currentcolor;
+  }
+
+  /* The home indicator, at the foot of the screen whatever the state's height. */
+  .phone-home {
+    align-self: center;
+    width: 36%;
+    height: calc(var(--spacing) * 1.25);
+    margin-block-start: auto;
+    border-radius: var(--radius-pill);
+    background: var(--color-ink);
   }
 
   .quiz-phone-top {
@@ -1733,8 +1856,34 @@
     text-align: center;
   }
 
+  /* Equal rows: each row reserves the words of every state it will show, so without this the
+     row that carries both marks would stand taller than the one that never carries any. */
   .quiz-tiles-phone {
     grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 1fr;
+    gap: calc(var(--spacing) * 1.5);
+  }
+
+  /* On the phone the words take the first line and the marks share the second, so a row never
+     grows past two lines. */
+  .quiz-tiles-phone .quiz-tile-layer > :first-child {
+    flex-basis: 100%;
+  }
+
+  .quiz-tiles-phone .replay-mark {
+    flex-basis: auto;
+  }
+
+  /* The phone's tiles are a picture of a screen, not controls: a phone's row height instead of
+     a touch target's (they take no tap), so the phone keeps a phone's proportions. */
+  .quiz-tiles-phone .quiz-tile {
+    min-height: calc(var(--spacing) * 10);
+    padding-block: calc(var(--spacing) * 1.5);
+  }
+
+  .quiz-tiles-phone .quiz-letter {
+    width: calc(var(--spacing) * 5);
+    height: calc(var(--spacing) * 5);
   }
 
   /* The edge keeps its width in every state (only its colour marks the answer), so marking
@@ -1750,14 +1899,14 @@
   .quiz-result {
     border-radius: var(--radius-tile);
     background: var(--color-surface);
-    padding: calc(var(--spacing) * 3);
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
     font-size: var(--text-sm);
     line-height: var(--text-sm--line-height);
   }
 
   .quiz-result-layer {
     display: grid;
-    gap: calc(var(--spacing) * 1);
+    gap: calc(var(--spacing) * 0.5);
   }
 
   .quiz-result .outcome {
@@ -2172,10 +2321,6 @@
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: start;
     }
-
-    .quiz-phone {
-      width: calc(var(--spacing) * 52);
-    }
   }
 
   @media (min-width: 37.5rem) {
@@ -2205,6 +2350,7 @@
     }
 
     .quiz-host,
+    .quiz-phone,
     .quiz-result,
     .nu-consult,
     .nu-mini,
@@ -2217,6 +2363,284 @@
     .quiz-tile.is-correct,
     .quiz-tiles-phone .quiz-tile.is-mine {
       border-color: Highlight;
+    }
+  }
+
+  /* ------------------------------------------------------------- case study (item 7c) */
+
+  /*
+   * A case study is a document, as the résumé is: one column of reading width on a phone; from
+   * 48rem each section's heading moves to a narrow column on the left. The replay's section is
+   * wide: its heading stays above the stage, which needs the whole width.
+   */
+  .case {
+    display: grid;
+    gap: calc(var(--spacing) * 8);
+    padding-block: calc(var(--spacing) * 8) calc(var(--spacing) * 16);
+  }
+
+  .case-head {
+    display: grid;
+    gap: calc(var(--spacing) * 3);
+    max-width: var(--container-measure);
+  }
+
+  .case-crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+
+  /* The separator is drawn, never read: generated content with an empty alternative. */
+  .case-crumbs li + li::before {
+    content: "/" / "";
+    margin-inline-end: calc(var(--spacing) * 2);
+  }
+
+  .case-name {
+    color: var(--color-ink);
+    font-size: var(--text-4xl);
+    line-height: var(--text-4xl--line-height);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--tracking-display);
+  }
+
+  .case-subtitle {
+    color: var(--color-ink);
+    font-size: var(--text-lg);
+    line-height: var(--text-lg--line-height);
+  }
+
+  .case-status {
+    color: var(--color-muted);
+  }
+
+  .case-status b {
+    color: var(--color-ink);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .case-section {
+    display: grid;
+    gap: calc(var(--spacing) * 4);
+    border-top: var(--rule) solid var(--color-line-strong);
+    padding-top: calc(var(--spacing) * 5);
+  }
+
+  .case-h2 {
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  .case-body {
+    display: grid;
+    gap: calc(var(--spacing) * 4);
+    max-width: var(--container-measure);
+  }
+
+  .case-replay {
+    gap: calc(var(--spacing) * 6);
+    max-width: none;
+  }
+
+  .case-replay .project-legend {
+    max-width: var(--container-measure);
+  }
+
+  .case-decision {
+    display: grid;
+    gap: calc(var(--spacing) * 2);
+  }
+
+  .case-decision + .case-decision {
+    margin-top: calc(var(--spacing) * 4);
+  }
+
+  .case-h3 {
+    color: var(--color-ink);
+    font-size: var(--text-lg);
+    line-height: var(--text-lg--line-height);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .case-stack {
+    display: grid;
+    gap: calc(var(--spacing) * 2);
+  }
+
+  .case-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--spacing) * 3) calc(var(--spacing) * 6);
+    border-top: var(--rule) solid var(--color-line-strong);
+    padding-top: calc(var(--spacing) * 6);
+  }
+
+  /*
+   * Figure 1: the drawing, then its parts as a numbered list (the drawing holds only numbers),
+   * side by side once the column is wide enough for both. Strokes in ink and the accent,
+   * numbers in the markers' amber, as on the replay's stage.
+   */
+  .arch {
+    display: grid;
+    gap: calc(var(--spacing) * 4);
+    margin: 0;
+  }
+
+  .arch-layout {
+    display: grid;
+    gap: calc(var(--spacing) * 6);
+    align-items: center;
+  }
+
+  .arch-svg {
+    display: block;
+    width: 100%;
+    max-width: 30rem;
+    height: auto;
+  }
+
+  .arch-node {
+    fill: var(--color-surface);
+    stroke: var(--color-ink);
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+
+  .arch-fill {
+    fill: var(--color-inset);
+  }
+
+  .arch-rule {
+    fill: none;
+    stroke: var(--color-line-strong);
+    stroke-width: 2;
+  }
+
+  .arch-wire {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 2.5;
+  }
+
+  .arch-arrowhead {
+    fill: var(--color-accent);
+  }
+
+  .arch-badge circle {
+    fill: var(--color-amber);
+  }
+
+  .arch-badge text {
+    fill: var(--color-amber-on);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: var(--font-weight-bold);
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+
+  .arch-parts {
+    display: grid;
+    gap: calc(var(--spacing) * 3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .arch-parts > li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: calc(var(--spacing) * 3);
+  }
+
+  .arch-parts b {
+    color: var(--color-ink);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .arch-caption {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+
+  @media (min-width: 48rem) {
+    .case-section {
+      grid-template-columns: 11rem minmax(0, 1fr);
+      gap: calc(var(--spacing) * 8);
+    }
+
+    .case-section-wide {
+      grid-template-columns: minmax(0, 1fr);
+      gap: calc(var(--spacing) * 4);
+    }
+
+    .case-h2 {
+      padding-top: calc(var(--spacing) * 1);
+    }
+  }
+
+  /* Wide screens: the figure takes the page's width, like the replay, so the drawing and its
+     list sit side by side at a size that reads (inside the text column the drawing was a third
+     of the screen's height). */
+  @media (min-width: 72rem) {
+    .case-section-arch {
+      grid-template-columns: minmax(0, 1fr);
+      gap: calc(var(--spacing) * 4);
+    }
+
+    .case-arch-body {
+      max-width: none;
+    }
+
+    .arch-layout {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    }
+
+    .arch-svg {
+      max-width: 36rem;
+    }
+
+    .arch-parts {
+      max-width: var(--container-measure);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .arch-node,
+    .arch-rule,
+    .arch-wire {
+      stroke: CanvasText;
+    }
+
+    .arch-node,
+    .arch-fill {
+      fill: Canvas;
+    }
+
+    .arch-arrowhead,
+    .arch-badge text {
+      fill: CanvasText;
+    }
+
+    .arch-badge circle {
+      fill: Canvas;
+      stroke: CanvasText;
     }
   }
 
