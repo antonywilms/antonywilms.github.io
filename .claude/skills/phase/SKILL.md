@@ -1,5 +1,7 @@
 ---
+name: phase
 description: Plan the next step of the current phase from PLANNING.md and split it across builder agents in parallel.
+disable-model-invocation: true
 argument-hint: "[phase, e.g. F1]"
 ---
 
