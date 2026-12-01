@@ -174,6 +174,11 @@ def pages_wiring(doc: dict[str, Any]) -> list[str]:
         problems.append(f"dry-run runs on {dry.get('if')!r}")
     if dry.get("needs") != ["checks"]:
         problems.append(f"dry-run needs {dry.get('needs')}")
+    # Only the quality gates may build with provisional files; publishing never does.
+    for step in jobs["build"].get("steps", []):
+        builds = step.get("uses") == "./.github/actions/build-site"
+        if builds and (step.get("with") or {}).get("allow-provisional", "false") != "false":
+            problems.append("the publishing build allows provisional files")
     gate_outputs = jobs["gate"].get("outputs", {})
     if gate_outputs.get("attempt") != "${{ steps.decide.outputs.attempt }}":
         problems.append("gate does not pass on its attempt")
@@ -187,6 +192,18 @@ def pages_wiring(doc: dict[str, Any]) -> list[str]:
 
 def ci_is_callable(doc: dict[str, Any]) -> list[str]:
     problems = []
+    browser = doc.get("jobs", {}).get("browser")
+    if browser is None:
+        problems.append("ci.yml has no browser job")
+    else:
+        steps = browser.get("steps", [])
+        build = [s for s in steps if s.get("uses") == "./.github/actions/build-site"]
+        if not build or (build[0].get("with") or {}).get("allow-provisional") != "true":
+            problems.append("the browser job does not build like the quality gate")
+        runs = " ".join(str(s.get("run", "")) for s in steps)
+        for command in ("pytest -m e2e --no-cov", "python scripts/lighthouse_ci.py"):
+            if command not in runs:
+                problems.append(f"the browser job does not run {command}")
     if "workflow_call" not in doc["on"]:
         problems.append("ci.yml cannot be called")
     if not str(doc.get("concurrency", {}).get("group", "")).startswith("${{ github.workflow }}"):
@@ -343,6 +360,29 @@ def test_an_unpinned_or_unversioned_action_is_caught() -> None:
 def test_a_checkout_that_keeps_its_token_is_caught() -> None:
     doc = broken_pages(lambda d: d["jobs"]["gate"]["steps"][0].pop("with"))
     assert persisted_credentials(doc) != []
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda d: d["jobs"].pop("browser"),
+        lambda d: d["jobs"]["browser"]["steps"][1].pop("with"),
+        lambda d: d["jobs"]["browser"]["steps"].pop(3),
+        lambda d: d["jobs"]["browser"]["steps"].pop(4),
+    ],
+    ids=["no-browser-job", "strict-browser-build", "no-e2e", "no-lighthouse"],
+)
+def test_a_missing_browser_gate_is_caught(change: Callable[[dict[str, Any]], None]) -> None:
+    doc = copy.deepcopy(load(WORKFLOWS / "ci.yml"))
+    change(doc)
+    assert ci_is_callable(doc) != []
+
+
+def test_a_publishing_build_with_provisional_files_is_caught() -> None:
+    doc = broken_pages(
+        lambda d: d["jobs"]["build"]["steps"][1].update({"with": {"allow-provisional": "true"}})
+    )
+    assert pages_wiring(doc) != []
 
 
 def test_ci_without_its_call_or_queue_is_caught() -> None:

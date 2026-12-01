@@ -104,6 +104,43 @@ jobs:
           path: coverage.xml
           if-no-files-found: ignore
 
+  # The published pages in a real browser (ADR-0012): axe, layout, the replays, the CSP, and
+  # Lighthouse CI. A quality gate like the checks job, so it builds with provisional files; only
+  # the Pages workflow's publishing build is strict (ADR-0010).
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the site
+        uses: ./.github/actions/build-site
+        with:
+          allow-provisional: "true"
+
+      - name: Install Chromium for Playwright
+        run: uv run playwright install --with-deps chromium
+
+      - name: Browser tests (Playwright, axe)
+        run: uv run pytest -m e2e --no-cov
+
+      # Serves build/ like GitHub Pages, stops if a measured page is not gzipped, then runs LHCI.
+      - name: Lighthouse CI
+        run: uv run python scripts/lighthouse_ci.py
+
+      - name: Upload screenshots, axe notes and Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-report
+          path: e2e-artifacts/
+          retention-days: 14
+          if-no-files-found: ignore
+
   secrets-scan:
     runs-on: ubuntu-latest
     timeout-minutes: 5

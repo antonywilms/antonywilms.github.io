@@ -47,6 +47,18 @@ uv run python scripts/check.py   # the CI quality gates: CSS build, prototypes c
                                  # pytest (>= 90%), check --deploy
 ```
 
+The browser tests (Playwright with axe) and Lighthouse CI run on the built site (ADR-0012). The
+full `check.py` includes them once Chromium and the npm tools are installed:
+
+```bash
+uv run playwright install chromium            # once
+DJANGO_SETTINGS_MODULE=config.settings.static uv run python manage.py build_static --allow-provisional
+uv run pytest -m e2e --no-cov                 # browser tests only
+uv run python scripts/lighthouse_ci.py        # Lighthouse CI on the gzip-served build
+```
+
+Screenshots, axe notes and Lighthouse reports land in `e2e-artifacts/` (CI uploads it).
+
 The secrets scan (gitleaks) runs in CI and in the pre-commit hook. `make check` is a shortcut for the same command where `make` is available.
 
 ## Publishing
