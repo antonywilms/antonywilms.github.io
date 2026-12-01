@@ -62,3 +62,25 @@ and GitHub Pages serves it over HTTPS at no cost.
   items leave F3.
 - **Repository visibility:** the code becomes public at launch as planned (D8), in the new
   repository.
+
+## Amendment (2026-12-01): the publishing workflow and its gate
+
+- `pages.yml` calls `ci.yml` (`workflow_call`) for its checks, so there is one definition of
+  them; CI's concurrency group carries the workflow's name, so the two never share a queue.
+- Whether a run publishes is decided by `scripts/pages_gate.py`, under test, not by a workflow
+  expression: `main` only, the repository public (asked of the GitHub API; any doubt means no),
+  the variable `PUBLISH_SITE`, and either a dispatch whose `approved_sha` is the commit
+  `/release-check` approved or, once `PUBLISH_AUTO` is set, a push or the weekly schedule. A
+  push or scheduled deployment is skipped when `main` has moved on since its build.
+  The gate's answer names its run attempt, so re-running build or deploy alone goes through the
+  gate again; the API is asked only once the local conditions hold. Before packing,
+  `scripts/check_publish_tree.py` requires the expected pages and refuses symbolic and hard
+  links, which would put another file's bytes into the published site.
+- Every action is pinned to a full commit SHA with its version as a comment; Dependabot updates
+  them after a seven-day cooldown. `apps/core/tests/test_workflows.py` checks the pins, the
+  permissions (only `deploy` may write to Pages or ask for an OIDC token) and the wiring.
+- Making the repository public is a launch step with its own gate (`PLANNING.md`). GitHub keeps
+  every pull request's diff (`refs/pull/*`) after a history rewrite, so material that must stay
+  private (D7) cannot be removed from this repository by a rewrite alone: if any remains, the
+  code moves to a fresh public repository with a clean history, or GitHub Support purges the
+  references first.

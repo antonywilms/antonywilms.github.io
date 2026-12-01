@@ -1,0 +1,149 @@
+name: Pages
+
+# Publishes the static site to GitHub Pages (ADR-0008). It lands switched off: nothing publishes
+# until the launch gate in PLANNING.md has run and Antony sets the PUBLISH_SITE variable. The
+# decision is scripts/pages_gate.py, tested in apps/core/tests/test_pages_gate.py; the wiring
+# below is tested in apps/core/tests/test_workflows.py.
+on:
+  push:
+    branches: [main]
+  # Weekly, so the footer's "Last deploy" date stays honest (ADR-0008).
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry-run: build a downloadable artifact, never deployed. publish: the launch gate's deployment."
+        type: choice
+        options: [dry-run, publish]
+        default: dry-run
+      approved_sha:
+        description: "publish only: the full commit SHA that /release-check approved."
+        type: string
+        default: ""
+
+permissions: {}
+
+# One run at a time, from the checks to the deployment, so a build and its deployment are never
+# split by another run. A newer run waiting replaces an older one that has not started.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  # The same checks as CI, from the one definition in ci.yml.
+  checks:
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: ./.github/workflows/ci.yml
+
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      publish: ${{ steps.decide.outputs.publish }}
+      attempt: ${{ steps.decide.outputs.attempt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The project's Python (.python-version): the runner's own python3 is older, and the
+      # script uses its syntax.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - name: Decide whether this run publishes
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISH_SITE: ${{ vars.PUBLISH_SITE }}
+          PUBLISH_AUTO: ${{ vars.PUBLISH_AUTO }}
+          MODE: ${{ inputs.mode }}
+          APPROVED_SHA: ${{ inputs.approved_sha }}
+        run: python scripts/pages_gate.py
+
+  build:
+    needs: [checks, gate]
+    if: needs.gate.outputs.publish == 'true' && needs.gate.outputs.attempt == format('{0}', github.run_attempt)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Build the site
+        uses: ./.github/actions/build-site
+      - name: Upload the site for Pages
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: build/
+
+  deploy:
+    needs: [checks, gate, build]
+    if: needs.gate.outputs.publish == 'true' && needs.gate.outputs.attempt == format('{0}', github.run_attempt)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # A push or the schedule deploys only while its commit is still main's head, so an older
+      # build never replaces a newer one. A dispatch deploys the SHA the gate approved.
+      - name: Is the built commit still the head of main?
+        id: fresh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REPOSITORY: ${{ github.repository }}
+          BUILT: ${{ github.sha }}
+        run: |
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          head="$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)"
+          if [ "$head" = "$BUILT" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "main moved on to $head; $BUILT is not deployed"
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Deploy to GitHub Pages
+        id: deployment
+        if: steps.fresh.outputs.current == 'true'
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # A manual dry run: the same checks and build, a plain artifact to download, no Pages access.
+  dry-run:
+    needs: [checks]
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'dry-run'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Build the site
+        uses: ./.github/actions/build-site
+        with:
+          allow-provisional: "true"
+      - name: Upload the dry-run site
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-dry-run
+          path: build/
+          retention-days: 7
+          if-no-files-found: error
