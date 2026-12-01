@@ -76,7 +76,7 @@ Plan, rules, strategy and research: [docs/visual-identity-plan.md](docs/visual-i
 - [ ] Playwright (visual, accessibility with axe, interaction) and Lighthouse CI in the pipeline
 - [ ] Pin third-party GitHub Actions (`astral-sh/setup-uv`, `gitleaks/gitleaks-action`) to commit SHAs, bumped by Dependabot
 - [x] Static build: `manage.py build_static` with tests (ADR-0008)
-- [ ] Employer logos on the career timeline (D17): Volvo Group and Electrolux Group
+- [x] Official logos (D17): Electrolux Group, Volvo Group, UFPR, BME and FGV from each organisation's own site, recorded in `static/img/logos/README.md`; the publishing build no longer refuses them (Antony, 2026-12-01)
 - [x] History scan and rewrite, then the clean history pushed to the new repository `antonywilms.github.io` (Antony pushed on 2026-11-21; it stays private until the Pages item makes it public; the old `portfolio` repository stays private)
 - [ ] GitHub Actions: CI, `build_static` and publication to GitHub Pages from `main`; a weekly scheduled build
 - [ ] Home performance budget (from V.7 item 7a): Lighthouse mobile performance on the Home is 90–100 locally (median 93, under 95), from the page's first layout; profile it on GitHub Pages and on a real phone, then fix or record the cause
