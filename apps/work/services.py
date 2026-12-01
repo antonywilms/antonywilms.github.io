@@ -89,7 +89,7 @@ def quizlive_context(book: FactBook, copy: CopyBook, *, show_drafts: bool) -> di
         # The replay's own limits ("not a live demo") stand without limits_1 (review 7c).
         "limits": "limits_1" in c or (replay["quiz"] is not None and "limits_replay" in c),
         # The stack and the link stand on their own: the section is drawn when any of it shows.
-        "built": bool(present(c, "built_1", "built_2"))
+        "built": bool(present(c, "built_1", "built_2", "built_3"))
         or ("stack_label" in c and bool(projects["quizlive"].stack))
         or (links["how_built"].href is not None and "how_built" in shared),
         "next": "next_1" in c,

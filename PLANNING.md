@@ -70,7 +70,7 @@ Plan, rules, strategy and research: [docs/visual-identity-plan.md](docs/visual-i
 
 ## F3 — Core build
 
-- [ ] QuizLive: an automated test suite for the WebSocket consumer and the scoring, in the QuizLive repository (next, with its own plan for Antony to approve; a `quizlive-*` fact changes only after he approves it)
+- [x] QuizLive's facts reflect its tests: QuizLive gained 99 tests in November (its step 13d); `quizlive-how-built` and `quizlive-next` rewritten from a dated run, the timer bug the tests found added as `quizlive-tests-timer-bug` (Antony, 2026-12-01). Re-measure the count whenever QuizLive's tests change
 - [ ] Apps: `work` (case studies), `engineering`; pages Home, Work, About, Résumé (HTML + PDF via WeasyPrint), Contact (rate-limited, bot-protected)
 - [ ] Keyboard navigation (the theme toggle and the ⌘K palette are not in v1: plan decisions D5 and D13)
 - [ ] Playwright (visual, accessibility with axe, interaction) and Lighthouse CI in the pipeline
