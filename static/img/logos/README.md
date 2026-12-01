@@ -19,10 +19,14 @@ pipes out of the text above and below the table.
 
 | File | Organisation | Source | Added | Before launch | Status |
 | --- | --- | --- | --- | --- | --- |
-| `electrolux-group.png` | Electrolux Group | Copied from a third-party public website; original source not recorded | 2026-11-22 | Official file; Electrolux Group brand rules | provisional |
-| `volvo.svg` | Volvo Group | SVG Repo, copied from a third-party public website | 2026-11-22 | Official Volvo Group file; brand rules | provisional |
-| `ufpr.png` | Federal University of Paraná (UFPR) | Public SVG collection on GitHub (`detain/svg-logos`) | 2026-11-22 | File from UFPR's brand manual | provisional |
-| `bme.png` | Budapest University of Technology and Economics (BME) | BME research-group template repository (`ftsrg/templates`, `bme-1782-logo`) | 2026-11-22 | Confirm the usage terms | provisional |
-| `fgv.png` | Fundação Getulio Vargas (FGV) | Cropped from a third-party repository's "FGV Conhecimento" SVG | 2026-11-22 | File from FGV's brand manual | provisional |
+| `electrolux-group.svg` | Electrolux Group | The logotype on electroluxgroup.com (`wp-content/themes/electrolux_2023/assets/images/logo-blue-2022.svg`), the same artwork as the official download at electroluxgroup.com/en/images/logotype/, which offers only EPS and a square PNG | 2026-12-01 | Done: official artwork, unchanged | official |
+| `volvo.svg` | Volvo Group | The logotype on volvogroup.com (site header, `logo-volvo-group.svg`); the group's media bank offers no public download | 2026-12-01 | Done: official artwork, unchanged | official |
+| `ufpr.webp` | Federal University of Paraná (UFPR) | UFPR's brand manual page (ufpr.br/sucom/manual-de-marca/, `ufpr_1000.jpg`), cropped to the artwork and resized to 640 px wide | 2026-12-01 | Done: official artwork, unchanged design | official |
+| `bme.png` | Budapest University of Technology and Economics (BME) | BME's identity elements page (bme.hu/en/identity_elements, `BME LOGO_2025.zip`, horizontal colour), cropped to the artwork | 2026-12-01 | Done: official artwork, unchanged design | official |
+| `fgv.svg` | Fundação Getulio Vargas (FGV) | The logotype on portal.fgv.br (`sites/default/files/logo.svg`); FGV publishes no brand download | 2026-12-01 | Done: official artwork, unchanged | official |
+
+Each logo is shown only beside the organisation's name, as a factual reference to where Antony
+worked or studied, never as an endorsement (Antony's decision, 2026-12-01). Crops only remove
+the white margin around the artwork; the tile gives the clear space.
 
 X1 Tecnologias has no official logo and stays as text only (D17).

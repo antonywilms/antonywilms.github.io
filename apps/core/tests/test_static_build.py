@@ -369,8 +369,9 @@ def test_the_real_logo_readme_is_read() -> None:
     files = sorted(p.name for p in (static / "img" / "logos").iterdir() if p.name != "README.md")
     registry = read_logo_registry(static)
     assert registry.errors == ()
-    # Today every logo is provisional. Whoever clears a file for publication updates this line.
-    assert list(registry.provisional) == files
+    assert files == ["bme.png", "electrolux-group.svg", "fgv.svg", "ufpr.webp", "volvo.svg"]
+    # Every logo is official since 2026-12-01: a publishing build is no longer refused for them.
+    assert list(registry.provisional) == []
 
 
 # --- CSP ----------------------------------------------------------------------------------

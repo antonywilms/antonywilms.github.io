@@ -620,8 +620,10 @@
     @apply inline-flex h-16 w-fit items-center gap-2 rounded-tile border border-line bg-surface px-3.5;
   }
 
+  /* A fixed height and the width from the logo's own proportions, so an SVG with only a viewBox
+     sizes like a bitmap; a logo wider than the cap shrinks inside its box, never stretched. */
   .logo-tile > img {
-    @apply block h-auto max-h-10 w-auto max-w-40;
+    @apply block h-10 w-auto max-w-40 object-contain;
   }
 
   /*
