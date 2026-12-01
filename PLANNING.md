@@ -31,7 +31,7 @@ Roadmap, phases and open decisions. The full plan (positioning, market research,
 - [x] Review every entry in `content/facts.yaml`, fill the TODOs and approve what is true (Antony) — facts v2 approved; nutriapp stays draft until the partner agrees
 - [x] Check the side-work policy (Antony)
 - [ ] Agree with the nutriapp partner what can be shown publicly (Antony)
-- [ ] Choose and buy the domain (Antony)
+- [x] Domain: none to buy. The site lives at `antonywilms.github.io` (ADR-0008); a custom domain only if a later need appears (Antony, 2026-12-01)
 - [x] Decide hosting: GitHub Pages for the site, ADR-0008 (2026-11-21)
 
 ## F1 — Research and content
@@ -52,18 +52,18 @@ Plan, rules, strategy and research: [docs/visual-identity-plan.md](docs/visual-i
 - [x] V.4 — Visual identity: wordmark, palette with measured contrast, type, grid, motion, motif (plan section 8, `docs/design-system.md`)
 - [x] V.5 — Three prototypes (Home + one case study each) in `docs/prototypes/visual-identity/`
 - [x] V.6 — Review and choice: reviewers, `recruiter-persona` 10 s / 30 s / 2 min test, prototype round 2 (one combined direction), ADR-0006. The tests with 3 real people and Safari move to F3, on the final domain (Antony, 2026-11-18)
-- [ ] V.7 — Build the chosen direction in Django (part of F3). **Direction C, "Blueprint to Product"** (ADR-0010, chosen by Antony on 2026-11-22), mobile-first; reference in `docs/design/direction-c/`
+- [x] V.7 — Build the chosen direction in Django (part of F3). **Direction C, "Blueprint to Product"** (ADR-0010, chosen by Antony on 2026-11-22), mobile-first; reference in `docs/design/direction-c/`
   - [x] Part 1a — base layout (header, footer) and Home with the replay's final state rendered on the server, from the copy layer (ADR-0009); availability fact revised (D11, 2026-11-21). Built in the combined direction (ADR-0006); the layout and the copy layer stay as the foundation
-  - [ ] Part 1b — the replay script (play, pause, step, live region), built in the combined direction and parked (git stash on `feat/home-replay`); its engine is reused in item 6
+  - [x] Part 1b — the replay script (play, pause, step, live region), built in the combined direction and parked (git stash on `feat/home-replay`); absorbed by item 6, whose replays run on its engine
   - [x] Item 1 — Direction C recorded: ADR-0010, the handoff and reference in `docs/design/direction-c/`, the new facts merged (three approved, five drafts), provisional logos in `static/img/logos/` (the static build refuses them and fails closed on an unreadable registry)
   - [x] Item 2 — Tokens and base components: colours, radii, shadows, pills, chips, logo tile, card, navy band with the grid, stats strip; contrast measured; `docs/design-system.md` rewritten; the V.5/V.6 prototypes frozen
   - [x] Item 3 — Hero and the drawing sheet: the CSS-only loop in a size container, the CSS-only pause toggle (a checkbox, no JavaScript), reduced motion
   - [x] Item 4 — Experience: the two-lane timeline from fact dates and the cards with logos; the MBA focus card
   - [x] Item 5 — Skills, contact and footer
   - [x] Item 6 — Selected work with the two replays: QuizLive first (part 1b's engine), nutriapp after the partner agrees (D7). 6a (#9) and 6b built; nutriapp's panel shows only in the local preview until every nutriapp fact is approved (D7)
-  - [ ] Item 7 — Responsive QA at 360/390/768/1040/1440, axe, Lighthouse, `build_static` and the CSP `<meta>`; then `/resume` and the QuizLive case study
-    - [ ] 7a — QA of the published Home (`docs/qa/v7-item7a/`): done except the performance budget. Lighthouse performance on the Home is 90–100 (median 93, under 95), from the page's first layout; to profile on a real phone and on GitHub Pages
-    - [ ] 7b — `/resume`
+  - [x] Item 7 — Responsive QA at 360/390/768/1040/1440, axe, Lighthouse, `build_static` and the CSP `<meta>`; then `/resume` and the QuizLive case study
+    - [x] 7a — QA of the published Home (`docs/qa/v7-item7a/`). The performance budget moves to F3, to be measured once the site is on GitHub Pages (Antony, 2026-12-01)
+    - [x] 7b — `/resume`
       - [x] 7b1 — the HTML page and its print style
       - [x] 7b2 — the PDF with WeasyPrint, in `build_static` and CI
     - [x] 7c — the QuizLive case study
@@ -79,9 +79,11 @@ Plan, rules, strategy and research: [docs/visual-identity-plan.md](docs/visual-i
 - [ ] Employer logos on the career timeline (D17): Volvo Group and Electrolux Group
 - [x] History scan and rewrite, then the clean history pushed to the new repository `antonywilms.github.io` (Antony pushed on 2026-11-21; it stays private until the Pages item makes it public; the old `portfolio` repository stays private)
 - [ ] GitHub Actions: CI, `build_static` and publication to GitHub Pages from `main`; a weekly scheduled build
-- [ ] Make `antonywilms/cs50-final-projects` public (evidence for approved facts) and update LinkedIn to match the site (English level, "SR" in the job title, Volvo teams in Sweden and Mexico)
+- [ ] Home performance budget (from V.7 item 7a): Lighthouse mobile performance on the Home is 90–100 locally (median 93, under 95), from the page's first layout; profile it on GitHub Pages and on a real phone, then fix or record the cause
+- [x] Make `antonywilms/cs50-final-projects` public (evidence for approved facts) (Antony, 2026-12-01)
+- [ ] Update LinkedIn to match the site (Antony): job title and English level done (2026-12-01); Volvo teams in Sweden and Mexico to do. LinkedIn keeps only the latest title per employer, by choice
 - [ ] Known gaps from ADR-0006: fonts on Android without Arial (metric-matched fallback), and the replay's live region and scrollable log with a real screen reader
-- [ ] On the final domain: 10-second test with 3 real people (a developer, a recruiter or hiring manager, a non-native English speaker) and Safari on a real iPhone and Mac; headline A, B or C decided from them (plan decision D2)
+- [ ] On the published site (`antonywilms.github.io`): 10-second test with 3 real people (a developer, a recruiter or hiring manager, a non-native English speaker) and Safari on a real iPhone and Mac; headline A, B or C decided from them (plan decision D2)
 - [ ] `/release-check` → Launch v1
 
 ## F4 — Demos and signature features
@@ -104,7 +106,7 @@ The site stays static (ADR-0008); the live demos and the assistant run on separa
 
 | Decision | Options | Status |
 | --- | --- | --- |
-| Domain name | e.g. `<name>.dev` | Open — `antonywilms.github.io` until then |
+| Domain name | e.g. `<name>.dev` | **Decided** — none for now: `antonywilms.github.io` (Antony, 2026-12-01; ADR-0008) |
 | Hosting | GitHub Pages for the site; demos elsewhere in v2 | **Decided** — ADR-0008 (site at `antonywilms.github.io`, no custom domain for now); demo hosting open |
 | nutriapp exposure | Case study only / + screenshots / + sandbox | Talk to partner |
 | Internal Electrolux projects | Leave out / generic mention with permission | **Generic mention** (Antony, 2026-11-22): "internal tools at his engineering job", no name, data, format, image or figure (ADR-0010) |
