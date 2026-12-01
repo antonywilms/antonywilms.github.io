@@ -1,5 +1,6 @@
 ---
-description: Send the current plan to Codex for an independent critique against the real code, before building (large or risky items).
+name: plan-review
+description: "Send the current plan to Codex for an independent critique against the real code, before building. Use for large or risky items (security, AI, public endpoints, demos, infrastructure, several apps), or when Antony types /plan-review. Not for small items."
 argument-hint: "[optional focus, e.g. security, truthfulness, performance]"
 ---
 

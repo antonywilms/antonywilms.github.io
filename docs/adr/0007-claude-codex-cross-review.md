@@ -111,3 +111,22 @@ ChatGPT Plus limit, was adopted, identical to nutriapp's (ADR-0036, revision 2):
 
 Not adopted: six rounds per review (two remain), the exact-head CI gate and audit comment on the PR
 (one author, short branches), and the task router with an external classifier.
+
+## Revision 3 (2026-11-30): checklists and commands as skills
+
+From `ai-workflows` 1.1.0:
+
+1. **Checklists become skills** in `.claude/skills/` (`security-checklist`, `quality-checklist`,
+   `test-checklist`, `ui-checklist`, `accessibility-checklist`, `performance-checklist`,
+   `interaction-checklist`, `ai-guardrails-checklist`, `dependency-checklist`). Each loads while
+   Claude edits matching files (`paths`), so problems are avoided while building, not only found in
+   review. The reviewer agents preload theirs (`skills:`) and `AGENTS.md` points Codex at the same
+   files: one source. The checklist text did not change; it only moved out of the agent files.
+2. **`/review`, `/plan-review`, `/delegate`, `/release-check` and `/phase` become skills** (same
+   commands). Claude can start `review` and `plan-review` on its own when their description
+   matches; `phase`, `delegate` and `release-check` run only when Antony types them.
+3. **`adr` skill** to write and revise ADRs.
+4. Builder agents, `fact-checker`, `recruiter-persona`, `responsive-visual-qa`, `portfolio-strategist`
+   and `release-readiness` are unchanged.
+5. Not a plugin: plugin files live outside the repository, and Codex, which reviews inside it, would
+   no longer see the checklists.

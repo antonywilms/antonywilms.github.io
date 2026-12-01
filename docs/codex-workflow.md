@@ -78,12 +78,12 @@ manual `/codex:adversarial-review`:
 
 | The diff touches | Focus |
 | --- | --- |
-| Views, forms, settings, public endpoints, infra | `security: apply .claude/agents/security-reviewer.md` |
-| Behaviour, bug fixes | `tests: apply .claude/agents/test-guardian.md` |
-| Templates, CSS | `UI and accessibility: apply .claude/agents/ui-consistency-reviewer.md and .claude/agents/accessibility-reviewer.md` |
-| Assets, images, queries | `performance: apply .claude/agents/performance-reviewer.md` |
-| `apps/ask`, prompts | `AI guardrails: apply .claude/agents/ai-guardrails-reviewer.md` |
-| Interactive JS, demos | `interaction states: apply .claude/agents/interaction-qa.md` |
+| Views, forms, settings, public endpoints, infra | `security: apply .claude/skills/security-checklist/SKILL.md` |
+| Behaviour, bug fixes | `tests: apply .claude/skills/test-checklist/SKILL.md` |
+| Templates, CSS | `UI and accessibility: apply .claude/skills/ui-checklist/SKILL.md and .claude/skills/accessibility-checklist/SKILL.md` |
+| Assets, images, queries | `performance: apply .claude/skills/performance-checklist/SKILL.md` |
+| `apps/ask`, prompts | `AI guardrails: apply .claude/skills/ai-guardrails-checklist/SKILL.md` |
+| Interactive JS, demos | `interaction states: apply .claude/skills/interaction-checklist/SKILL.md` |
 
 ## Usage limits
 

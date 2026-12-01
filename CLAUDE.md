@@ -64,7 +64,7 @@ AGENTS.md        instructions for Codex (first review pass)
 
 ## Agent team
 
-Builders create; reviewers verify. No agent approves its own work, and any **blocking** reviewer can stop a merge. Review has two layers (ADR-0007): **Codex** does the first pass on every change with the same checklists (`AGENTS.md` maps each area to an agent file); the **Claude reviewers** below run only where they add something Codex cannot do here — driving a browser, checking facts, AI guardrails at the end of an item — or when Codex is out of usage.
+Builders create; reviewers verify. No agent approves its own work, and any **blocking** reviewer can stop a merge. Review has two layers (ADR-0007): **Codex** does the first pass on every change with the same checklists (`AGENTS.md` maps each area to a checklist skill); the **Claude reviewers** below run only where they add something Codex cannot do here — driving a browser, checking facts, AI guardrails at the end of an item — or when Codex is out of usage.
 
 | Builder | Owns | Model |
 | --- | --- | --- |
@@ -100,7 +100,9 @@ A BLOCKER or HIGH finding from Codex blocks the merge exactly like a ★ reviewe
 
 The end-of-item reviewers (`accessibility-reviewer`, `performance-reviewer`, `ai-guardrails-reviewer`) run once per item, never per change.
 
-Slash commands: `/phase` (plan and split the next item across builders), `/plan-review` (Codex critique of a plan), `/delegate` (small task to Codex, reviewed by Claude), `/review` (calls Codex automatically, then only the Claude reviewers still needed), `/release-check` (full gate before a deploy).
+Skills (`.claude/skills/`), also slash commands: `/phase` (plan and split the next item across builders), `/plan-review` (Codex critique of a plan), `/delegate` (small task to Codex, reviewed by Claude), `/review` (calls Codex automatically, then only the Claude reviewers still needed), `/release-check` (full gate before a deploy), `/adr` (write or revise an ADR). Claude starts `review` on its own at the end of each item; `phase`, `delegate` and `release-check` run only when Antony types them.
+
+**Checklist skills.** The reviewers' checklists (security, quality, tests, UI, accessibility, performance, interaction, AI guardrails, dependencies) are skills in `.claude/skills/`. They load while you edit matching files: apply them as you build, so the review has less to find. The reviewer agents preload theirs and Codex reads the same files: one source.
 
 ## Commands
 

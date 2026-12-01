@@ -1,5 +1,6 @@
 ---
-description: Automatic two-layer review. Claude runs Codex in a read-only sandbox through scripts/codex/codex_review.py, triages the findings and runs only the Claude reviewers that are still needed.
+name: review
+description: "Automatic two-layer review of the current PLANNING.md item. Claude runs Codex in a read-only sandbox through scripts/codex/codex_review.py, triages the findings and runs only the Claude reviewers still needed. Use on your own when an item's implementation is done and make fast passes, or when Antony types /review. Not while an item is half-built."
 argument-hint: "[--uncommitted to review only uncommitted changes]"
 ---
 

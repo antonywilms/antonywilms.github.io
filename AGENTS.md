@@ -41,19 +41,19 @@ ones specific to Claude Code (agents, slash commands, asking for plan approval).
    prompt wins where it differs from this section. In every review, including `/codex:review` run by
    hand, do not change, create or delete any file.
 2. Focus on the diff; read surrounding code when needed.
-3. Apply the checklist of the specialist for each area. The checklists are Claude's reviewer
-   agents and apply to you too:
+3. Apply the checklist for each area. The checklists are skills in `.claude/skills/`, the same ones
+   Claude applies while building and its reviewer agents preload; ignore their frontmatter:
 
 | Area of the diff | Checklist |
 | --- | --- |
-| Python (views, models, services, settings) | `.claude/agents/quality-reviewer.md`, `.claude/agents/security-reviewer.md` |
-| Behaviour changes, bug fixes | `.claude/agents/test-guardian.md` (do not run the suite; point out untested behaviour) |
-| Templates, CSS | `.claude/agents/ui-consistency-reviewer.md`, `.claude/agents/accessibility-reviewer.md` (static checks: semantics, labels, focus order, contrast from tokens) |
-| Static assets, images, queries, caching | `.claude/agents/performance-reviewer.md` (static checks: payload, N+1, caching headers) |
-| Interactive JS, HTMX, demos | `.claude/agents/interaction-qa.md` (read the states; you do not drive a browser) |
-| `apps/ask`, prompts, model or provider | `.claude/agents/ai-guardrails-reviewer.md` |
-| Docker, CI, infrastructure | `.claude/agents/security-reviewer.md` |
-| Dependencies (`pyproject.toml`, `uv.lock`, `package.json`) | `.claude/agents/dependency-auditor.md` |
+| Python (views, models, services, settings) | `.claude/skills/quality-checklist/SKILL.md`, `.claude/skills/security-checklist/SKILL.md` |
+| Behaviour changes, bug fixes | `.claude/skills/test-checklist/SKILL.md` (do not run the suite; point out untested behaviour) |
+| Templates, CSS | `.claude/skills/ui-checklist/SKILL.md`, `.claude/skills/accessibility-checklist/SKILL.md` (static checks: semantics, labels, focus order, contrast from tokens) |
+| Static assets, images, queries, caching | `.claude/skills/performance-checklist/SKILL.md` (static checks: payload, N+1, caching headers) |
+| Interactive JS, HTMX, demos | `.claude/skills/interaction-checklist/SKILL.md` (read the states; you do not drive a browser) |
+| `apps/ask`, prompts, model or provider | `.claude/skills/ai-guardrails-checklist/SKILL.md` |
+| Docker, CI, infrastructure | `.claude/skills/security-checklist/SKILL.md` |
+| Dependencies (`pyproject.toml`, `uv.lock`, `package.json`) | `.claude/skills/dependency-checklist/SKILL.md` |
 
 4. For each finding: `### [SEVERITY][AXIS] ID title` with SEVERITY = BLOCKER, HIGH, MEDIUM or LOW,
    file and line, the quoted code, a concrete reproduction ("a visitor could X and get Y") and the

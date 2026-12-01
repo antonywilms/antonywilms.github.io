@@ -1,5 +1,7 @@
 ---
+name: delegate
 description: Delegate a small, well-scoped task to Codex; Claude then reviews the diff before Antony accepts it.
+disable-model-invocation: true
 argument-hint: "<task description>"
 ---
 
