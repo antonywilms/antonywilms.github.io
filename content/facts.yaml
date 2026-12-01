@@ -57,7 +57,8 @@ facts:
       At Electrolux Group (Fabric Care) since 2016 — analyst until graduating
       in 2017, now Senior Product Development Engineer and Global & Regional
       Domain Manager.
-    evidence: {type: link, ref: "https://www.linkedin.com/in/antony-wilms/"}
+    # LinkedIn shows only the latest title per employer (Antony's choice, 2026-12-01).
+    evidence: {type: self, ref: "Confirmed by Antony, 2026-12-01; LinkedIn (https://www.linkedin.com/in/antony-wilms/) shows the current title only"}
     public: true
     status: approved
 
@@ -564,25 +565,42 @@ facts:
   - id: quizlive-how-built
     section: projects
     claim: >-
-      QuizLive has no automated test suite yet: most steps record, in the
-      planning file or the commit message, the checks used to verify them,
-      and those checks are not kept as a test suite. It is not deployed; the
-      deployment configuration is written and runs Django's deployment
-      check locally with no errors and two warnings left on purpose.
+      QuizLive has an automated test suite in progress: 99 tests cover
+      scoring, game rules, server authority and the WebSocket consumer,
+      through Django's test runner and Channels' WebsocketCommunicator.
+      Tests for the screens and permissions, and a CI run, are still to
+      come. It is not deployed; the deployment configuration is written and
+      runs Django's deployment check locally with no errors and two warnings
+      left on purpose.
+    # Re-measure whenever QuizLive's tests change: the count is a dated run.
+    evidence:
+      type: measurement
+      ref: "python manage.py test on QuizLive commit 7238aec, 2026-12-01: Ran 99 tests, OK (games/tests/); planning.md steps 6, 13d and 15; railway.toml"
+    public: true
+    status: approved  # by Antony, 2026-12-01
+
+  - id: quizlive-tests-timer-bug
+    section: projects
+    claim: >-
+      Writing the WebSocket tests found a bug: when time ran out, the server
+      could cancel its own reveal, so with Redis no screen could get the
+      round's result. The fix came with a regression test that reproduces
+      Redis's timing.
     evidence:
       type: repo
-      ref: "QuizLive planning.md ('Verificado' notes; steps 6, 13c and 15), commit messages, railway.toml and the empty tests.py files"
+      ref: "QuizLive commit 7238aec ('Passo 13d.5a'); planning.md step 13d, items 2 and 5a; games/tests/test_consumer.py, test_fim_do_tempo_entrega_o_resultado_quando_a_camada_cede_a_vez"
     public: true
-    status: approved
+    status: approved  # by Antony, 2026-12-01
 
   - id: quizlive-next
     section: projects
     claim: >-
-      Next in the plan: sign-in with a social account and email
-      confirmation, then the first deployment.
-    evidence: {type: repo, ref: "QuizLive planning.md, steps 14 and 15"}
+      Next in the plan: tests for the screens and permissions and a CI run,
+      then sign-in with a social account and email confirmation, then the
+      first deployment.
+    evidence: {type: repo, ref: "QuizLive planning.md, step 13d (items 3 and 4), steps 14 and 15"}
     public: true
-    status: approved
+    status: approved  # by Antony, 2026-12-01
 
 projects:
   - slug: nutriapp
@@ -613,4 +631,5 @@ projects:
       - quizlive-tradeoff-server-authority
       - quizlive-tradeoff-websockets
       - quizlive-how-built
+      - quizlive-tests-timer-bug
       - quizlive-next

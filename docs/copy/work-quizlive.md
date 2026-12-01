@@ -17,6 +17,8 @@ Revisions in item 7c (Antony, 2026-11-30):
   server sent" log it replaced is gone.
 - Citations the copy layer can check: a project backs only its name and status
   (`projects.quizlive` for a sentence about the project as a whole).
+- QuizLive's tests (Antony, 2026-12-01): the limits, how it was built and what is next follow
+  the tests QuizLive gained in November (step 13d of its plan).
 - Review of item 7c (Antony, 2026-12-01): the "No React" decision is withdrawn. No approved fact
   states what QuizLive's front end is built with, and the page does not need the claim. Each
   decision's heading now cites the fact it sums up, so withdrawing that fact withdraws the
@@ -131,7 +133,7 @@ Revisions in item 7c (Antony, 2026-11-30):
 ## 6. Limits and status
 
 - `<h2>`: "Limits and status" [ui]
-- "QuizLive is not deployed, and it has no automated test suite yet." [quizlive-how-built]
+- "QuizLive is not deployed yet, and its tests do not run in CI yet." [quizlive-how-built]
 - "The replay on this page is scripted, with invented players, and it does not connect to a
   QuizLive server. It is not a live demo." [ui]
 - "Its screens are redrawn for this page and are not QuizLive's own interface." [ui]
@@ -141,10 +143,14 @@ Revisions in item 7c (Antony, 2026-11-30):
 - `<h2>`: "How it was built" [ui]
 - "Stack:" [ui] then the project's `stack` as a plain list, from the visible project.
 - "Rebuilt from scratch in 2026." [quizlive-rebuild]
-- "Most steps record, in the planning file or the commit message, the checks used to verify them.
-  Those checks are not kept as a test suite. The deployment configuration is written. It runs
-  Django's deployment check locally with no errors and two warnings left on purpose."
-  [quizlive-how-built]
+- "99 automated tests cover scoring, game rules, server authority and the WebSocket consumer.
+  Tests for the screens and permissions are still to come. The deployment configuration is
+  written. It runs Django's deployment check locally with no errors and two warnings left on
+  purpose." [quizlive-how-built] The count is a dated run of QuizLive's suite (the fact's
+  evidence): re-measure it whenever QuizLive's tests change.
+- "Writing the WebSocket tests found a bug: when time ran out, the server could cancel its own
+  reveal, so with Redis no screen could get the round's result. The fix came with a regression
+  test that reproduces Redis's timing." [quizlive-tests-timer-bug]
 - AI assistance on QuizLive is stated in "My role" [quizlive-role]. The approved
   `skills-ai-assisted-workflow` fact covers this site only and must not be used here.
 - Link: "How this site is built" (`shared.how_built`) → this site's repository, only when the
@@ -153,8 +159,8 @@ Revisions in item 7c (Antony, 2026-11-30):
 ## 8. What's next
 
 - `<h2>`: "What's next" [ui]
-- "Next in the plan: sign-in with a social account and email confirmation, then the first
-  deployment." [quizlive-next]
+- "Next in the plan: tests for the screens and permissions and a CI run, then sign-in with a
+  social account and email confirmation, then the first deployment." [quizlive-next]
 
 ## 9. Links
 

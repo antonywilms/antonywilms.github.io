@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import shutil
 from pathlib import Path
 from typing import Any
 
@@ -120,7 +121,7 @@ def test_the_replay_keeps_its_limits_without_the_projects_limits(
     """Review 7c: "It is not a live demo." belongs to the replay, not to limits_1's fact."""
     with_fact_as_draft(production, tmp_path, "quizlive-how-built")
     html = page(client)
-    assert "QuizLive is not deployed" not in html
+    assert "QuizLive is not deployed yet" not in html
     limits = block(html, 'id="case-limits"', "</section>")
     assert "It is not a live demo." in limits
     assert "<p></p>" not in limits
@@ -276,7 +277,45 @@ def test_how_it_was_built_stands_on_its_stack_and_link(
     ]
     assert "<p></p>" not in built
     assert "Rebuilt" not in built
-    assert "Most steps record" not in built
+    assert "99 automated tests" not in built
+
+
+def test_the_bug_the_tests_found_goes_with_its_fact(
+    client: Client, production: Any, tmp_path: Path
+) -> None:
+    """The timer bug is its own fact: withdrawn, its sentence goes and the section stays."""
+    bug = "Writing the WebSocket tests found a bug"
+    assert bug in block(page(client), 'id="case-built"', "</section>")
+    with_fact_as_draft(production, tmp_path, "quizlive-tests-timer-bug")
+    built = block(page(client), 'id="case-built"', "</section>")
+    assert bug not in built
+    assert "99 automated tests" in built
+
+
+def test_the_bug_alone_still_draws_how_it_was_built(
+    client: Client, production: Any, tmp_path: Path
+) -> None:
+    """Review: with the rebuild and how-built facts withdrawn and no stack label or README
+    link, the bug the tests found is the section's only content, and the section is drawn."""
+    copy_dir = tmp_path / "copy"
+    shutil.copytree(ROOT / "content" / "copy", copy_dir)
+    work = copy_dir / "work-quizlive.yaml"
+    text = work.read_text(encoding="utf-8")
+    label = '  stack_label: "Stack:"\n'
+    assert text.count(label) == 1
+    work.write_text(text.replace(label, ""), encoding="utf-8")
+    production.COPY_DIR = copy_dir
+    with_fact_as_draft(production, tmp_path, "quizlive-rebuild")
+    facts = Path(production.FACTS_FILE).read_text(encoding="utf-8")
+    at = facts.index("  - id: quizlive-how-built\n")
+    end = facts.index("    status: approved", at)
+    Path(production.FACTS_FILE).write_text(
+        facts[:end] + "    status: draft" + facts[end + 20 :], encoding="utf-8"
+    )
+    built = block(page(client), 'id="case-built"', "</section>")
+    assert "Writing the WebSocket tests found a bug" in built
+    assert "99 automated tests" not in built
+    assert 'class="chip"' not in built
 
 
 # --- synthetic copy: what a draft does --------------------------------------------------------

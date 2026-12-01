@@ -83,6 +83,7 @@
       {% if stack and c.stack_label %}<div class="case-stack"><p id="case-stack-label">{{ c.stack_label }}</p><ul class="stack" role="list" aria-labelledby="case-stack-label">{% for item in stack %}<li class="chip">{{ item }}</li>{% endfor %}</ul></div>{% endif %}
       {% if c.built_1 %}<p>{{ c.built_1 }}</p>{% endif %}
       {% if c.built_2 %}<p>{{ c.built_2 }}</p>{% endif %}
+      {% if c.built_3 %}<p>{{ c.built_3 }}</p>{% endif %}
       {% if links.how_built.href and shared.how_built %}<p><a href="{{ links.how_built.href }}" class="link link-tap">{{ shared.how_built }}</a></p>{% endif %}
     </div>
   </section>

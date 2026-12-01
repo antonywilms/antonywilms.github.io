@@ -167,7 +167,7 @@ work_quizlive:
   # 6. Limits and status
   limits_h2: Limits and status
   limits_1:
-    text: QuizLive is not deployed, and it has no automated test suite yet.
+    text: QuizLive is not deployed yet, and its tests do not run in CI yet.
     facts: [quizlive-how-built]
   limits_replay: >-
     The replay on this page is scripted, with invented players, and it does
@@ -184,18 +184,26 @@ work_quizlive:
     facts: [quizlive-rebuild]
   built_2:
     text: >-
-      Most steps record, in the planning file or the commit message, the checks
-      used to verify them. Those checks are not kept as a test suite. The
-      deployment configuration is written. It runs Django's deployment check
-      locally with no errors and two warnings left on purpose.
+      99 automated tests cover scoring, game rules, server authority and the
+      WebSocket consumer. Tests for the screens and permissions are still to
+      come. The deployment configuration is written. It runs Django's
+      deployment check locally with no errors and two warnings left on purpose.
     facts: [quizlive-how-built]
+  built_3:
+    text: >-
+      Writing the WebSocket tests found a bug: when time ran out, the server
+      could cancel its own reveal, so with Redis no screen could get the
+      round's result. The fix came with a regression test that reproduces
+      Redis's timing.
+    facts: [quizlive-tests-timer-bug]
 
   # 8. What's next
   next_h2: What's next
   next_1:
     text: >-
-      Next in the plan: sign-in with a social account and email confirmation,
-      then the first deployment.
+      Next in the plan: tests for the screens and permissions and a CI run, then
+      sign-in with a social account and email confirmation, then the first
+      deployment.
     facts: [quizlive-next]
 
   # 9. Links
