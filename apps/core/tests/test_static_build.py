@@ -27,7 +27,12 @@ import pytest
 from django.core.management import call_command
 from django.core.management.base import CommandError
 
-from apps.core.tests.content import DRAFT_PROFILE_FACTS, FACTS, use_content
+from apps.core.tests.content import (
+    DRAFT_PROFILE_FACTS,
+    FACTS,
+    NUTRI_READY_FACTS,
+    use_content,
+)
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -147,6 +152,116 @@ def test_build_writes_pages_hashed_static_files_and_markers(env: BuildEnv) -> No
     assert not (env.out / "static" / "staticfiles.json").exists()
     assert not (env.out / "static" / "admin").exists()
     assert [p.url for p in report.pages] == ["/", "/resume/", "/work/quizlive/", "/404.html"]
+
+
+def test_a_case_study_that_may_not_exist_is_left_out_not_failed(env: BuildEnv) -> None:
+    """Item 7d: without nutriapp's required facts the build passes, writes no page and says so."""
+    report = build(env)
+    assert report.left_out == ("/work/nutriapp/",)
+    assert "/work/nutriapp/" not in [p.url for p in report.pages]
+    assert not (env.out / "work" / "nutriapp").exists()
+    for name in ("index.html", "resume/index.html", "work/quizlive/index.html"):
+        assert "/work/nutriapp/" not in (env.out / name).read_text(encoding="utf-8"), name
+
+
+def invented(env: BuildEnv, settings: Any, tmp_path: Path, **status: str) -> None:
+    """The real copy and facts with nutriapp invented and its case study ready
+    (content.invented_nutriapp); ``status`` changes facts, ``nutriapp_problem="draft"``."""
+    import yaml
+
+    from apps.core.tests.content import invented_nutriapp
+
+    facts, settings.COPY_DIR = invented_nutriapp(tmp_path / "invented")
+    raw = yaml.safe_load(facts.read_text(encoding="utf-8"))
+    for fact in raw["facts"]:
+        fact["status"] = status.get(fact["id"].replace("-", "_"), fact["status"])
+    facts.write_text(yaml.safe_dump(raw, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    settings.FACTS_FILE = facts
+    # The real Experience section shows the organisations' logos.
+    shutil.copytree(ROOT / "static" / "img" / "logos", env.src / "img" / "logos")
+
+
+def pdf_links(path: Path) -> list[str]:
+    from pypdf import PdfReader
+
+    return [
+        str(annotation.get_object()["/A"]["/URI"])
+        for page in PdfReader(path).pages
+        for annotation in page.get("/Annots", [])
+        if "/URI" in annotation.get_object().get("/A", {})
+    ]
+
+
+def test_a_ready_case_study_is_published_and_linked(
+    env: BuildEnv, settings: Any, tmp_path: Path
+) -> None:
+    """Review TEST-1: the page, Home's link, the résumé's link and the PDF's link annotation."""
+    invented(env, settings, tmp_path)
+    report = build(env, allow_provisional=True)
+    assert report.left_out == ()
+    assert "/work/nutriapp/" in [p.url for p in report.pages]
+    page = (env.out / "work" / "nutriapp" / "index.html").read_text(encoding="utf-8")
+    assert '<h1 class="case-name" id="case-name">Test Nutri</h1>' in page
+    home = (env.out / "index.html").read_text(encoding="utf-8")
+    assert 'href="/work/nutriapp/" class="link link-tap"' in home
+    resume = (env.out / "resume" / "index.html").read_text(encoding="utf-8")
+    assert '<a href="/work/nutriapp/" class="link">Case study</a>' in resume
+    assert any(link.endswith("/work/nutriapp/") for link in pdf_links(env.out / "resume.pdf"))
+
+
+def test_replay_approved_and_a_required_draft_publish_nothing_about_nutriapp(
+    env: BuildEnv, settings: Any, tmp_path: Path
+) -> None:
+    """Review TEST-1, the main negative case: the replay's facts approved, the problem a draft.
+    The build passes and writes nothing about nutriapp: no page, no panel, no JSON, no link."""
+    invented(env, settings, tmp_path, nutriapp_problem="draft")
+    report = build(env, allow_provisional=True)
+    assert report.left_out == ("/work/nutriapp/",)
+    assert not (env.out / "work" / "nutriapp").exists()
+    home = (env.out / "index.html").read_text(encoding="utf-8")
+    for absent in ("project-nutriapp", "nu-replay-data", "/work/nutriapp/", "Test Nutri"):
+        assert absent not in home, absent
+    resume = (env.out / "resume" / "index.html").read_text(encoding="utf-8")
+    assert "Test Nutri" not in resume
+    assert "/work/nutriapp/" not in resume
+    assert not any(link.endswith("/work/nutriapp/") for link in pdf_links(env.out / "resume.pdf"))
+
+
+@pytest.mark.parametrize("ready", [False, True])
+def test_the_case_study_route_missing_from_the_urls_fails_in_either_state(
+    env: BuildEnv, settings: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, ready: bool
+) -> None:
+    """Classification comes before the readiness rule: a missing pattern always fails."""
+    from django.urls import URLPattern, URLResolver, path
+
+    from apps.core import static_build, views
+    from apps.work import views as work_views
+
+    if ready:
+        invented(env, settings, tmp_path)
+    patterns: list[URLPattern | URLResolver] = [
+        path("", views.home, name="home"),
+        path("resume/", views.resume, name="resume"),
+        path("work/quizlive/", work_views.quizlive, name="work_quizlive"),
+        path("resume.pdf", views.resume_pdf, name="resume_pdf"),
+    ]
+    original = static_build.classify_routes
+    monkeypatch.setattr(static_build, "classify_routes", lambda: original(patterns))
+    with pytest.raises(
+        static_build.BuildError, match=r"missing from the URL configuration.*work_nutriapp"
+    ):
+        build(env, allow_provisional=True)
+
+
+def test_a_ready_case_study_without_its_page_fails_the_build(
+    env: BuildEnv, settings: Any, tmp_path: Path
+) -> None:
+    """Ready facts but no page copy: the page answers 404, which a ready route may not do."""
+    from apps.core import static_build
+
+    use_content(settings, tmp_path / "nutri", facts=NUTRI_READY_FACTS)
+    with pytest.raises(static_build.BuildError, match=r"/work/nutriapp/ answered 404"):
+        build(env)
 
 
 def test_the_build_publishes_the_case_study(env: BuildEnv) -> None:
@@ -432,6 +547,7 @@ def test_routes_are_classified_by_name_and_reversed() -> None:
         Route(name="home", path="/"),
         Route(name="resume", path="/resume/"),
         Route(name="work_quizlive", path="/work/quizlive/"),
+        Route(name="work_nutriapp", path="/work/nutriapp/"),
         Route(name="resume_pdf", path="/resume.pdf"),
     ]
 
@@ -448,6 +564,7 @@ def test_a_changed_admin_prefix_still_passes() -> None:
         path("", views.home, name="home"),
         path("resume/", views.resume, name="resume"),
         path("work/quizlive/", work_views.quizlive, name="work_quizlive"),
+        path("work/nutriapp/", work_views.nutriapp, name="work_nutriapp"),
         path("resume.pdf", views.resume_pdf, name="resume_pdf"),
         path("healthz", views.healthz, name="healthz"),
         path("somewhere-else/", admin.site.urls),
@@ -456,6 +573,7 @@ def test_a_changed_admin_prefix_still_passes() -> None:
         "home",
         "resume",
         "work_quizlive",
+        "work_nutriapp",
         "resume_pdf",
     ]
 

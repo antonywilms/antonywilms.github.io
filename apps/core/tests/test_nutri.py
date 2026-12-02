@@ -20,6 +20,9 @@ from apps.core import replay as engine
 from apps.core.facts import load_factbook
 from apps.core.page_copy import CopyError, load_copy, parse_nutri_replay, typeset_plain
 
+# nutriapp shows from the real facts only with nutriapp-problem (apps/conftest.py, item 7d).
+pytestmark = pytest.mark.usefixtures("nutriapp_problem_placeholder")
+
 ROOT = Path(__file__).resolve().parents[3]
 FACTS_FILE = ROOT / "content" / "facts.yaml"
 COPY_DIR = ROOT / "content" / "copy"
@@ -48,7 +51,8 @@ def stage_of(page: str) -> str:
 
 def facts_with(tmp_path: Path, settings: Any, **changes: dict[str, Any]) -> None:
     """The real facts, with some nutriapp facts changed (``nutriapp_ai={"status": ...}``)."""
-    raw = yaml.safe_load(FACTS_FILE.read_text(encoding="utf-8"))
+    # settings.FACTS_FILE: the real facts, or apps/conftest.py's copy with nutriapp-problem.
+    raw = yaml.safe_load(Path(settings.FACTS_FILE).read_text(encoding="utf-8"))
     wanted = {key.replace("_", "-"): value for key, value in changes.items()}
     for fact in raw["facts"]:
         fact.update(wanted.get(fact["id"], {}))
@@ -92,10 +96,23 @@ def test_an_approved_title_does_not_let_the_replay_through(
     assert "Two products" not in page
 
 
-def test_a_private_fact_hides_the_panel_even_in_preview(
+def test_a_private_replay_fact_hides_the_replay_even_in_preview(
     client: Client, settings: Any, tmp_path: Path
 ) -> None:
+    """A fact only the replay needs takes the stage and its JSON, not the panel (item 7d)."""
     facts_with(tmp_path, settings, nutriapp_agenda={"public": False})
+    settings.FACTS_SHOW_DRAFTS = True
+    page = home(client)
+    assert "project-nutriapp" in page
+    assert 'data-replay="nutri"' not in page
+    assert "nu-replay-data" not in page
+    assert "Emma R." not in page
+
+
+def test_a_private_required_fact_hides_the_panel_even_in_preview(
+    client: Client, settings: Any, tmp_path: Path
+) -> None:
+    facts_with(tmp_path, settings, nutriapp_role={"public": False})
     settings.FACTS_SHOW_DRAFTS = True
     page = home(client)
     assert "project-nutriapp" not in page
@@ -107,7 +124,8 @@ def test_once_every_fact_is_approved_the_panel_shows_without_badges(
 ) -> None:
     """What the partner's agreement (D7) will look like: two panels, no draft badge on them."""
     approved = {fact.replace("-", "_"): {"status": "approved"} for fact in NUTRI_FACTS}
-    facts_with(tmp_path, settings, **approved)
+    # The case study's own required fact too (item 7d): nutriapp shows once its page may exist.
+    facts_with(tmp_path, settings, nutriapp_problem={"status": "approved"}, **approved)
     settings.FACTS_SHOW_DRAFTS = False
     page = home(client)
     assert "Two products I built end to end." in page

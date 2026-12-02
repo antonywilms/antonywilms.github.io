@@ -56,6 +56,8 @@ def test_the_full_check_runs_both_when_chromium_and_lhci_are_here(
     commands = {title: command for title, command, _ in steps}
     assert commands[BROWSER][-4:] == ["pytest", "-m", "e2e", "--no-cov"]
     assert commands[LIGHTHOUSE][-1] == "scripts/lighthouse_ci.py"
+    approved = commands["Lighthouse CI (approved build)"]
+    assert approved[approved.index("--root") + 1] == "e2e-artifacts/approved-site/build"
 
 
 @pytest.mark.parametrize(("chromium", "lhci_present"), [(None, True), ("chrome", False)])

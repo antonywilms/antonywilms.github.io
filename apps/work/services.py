@@ -1,4 +1,5 @@
-"""The case study pages: facts and copy in, template context out (docs/copy/work-quizlive.md)."""
+"""The case study pages: facts and copy in, template context out (docs/copy/work-quizlive.md,
+docs/copy/work-nutriapp.md)."""
 
 from __future__ import annotations
 
@@ -57,11 +58,25 @@ DECISIONS: tuple[tuple[str, tuple[str, ...]], ...] = (
 )
 
 
-def decisions(c: Mapping[str, Rendered]) -> list[Decision]:
-    """The decisions whose heading and first line may be shown: a decision is about QuizLive,
-    so it is not drawn with only the sentences about this site."""
+# nutriapp's decisions (item 7d): each one optional, withdrawn with its heading's fact.
+NUTRI_DECISIONS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("identity_h3", ("identity_1", "identity_cost")),
+    ("tools_h3", ("tools_1", "tools_cost")),
+    ("transcription_h3", ("transcription_1", "transcription_cost")),
+    ("links_h3", ("links_1", "links_cost")),
+    ("autosave_h3", ("autosave_1", "autosave_cost")),
+    ("privacy_h3", ("privacy_1", "privacy_cost")),
+)
+
+
+def decisions(
+    c: Mapping[str, Rendered],
+    table: tuple[tuple[str, tuple[str, ...]], ...] = DECISIONS,
+) -> list[Decision]:
+    """The decisions whose heading and first line may be shown: a decision is about the
+    project, so it is not drawn with only the sentences about this site."""
     result = []
-    for heading, keys in DECISIONS:
+    for heading, keys in table:
         if heading in c and keys[0] in c:
             result.append(Decision(heading, c[heading], tuple(present(c, *keys))))
     return result
@@ -101,5 +116,44 @@ def quizlive_context(book: FactBook, copy: CopyBook, *, show_drafts: bool) -> di
         "parts": arch_parts(c),
         "decisions": decisions(c),
         "stack": projects["quizlive"].stack,
+        "case_sections": {name for name, shown in sections.items() if shown and f"{name}_h2" in c},
+    }
+
+
+def nutriapp_context(book: FactBook, copy: CopyBook, *, show_drafts: bool) -> dict[str, Any] | None:
+    """The nutriapp case study (item 7d), or None while it may not exist (the view's 404, and no
+    page in the build): every fact the page needs public and approved (case_study_ready).
+    Every other sentence drops alone; the replay needs its own facts too (nutri_ready)."""
+    if not core.case_study_ready(book, "nutriapp", show_drafts=show_drafts):
+        return None
+    render = core.renderer(book, copy, show_drafts=show_drafts)
+    c = render.group(copy, "work_nutriapp")
+    if "name" not in c:
+        return None
+    projects = {p.slug: p for p in book.visible_projects(show_drafts=show_drafts)}
+    home = render.group(copy, "home")
+    shared = render.group(copy, "shared")
+    links = core.destinations(book, show_drafts=show_drafts)
+    shown = core.nutri_ready(book, copy, show_drafts=show_drafts)
+    replay = core.nutri_replay(home, core.replay_controls(shared), copy, shown=shown)
+    work = links["work"] if "work" in core.home_sections(home) else links["home"]
+    stack = projects["nutriapp"].stack
+    sections = {
+        "problem": bool(present(c, "problem_1", "problem_2")),
+        "role": bool(present(c, "role_1", "role_2")),
+        "replay": replay["nu"] is not None,
+        "decisions": bool(decisions(c, NUTRI_DECISIONS)),
+        # The replay's own limits (invented data, not the real interface) stand on their own.
+        "limits": "limits_1" in c or (replay["nu"] is not None and "limits_replay" in c),
+        "built": bool(present(c, "built_1", "built_2")) or ("stack_label" in c and bool(stack)),
+        "next": "next_1" in c,
+    }
+    return {
+        "c": c,
+        "home": home,
+        **replay,
+        "work_href": work.href,
+        "decisions": decisions(c, NUTRI_DECISIONS),
+        "stack": stack,
         "case_sections": {name for name, shown in sections.items() if shown and f"{name}_h2" in c},
     }

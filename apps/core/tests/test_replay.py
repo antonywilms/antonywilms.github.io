@@ -201,6 +201,7 @@ class _Copies(HTMLParser):
             self.in_nutri -= 1
 
 
+@pytest.mark.usefixtures("nutriapp_problem_placeholder")
 def test_the_copies_are_hidden_from_readers_and_from_the_script(
     client: Client, settings: Any
 ) -> None:

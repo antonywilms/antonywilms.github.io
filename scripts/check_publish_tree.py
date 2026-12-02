@@ -5,6 +5,10 @@ hold exactly what `build_static` wrote: the expected pages, and only regular fil
 link each. A symbolic link or a hard link could put the bytes of a file from outside `build/`
 into the published site. Any problem, or any error while looking, fails the check.
 
+A conditional page (a case study that may not exist yet, item 7d) must be there exactly when
+the build's own rule says it may be (apps.core.static_build.conditional_pages): a page left in
+the tree while it may not be shown would be published anyway.
+
 Usage (in .github/actions/build-site):
     uv run python scripts/check_publish_tree.py build
 """
@@ -14,7 +18,10 @@ from __future__ import annotations
 import os
 import stat
 import sys
+from collections.abc import Callable, Mapping
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
 
 REQUIRED_FILES = (
     "index.html",
@@ -26,10 +33,16 @@ REQUIRED_FILES = (
 REQUIRED_DIRS = ("static",)
 
 
-def problems(root: Path) -> list[str]:
+def problems(root: Path, conditional: Mapping[str, bool] | None = None) -> list[str]:
     found: list[str] = []
     if not root.is_dir() or root.is_symlink():
         return [f"{root} is not a directory"]
+    for name, expected in (conditional or {}).items():
+        present = (root / name).is_file()
+        if expected and (not present or (root / name).stat().st_size == 0):
+            found.append(f"{name} is missing or empty although its page may be shown")
+        elif present and not expected:
+            found.append(f"{name} is there although its page may not be shown yet")
     for name in REQUIRED_FILES:
         path = root / name
         if not path.is_file() or path.stat().st_size == 0:
@@ -55,11 +68,24 @@ def problems(root: Path) -> list[str]:
     return found
 
 
-def main(argv: list[str]) -> int:
+def build_rule() -> dict[str, bool]:
+    """The conditional pages and whether this build may hold them, from the same rule and the
+    same facts as the build (config.settings.static)."""
+    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.static")
+    sys.path.insert(0, str(ROOT))
+    import django
+
+    django.setup()
+    from apps.core.static_build import conditional_pages
+
+    return conditional_pages()
+
+
+def main(argv: list[str], rule: Callable[[], Mapping[str, bool]] = build_rule) -> int:
     if len(argv) != 1:
         print("usage: check_publish_tree.py <build folder>")
         return 2
-    found = problems(Path(argv[0]))
+    found = problems(Path(argv[0]), rule())
     for problem in found:
         print(f"build/: {problem}")
     if not found:

@@ -3,6 +3,7 @@ real copy against invented facts. Nothing here is about Antony."""
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any
 
@@ -131,6 +132,201 @@ work_quizlive:
 """
 
 
+# A synthetic nutriapp case study (item 7d): the three facts its page needs, a project, and a
+# page whose sentences cite them. Invented words only; nothing here is about the real product.
+NUTRI_FACTS = """
+  - id: nutriapp-what
+    section: projects
+    claim: Synthetic what text.
+    evidence: {type: self, ref: "test"}
+    public: true
+    status: approved
+  - id: nutriapp-problem
+    section: projects
+    claim: Synthetic problem text.
+    evidence: {type: self, ref: "test"}
+    public: true
+    status: approved
+  - id: nutriapp-role
+    section: projects
+    claim: Synthetic role text.
+    evidence: {type: self, ref: "test"}
+    public: true
+    status: approved
+  - id: nutri-decision-fact
+    section: projects
+    claim: Synthetic decision text.
+    evidence: {type: self, ref: "test"}
+    public: true
+    status: approved
+"""
+NUTRI_PROJECT = """  - slug: nutriapp
+    name: Test Nutri
+    status: in-development
+    stack: [Python, Django]
+    facts: [nutriapp-what, nutriapp-problem, nutriapp-role, nutri-decision-fact]
+"""
+NUTRI_READY_FACTS = FACTS.replace(
+    "# The case study page (apps.work, item 7c)",
+    NUTRI_FACTS.strip("\n") + "\n# The case study page (apps.work, item 7c)",
+    1,
+).replace("projects:\n", "projects:\n" + NUTRI_PROJECT, 1)
+NUTRI_COPY = """
+work_nutriapp:
+  title:
+    text: Test Nutri case study · Test Person
+    facts: [profile.name]
+  crumb_label: Breadcrumb
+  crumb_work: Work
+  name: {verbatim: projects.nutriapp.name}
+  status_label: "Status:"
+  status: {verbatim: projects.nutriapp.status}
+  problem_h2: The problem
+  problem_1: {verbatim: nutriapp-problem}
+  role_h2: My role
+  role_1: {verbatim: nutriapp-role}
+  decisions_h2: Decisions
+  identity_h3:
+    text: Synthetic decision heading
+    facts: [nutri-decision-fact]
+  identity_1: {verbatim: nutri-decision-fact}
+  links_label: Links
+  back_work: Back to Work
+"""
+
+# A page copy for the real facts: invented headings, real fact ids, nothing new about nutriapp.
+REAL_PAGE_COPY = """
+work_nutriapp:
+  title:
+    text: Test page · Antony Wilms
+    facts: [profile.name]
+  crumb_label: Test breadcrumb
+  crumb_work: Work
+  name: {verbatim: projects.nutriapp.name}
+  status_label: "Status:"
+  status: {verbatim: projects.nutriapp.status}
+  problem_h2: Test problem heading
+  problem_1: {verbatim: nutriapp-problem}
+  role_h2: Test role heading
+  role_1: {verbatim: nutriapp-role}
+  replay_h2: Test replay heading
+  limits_h2: Test limits heading
+  limits_replay: Test replay limit.
+  links_label: Test links
+  back_work: Back to Work
+"""
+
+
+def invented_nutriapp(directory: Path) -> tuple[Path, Path]:
+    """The real facts and copy with every word about nutriapp replaced by invented ones, and the
+    case study ready (review AC-11): its facts approved, a test page, the replay's script and
+    labels invented with their structure, numbers and placeholders kept. What a build of this
+    shows about nutriapp is fiction, so its pages may go to a CI artifact. ``real_nutriapp_texts``
+    lists what must never appear in it."""
+    import re
+    import shutil
+
+    import yaml
+
+    root = Path(__file__).resolve().parents[3]
+    directory.mkdir(parents=True, exist_ok=True)
+    raw = yaml.safe_load((root / "content" / "facts.yaml").read_text(encoding="utf-8"))
+    raw["facts"] = [f for f in raw["facts"] if f["id"] != "nutriapp-problem"]
+    for fact in raw["facts"]:
+        if fact["id"].startswith("nutriapp-"):
+            fact.update(
+                claim=f"Invented claim for {fact['id']}.",
+                evidence={"type": "self", "ref": "tests only"},
+                status="approved",
+                public=True,
+            )
+    raw["facts"].append(
+        {
+            "id": "nutriapp-problem",
+            "section": "projects",
+            "claim": "Invented claim for nutriapp-problem.",
+            "evidence": {"type": "self", "ref": "tests only"},
+            "public": True,
+            "status": "approved",
+        }
+    )
+    for project in raw["projects"]:
+        if project["slug"] == "nutriapp":
+            project.update(name="Test Nutri", stack=["Python", "Django"])
+    facts = directory / "facts.yaml"
+    facts.write_text(yaml.safe_dump(raw, allow_unicode=True, sort_keys=False), encoding="utf-8")
+
+    copy_dir = directory / "copy"
+    shutil.copytree(root / "content" / "copy", copy_dir)
+    home_file = copy_dir / "home.yaml"
+    home = yaml.safe_load(home_file.read_text(encoding="utf-8"))
+    for key, value in home["home"].items():
+        if not key.startswith("nu_"):
+            continue
+        words = f"Invented {key.replace('_', ' ')}"
+        if isinstance(value, dict) and "text" in value:
+            value["text"] = words
+        elif isinstance(value, str):
+            home["home"][key] = words
+    replay = home["nutri_replay"]
+    people = {replay["patient"]: "Test Patient"}
+    for n, slot in enumerate(replay["agenda"], start=1):
+        people.setdefault(slot["name"], f"Test Person {n}")
+        slot["name"] = people[slot["name"]]
+    replay["patient"] = people[replay["patient"]]
+    replay["lines"] = [
+        [speaker, f"Invented line {n}."] for n, (speaker, _) in enumerate(replay["lines"], start=1)
+    ]
+    for n, field in enumerate(replay["fields"], start=1):
+        field.update(label=f"Invented field {n}", value=f"Invented value {n}")
+    for n, food in enumerate(replay["foods"], start=1):
+        food.update(meal=f"Meal {n}", food=f"Invented food {n}")
+    home_file.write_text(
+        yaml.safe_dump(home, allow_unicode=True, sort_keys=False), encoding="utf-8"
+    )
+
+    site_file = copy_dir / "site.yaml"
+    site = yaml.safe_load(site_file.read_text(encoding="utf-8"))
+    labels = site["interface"]["nutri"]
+    for key, value in labels.items():
+        holders = re.findall(r"\{[a-z_]+\}", value)
+        labels[key] = " ".join([f"Invented {key.replace('_', ' ')}", *holders])
+    site_file.write_text(
+        yaml.safe_dump(site, allow_unicode=True, sort_keys=False), encoding="utf-8"
+    )
+    (copy_dir / "work-nutriapp.yaml").write_text(REAL_PAGE_COPY, encoding="utf-8")
+    return facts, copy_dir
+
+
+def real_nutriapp_texts() -> list[str]:
+    """Every real sentence and label about nutriapp long enough to be telling (ten characters
+    or more), and every name in its replay: none may appear in a build of
+    ``invented_nutriapp``."""
+    import yaml
+
+    root = Path(__file__).resolve().parents[3]
+    texts: list[str] = []
+    facts = yaml.safe_load((root / "content" / "facts.yaml").read_text(encoding="utf-8"))
+    texts += [
+        " ".join(f["claim"].split()) for f in facts["facts"] if f["id"].startswith("nutriapp-")
+    ]
+    home = yaml.safe_load((root / "content" / "copy" / "home.yaml").read_text(encoding="utf-8"))
+    for key, value in home["home"].items():
+        if key.startswith("nu_"):
+            text = value["text"] if isinstance(value, dict) else value
+            texts.append(" ".join(str(text).split()))
+    replay = home["nutri_replay"]
+    texts += [replay["patient"], *(text for _, text in replay["lines"])]
+    texts += [f["label"] for f in replay["fields"]] + [f["value"] for f in replay["fields"]]
+    texts += [f["food"] for f in replay["foods"]] + [s["name"] for s in replay["agenda"]]
+    site = yaml.safe_load((root / "content" / "copy" / "site.yaml").read_text(encoding="utf-8"))
+    for value in site["interface"]["nutri"].values():
+        texts += [part.strip() for part in re.split(r"\{[a-z_]+\}", value)]
+    names = {replay["patient"], *(slot["name"] for slot in replay["agenda"])}
+    # Names count whatever their length: "Emma R." is telling at seven characters.
+    return sorted({t for t in texts if len(t) >= 10} | names)
+
+
 def write_content(
     directory: Path,
     *,
@@ -138,6 +334,7 @@ def write_content(
     site: str = SITE_COPY,
     home: str = HOME_COPY,
     work: str = WORK_COPY,
+    nutri: str | None = None,
 ) -> tuple[Path, Path]:
     """Write a facts file and a copy folder; return their paths."""
     directory.mkdir(parents=True, exist_ok=True)
@@ -148,9 +345,11 @@ def write_content(
     (copy_dir / "site.yaml").write_text(site, encoding="utf-8")
     (copy_dir / "home.yaml").write_text(home, encoding="utf-8")
     (copy_dir / "work-quizlive.yaml").write_text(work, encoding="utf-8")
+    if nutri is not None:
+        (copy_dir / "work-nutriapp.yaml").write_text(nutri, encoding="utf-8")
     return facts_file, copy_dir
 
 
-def use_content(settings: Any, directory: Path, **kwargs: str) -> None:
+def use_content(settings: Any, directory: Path, **kwargs: Any) -> None:
     """Point the settings at synthetic facts and copy."""
     settings.FACTS_FILE, settings.COPY_DIR = write_content(directory, **kwargs)

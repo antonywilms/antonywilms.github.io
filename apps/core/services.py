@@ -76,13 +76,35 @@ HEADER_PAGES: tuple[tuple[str, str], ...] = (("resume", "nav_resume"),)
 HOME_SECTIONS: frozenset[str] = frozenset({"work", "experience", "skills", "contact"})
 
 
+# Case studies whose page depends on approval (ADR-0002 amendment, item 7d): the facts each
+# page needs to exist. Every other sentence on the page is optional and drops alone; nutriapp
+# shows anywhere (Home, résumé, links) only once its page may exist. QuizLive's page needs only
+# its visible project (item 7c).
+CASE_STUDY_REQUIRED: dict[str, tuple[str, ...]] = {
+    "nutriapp": ("nutriapp-what", "nutriapp-problem", "nutriapp-role"),
+}
+# The destinations that lead to such a page, and the case study each one needs.
+CASE_STUDY_DESTINATIONS: dict[str, str] = {"case_nutriapp": "nutriapp"}
+
+
+def case_study_ready(book: FactBook, slug: str, *, show_drafts: bool) -> bool:
+    """Whether a case study's page may exist: its project is visible and every fact the page
+    needs is public and approved (or, in the local preview, public and a draft)."""
+    if slug not in {project.slug for project in book.visible_projects(show_drafts=show_drafts)}:
+        return False
+    visible = {fact.id for fact in book.visible_facts(show_drafts=show_drafts)}
+    return set(CASE_STUDY_REQUIRED[slug]) <= visible
+
+
 def work_panels(c: Mapping[str, Rendered], *, nutri: bool = False) -> tuple[str, ...]:
     """The project panels Selected work draws, in order. QuizLive's needs its name and title
     line. nutriapp's is drawn first, and only beside QuizLive's (Antony, 2026-11-26): it needs
-    its name and title and ``nutri``, which says its replay may be shown (nutri_ready)."""
+    its name and title and ``nutri``, which says its case study may exist (case_study_ready);
+    its replay has a rule of its own (item 7d)."""
     if "quizlive_name" not in c or "ql_title" not in c:
         return ()
-    if nutri and "nutriapp_name" in c and "nu_title" in c:
+    # Its name only: its title cites the replay's AI fact, which the page does not need (AC-9).
+    if nutri and "nutriapp_name" in c:
         return ("nutriapp", "quizlive")
     return ("quizlive",)
 
@@ -150,6 +172,10 @@ def _page_href(spec: str) -> str | None:
 def resolve_destination(name: str, book: FactBook, *, show_drafts: bool) -> Destination:
     kind, _, ref = DESTINATIONS[name].partition(":")
     href: str | None = None
+    case_study = CASE_STUDY_DESTINATIONS.get(name)
+    if case_study and not case_study_ready(book, case_study, show_drafts=show_drafts):
+        # The page is not built while it may not exist, so nothing links to it (item 7d).
+        return Destination(name=name, href=None)
     if kind == "page":
         href = _page_href(ref)
     elif kind == "fact":
@@ -202,20 +228,14 @@ def home_context(book: FactBook, copy: CopyBook, *, show_drafts: bool) -> dict[s
     projects = {p.slug: p for p in book.visible_projects(show_drafts=show_drafts)}
     c = render.group(copy, "home")
     shared = render.group(copy, "shared")
-    labels = copy.interface.get("replay", {})
     controls = replay_controls(shared)
     replay = quizlive_replay(c, controls, copy, has_project="quizlive" in projects)
-    nutri = "nutriapp" in projects and nutri_ready(book, copy, show_drafts=show_drafts)
+    # nutriapp's panel shows once its case study may exist; its replay (stage and JSON) also
+    # needs the replay's own facts (item 7d, review R2-2 and AC-9).
+    nutri = case_study_ready(book, "nutriapp", show_drafts=show_drafts)
+    staged = nutri and nutri_ready(book, copy, show_drafts=show_drafts)
     panels = work_panels(c, nutri=nutri)
-    nu = nu_data = None
-    if "nutriapp" in panels and copy.nutri is not None:
-        nu_labels = copy.interface.get("nutri", {})
-        finished = finished_text(labels, c["nu_summary"].plain if "nu_summary" in c else "")
-        nu = nutri_final(copy.nutri, nu_labels, finished=finished)
-        engine = {key: typeset_plain(labels[key]) for key in ("controls", "step_name", "restarted")}
-        nu_data = nutri_data(
-            nutri_states(copy.nutri, nu_labels, finished=finished), nu_labels, engine | controls
-        )
+    nutri_stage = nutri_replay(c, controls, copy, shown="nutriapp" in panels and staged)
     return {
         "c": c,
         "panels": panels,
@@ -223,17 +243,40 @@ def home_context(book: FactBook, copy: CopyBook, *, show_drafts: bool) -> dict[s
         "quizlive_stack": projects["quizlive"].stack if "quizlive" in projects else (),
         **replay,
         "nutriapp_stack": projects["nutriapp"].stack if "nutriapp" in panels else (),
-        "nu_legend": legend(c, "nu"),
-        "nu_marks": legend_marks(legend(c, "nu")),
-        "nu": nu,
-        "nu_data": nu_data,
-        "nu_ui": copy.interface.get("nutri", {}),
+        **nutri_stage,
         "sheet": sheet_context(c, shared),
         "stats": hero_stats(c),
         "timeline": experience.timeline(c, copy.group("home"), book),
         "mba_chips": chips(c, "card_mba"),
         "skills": skill_cards(c),
         "sections": home_sections(c),
+    }
+
+
+def nutri_replay(
+    c: Mapping[str, Rendered], controls: Mapping[str, str], copy: CopyBook, *, shown: bool
+) -> dict[str, Any]:
+    """nutriapp's replay for templates/components/replay.html#nutri, from Home's copy (``c``):
+    its final state, its JSON states, its legend. Empty (no stage, no JSON) unless ``shown``,
+    which the caller decides (case study ready and nutri_ready, item 7d)."""
+    labels = copy.interface.get("replay", {})
+    nu = nu_data = None
+    if shown and copy.nutri is not None:
+        nu_labels = copy.interface.get("nutri", {})
+        finished = finished_text(labels, c["nu_summary"].plain if "nu_summary" in c else "")
+        nu = nutri_final(copy.nutri, nu_labels, finished=finished)
+        engine = {key: typeset_plain(labels[key]) for key in ("controls", "step_name", "restarted")}
+        nu_data = nutri_data(
+            nutri_states(copy.nutri, nu_labels, finished=finished),
+            nu_labels,
+            {**engine, **controls},
+        )
+    return {
+        "nu_legend": legend(c, "nu"),
+        "nu_marks": legend_marks(legend(c, "nu")),
+        "nu": nu,
+        "nu_data": nu_data,
+        "nu_ui": copy.interface.get("nutri", {}),
     }
 
 
@@ -451,14 +494,22 @@ def resume_context(book: FactBook, copy: CopyBook, *, show_drafts: bool) -> dict
         if key in c and (href := links[name].href)
     ]
     work: list[ResumeEntry] = []
-    nutriapp = _entry(c, "nutriapp") if "nutriapp" in projects else None
-    if nutriapp is not None and nutri_ready(book, copy, show_drafts=show_drafts):
+    # nutriapp appears once its case study may exist, with a link to it (item 7d).
+    ready = case_study_ready(book, "nutriapp", show_drafts=show_drafts)
+    nutriapp = _entry(c, "nutriapp") if ready else None
+    if nutriapp is not None:
+        nutri_case = links["case_nutriapp"].href
         work.append(
             ResumeEntry(
                 name=nutriapp.name,
                 lines=nutriapp.lines,
                 status=c.get("nutriapp_status"),
                 stack=projects["nutriapp"].stack if "stack" in c else (),
+                link=(
+                    ResumeLink(c["case_study"], nutri_case)
+                    if nutri_case and "case_study" in c
+                    else None
+                ),
             )
         )
     quizlive = _entry(c, "quizlive") if "quizlive" in projects else None

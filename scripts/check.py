@@ -103,6 +103,22 @@ def steps(
             ("Browser tests (Playwright, axe)", [*py, "-m", "pytest", "-m", "e2e", "--no-cov"], {}),
             # Serves build/ like GitHub Pages, refuses to measure without gzip, then runs LHCI.
             ("Lighthouse CI", [*py, "scripts/lighthouse_ci.py"], {}),
+            (
+                "Lighthouse CI (approved build)",
+                [
+                    *py,
+                    "scripts/lighthouse_ci.py",
+                    "--root",
+                    "e2e-artifacts/approved-site/build",
+                    "--path",
+                    "/",
+                    "--path",
+                    "/work/nutriapp/",
+                    "--out",
+                    "e2e-artifacts/lighthouse-approved",
+                ],
+                {},
+            ),
         ]
     result += [
         (

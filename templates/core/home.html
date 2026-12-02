@@ -57,7 +57,7 @@
         {% if c.nu_pill %}<span class="pill">{{ c.nu_pill }}</span>{% endif %}
         {% if c.nutriapp_status %}<span class="project-status">{{ c.nutriapp_status }}</span>{% endif %}
       </div>
-      <p class="project-title">{{ c.nu_title }}</p>
+      {% if c.nu_title %}<p class="project-title">{{ c.nu_title }}</p>{% endif %}
       {% if c.nu_body %}<p class="project-body">{{ c.nu_body }}</p>{% endif %}
       {% if nu_legend %}<ol class="project-legend" role="list">
         {% for item in nu_legend %}<li><span class="marker" aria-hidden="true">{{ item.number }}</span><p><b>{{ item.lead.html }}</b> {{ item.tail }}</p></li>{% endfor %}

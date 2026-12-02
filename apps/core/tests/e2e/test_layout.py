@@ -109,11 +109,11 @@ def test_the_server_compresses_like_github_pages(visit: Any, site: str) -> None:
         assert response.headers.get("content-encoding") == "gzip", path
 
 
-def test_the_published_home_shows_no_nutriapp_replay(visit: Any) -> None:
-    """nutriapp waits for the partner (D7): the published build draws QuizLive's stage only."""
+def test_the_published_home_draws_quizlives_stage(visit: Any) -> None:
+    """QuizLive's stage is always there; nutriapp's follows its own rule
+    (test_nutriapp_page.test_the_real_build_follows_the_same_rule)."""
     page = visit("/", width=1440).page
     assert page.locator('[data-replay="quiz"]').count() == 1
-    assert page.locator('[data-replay="nutri"]').count() == 0
 
 
 @pytest.mark.parametrize("width", [360, 1440])

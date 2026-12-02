@@ -132,12 +132,25 @@ jobs:
       - name: Lighthouse CI
         run: uv run python scripts/lighthouse_ci.py
 
+      # The approved build the browser tests wrote (invented nutriapp content, item 7d): the
+      # case study and Home with its panel, measured against the same budgets.
+      - name: Lighthouse CI (approved build)
+        run: >-
+          uv run python scripts/lighthouse_ci.py --root e2e-artifacts/approved-site/build
+          --path / --path /work/nutriapp/ --out e2e-artifacts/lighthouse-approved
+
       - name: Upload screenshots, axe notes and Lighthouse reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: browser-report
-          path: e2e-artifacts/
+          # The outputs only: never the approved build's inputs (review SEC-1).
+          path: |
+            e2e-artifacts/screenshots/
+            e2e-artifacts/axe-incomplete/
+            e2e-artifacts/lighthouse/
+            e2e-artifacts/lighthouse-approved/
+            e2e-artifacts/approved-site/build/
           retention-days: 14
           if-no-files-found: ignore
 
