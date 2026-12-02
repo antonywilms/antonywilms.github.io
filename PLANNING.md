@@ -67,6 +67,7 @@ Plan, rules, strategy and research: [docs/visual-identity-plan.md](docs/visual-i
       - [x] 7b1 — the HTML page and its print style
       - [x] 7b2 — the PDF with WeasyPrint, in `build_static` and CI
     - [x] 7c — the QuizLive case study
+    - [ ] 7d — the nutriapp case study (ADR-0002 amendment): 7d-2, the page and its publication rule, built with synthetic content; 7d-1, the facts and the page's words, after the business partner approves them (D7)
 
 ## F3 — Core build
 

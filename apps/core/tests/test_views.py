@@ -258,6 +258,7 @@ def test_the_replay_names_its_screens_and_the_phone_row(client: Client) -> None:
     assert stage.index("Replay of a ") < stage.index('<div class="quiz">')
 
 
+@pytest.mark.usefixtures("nutriapp_problem_placeholder")
 def test_the_heading_follows_the_panels_in_preview_and_in_production(
     client: Client, settings: Any
 ) -> None:

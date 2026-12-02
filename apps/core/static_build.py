@@ -31,7 +31,18 @@ from django.utils.csp import build_policy
 from django.utils.functional import empty
 
 # Routes that are published, by URL name. Their paths come from ``reverse()``.
-PUBLISHED_ROUTE_NAMES: tuple[str, ...] = ("home", "resume", "work_quizlive", "resume_pdf")
+PUBLISHED_ROUTE_NAMES: tuple[str, ...] = (
+    "home",
+    "resume",
+    "work_quizlive",
+    "work_nutriapp",
+    "resume_pdf",
+)
+# Published routes whose page may not exist yet, by URL name, with the case study each one is
+# (services.case_study_ready, item 7d). They are classified like every published route (so a
+# missing pattern still fails), but rendered only once ready; until then they are left out of
+# the build, and nothing links to them. A ready page that does not answer 200 still fails.
+CONDITIONAL_ROUTES: dict[str, str] = {"work_nutriapp": "nutriapp"}
 # Published routes that are PDF files, not HTML pages: no page checks, ``check_pdf`` instead.
 PDF_ROUTE_NAMES: frozenset[str] = frozenset({"resume_pdf"})
 # Routes that exist for the running server only and never reach the published site.
@@ -135,6 +146,8 @@ class BuildReport:
     documents: tuple[DocumentReport, ...] = ()
     # Files built only because the caller allowed provisional files (never for publishing).
     provisional: tuple[str, ...] = ()
+    # Conditional routes left out because their page may not exist yet (CONDITIONAL_ROUTES).
+    left_out: tuple[str, ...] = ()
 
 
 @dataclass
@@ -188,6 +201,31 @@ def classify_routes(
     if missing:
         raise BuildError(f"Published routes missing from the URL configuration: {missing}")
     return routes
+
+
+def route_ready(name: str) -> bool:
+    """Whether a published route renders in this build: always, unless it is conditional and
+    its case study may not exist yet, with the facts the build itself publishes."""
+    if name not in CONDITIONAL_ROUTES:
+        return True
+    from django.conf import settings
+
+    from . import services
+    from .facts import load_factbook
+
+    return services.case_study_ready(
+        load_factbook(), CONDITIONAL_ROUTES[name], show_drafts=settings.FACTS_SHOW_DRAFTS
+    )
+
+
+def conditional_pages() -> dict[str, bool]:
+    """Each conditional page's file, relative to the build, and whether this build must hold
+    it (scripts/check_publish_tree.py checks the published tree against it)."""
+    root = Path("/build-root")
+    return {
+        page_file(root, reverse(name)).relative_to(root).as_posix(): route_ready(name)
+        for name in CONDITIONAL_ROUTES
+    }
 
 
 def page_file(output_dir: Path, url_path: str) -> Path:
@@ -723,6 +761,8 @@ def build_site(
             + ", ".join(provisional)
         )
     routes = classify_routes()
+    left_out = tuple(route.path for route in routes if not route_ready(route.name))
+    routes = [route for route in routes if route.path not in left_out]
     prepare_output_dir(output_dir, allowed_dir)
     collect_static()
     pages = render_pages(output_dir, routes)
@@ -748,4 +788,5 @@ def build_site(
         file_count=file_count,
         provisional=provisional,
         documents=tuple(documents),
+        left_out=left_out,
     )

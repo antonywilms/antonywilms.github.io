@@ -201,7 +201,11 @@ def ci_is_callable(doc: dict[str, Any]) -> list[str]:
         if not build or (build[0].get("with") or {}).get("allow-provisional") != "true":
             problems.append("the browser job does not build like the quality gate")
         runs = " ".join(str(s.get("run", "")) for s in steps)
-        for command in ("pytest -m e2e --no-cov", "python scripts/lighthouse_ci.py"):
+        for command in (
+            "pytest -m e2e --no-cov",
+            "python scripts/lighthouse_ci.py",
+            "--root e2e-artifacts/approved-site/build",
+        ):
             if command not in runs:
                 problems.append(f"the browser job does not run {command}")
     if "workflow_call" not in doc["on"]:
@@ -368,9 +372,20 @@ def test_a_checkout_that_keeps_its_token_is_caught() -> None:
         lambda d: d["jobs"].pop("browser"),
         lambda d: d["jobs"]["browser"]["steps"][1].pop("with"),
         lambda d: d["jobs"]["browser"]["steps"].pop(3),
-        lambda d: d["jobs"]["browser"]["steps"].pop(4),
+        lambda d: d["jobs"]["browser"].update(
+            steps=[s for s in d["jobs"]["browser"]["steps"] if "lighthouse" not in str(s)]
+        ),
+        lambda d: d["jobs"]["browser"].update(
+            steps=[s for s in d["jobs"]["browser"]["steps"] if "approved-site" not in str(s)]
+        ),
     ],
-    ids=["no-browser-job", "strict-browser-build", "no-e2e", "no-lighthouse"],
+    ids=[
+        "no-browser-job",
+        "strict-browser-build",
+        "no-e2e",
+        "no-lighthouse",
+        "no-approved-lighthouse",
+    ],
 )
 def test_a_missing_browser_gate_is_caught(change: Callable[[dict[str, Any]], None]) -> None:
     doc = copy.deepcopy(load(WORKFLOWS / "ci.yml"))
@@ -409,3 +424,39 @@ def test_a_yaml_workflow_is_checked_too(tmp_path: Path) -> None:
 def test_the_build_checks_its_tree_with_the_tested_script() -> None:
     steps = load(ACTIONS / "build-site" / "action.yml")["runs"]["steps"]
     assert steps[-1]["run"] == "uv run python scripts/check_publish_tree.py build"
+
+
+UPLOADED = {
+    "e2e-artifacts/screenshots/",
+    "e2e-artifacts/axe-incomplete/",
+    "e2e-artifacts/lighthouse/",
+    "e2e-artifacts/lighthouse-approved/",
+    "e2e-artifacts/approved-site/build/",
+}
+
+
+def uploaded_paths(doc: dict[str, Any]) -> set[str]:
+    steps = doc["jobs"]["browser"]["steps"]
+    upload = next(s for s in steps if str(s.get("uses", "")).startswith("actions/upload-artifact@"))
+    return {line.strip() for line in str(upload["with"]["path"]).splitlines() if line.strip()}
+
+
+def test_the_browser_report_holds_outputs_only() -> None:
+    """Review SEC-1: the upload names each output folder; never e2e-artifacts/ as a whole,
+    never the approved build's inputs."""
+    assert uploaded_paths(load(WORKFLOWS / "ci.yml")) == UPLOADED
+
+
+def test_a_planted_input_is_not_in_the_upload_selection(tmp_path: Path) -> None:
+    """A marker only in an input folder is outside every uploaded path."""
+    planted = tmp_path / "e2e-artifacts" / "approved-site" / "content" / "copy" / "home.yaml"
+    planted.parent.mkdir(parents=True)
+    planted.write_text("marker: ZZ-SYNTHETIC-INPUT-MARKER\n", encoding="utf-8")
+    shipped = [
+        path
+        for folder in uploaded_paths(load(WORKFLOWS / "ci.yml"))
+        for path in (tmp_path / folder).rglob("*")
+    ]
+    assert planted not in shipped
+    widened = {"e2e-artifacts/"}
+    assert planted in [p for folder in widened for p in (tmp_path / folder).rglob("*")]

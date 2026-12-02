@@ -116,9 +116,8 @@ def watch(context: BrowserContext) -> Watched:
     return watched
 
 
-@pytest.fixture
-def visit(browser: Browser, site: str) -> Iterator[Any]:
-    """``visit(path, width=..., reduced=..., javascript=...)`` opens a watched page."""
+def visitor(browser: Browser, base: str) -> Iterator[Any]:
+    """``visit(path, width=..., reduced=..., javascript=...)`` opens a watched page of ``base``."""
     contexts: list[BrowserContext] = []
     pages: list[Watched] = []
 
@@ -129,7 +128,7 @@ def visit(browser: Browser, site: str) -> Iterator[Any]:
         contexts.append(context)
         watched = watch(context)
         pages.append(watched)
-        watched.page.goto(site + path, wait_until="load")
+        watched.page.goto(base + path, wait_until="load")
         watched.page.evaluate("document.fonts.ready") if javascript else None
         return watched
 
@@ -141,3 +140,64 @@ def visit(browser: Browser, site: str) -> Iterator[Any]:
         context.close()
     if problems:
         pytest.fail(f"errors on the page: {problems}")
+
+
+@pytest.fixture
+def visit(browser: Browser, site: str) -> Iterator[Any]:
+    """A watched page of the real build."""
+    yield from visitor(browser, site)
+
+
+# The approved build (item 7d, reviews R2-5 and AC-11): a build where nutriapp's case study is
+# ready, from content whose every word about nutriapp is invented (content.invented_nutriapp).
+# Being fiction, it may go to the CI artifact, and Lighthouse measures it
+# (scripts/lighthouse_ci.py --root e2e-artifacts/approved-site/build).
+APPROVED = ARTIFACTS / "approved-site"
+
+
+@pytest.fixture(scope="session")
+def approved_build(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    import shutil
+
+    from django.test import override_settings
+
+    from apps.core.static_build import build_site
+    from apps.core.tests.content import invented_nutriapp
+
+    shutil.rmtree(APPROVED, ignore_errors=True)
+    # The inputs (a copy of the real copy, edited) stay in a temporary folder, never in
+    # e2e-artifacts: only the built pages may reach the CI artifact (review SEC-1).
+    facts, copy_dir = invented_nutriapp(tmp_path_factory.mktemp("invented-inputs"))
+    out = APPROVED / "build"
+    with override_settings(
+        FACTS_FILE=facts,
+        COPY_DIR=copy_dir,
+        FACTS_SHOW_DRAFTS=False,
+        DEBUG=False,
+        STATIC_BUILD=True,
+        STATIC_BUILD_DIR=out,
+        STATIC_ROOT=out / "static",
+        STORAGES={
+            "default": {"BACKEND": "django.core.files.storage.InMemoryStorage"},
+            "staticfiles": {
+                "BACKEND": "django.contrib.staticfiles.storage.ManifestStaticFilesStorage"
+            },
+        },
+    ):
+        report = build_site(out, allowed_dir=out, allow_provisional=True)
+    assert "/work/nutriapp/" in [page.url for page in report.pages]
+    return out
+
+
+@pytest.fixture(scope="session")
+def approved_site(approved_build: Path) -> Iterator[str]:
+    server, url = _load_server().serve_in_thread(approved_build)
+    yield url
+    server.shutdown()
+    server.server_close()
+
+
+@pytest.fixture
+def visit_approved(browser: Browser, approved_site: str) -> Iterator[Any]:
+    """A watched page of the approved build."""
+    yield from visitor(browser, approved_site)

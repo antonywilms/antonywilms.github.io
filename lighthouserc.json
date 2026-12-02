@@ -1,12 +1,6 @@
 {
   "ci": {
     "collect": {
-      "url": [
-        "http://127.0.0.1:8790/",
-        "http://127.0.0.1:8790/resume/",
-        "http://127.0.0.1:8790/work/quizlive/",
-        "http://127.0.0.1:8790/404.html"
-      ],
       "numberOfRuns": 3,
       "settings": {
         "chromeFlags": "--headless=new --no-sandbox",

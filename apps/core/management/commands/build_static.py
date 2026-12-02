@@ -52,6 +52,10 @@ class Command(BaseCommand):
         self.stdout.write(
             self.style.SUCCESS(f"Built {len(report.pages)} pages, {report.file_count} files.")
         )
+        if report.left_out:
+            self.stdout.write(
+                "Left out until its case study may be shown: " + ", ".join(report.left_out)
+            )
         if report.provisional:
             self.stdout.write(
                 self.style.WARNING(

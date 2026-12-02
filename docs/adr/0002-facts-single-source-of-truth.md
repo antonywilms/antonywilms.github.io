@@ -41,3 +41,26 @@ different things.
 - Copy changes go through Git and the `fact-checker` reviewer.
 - The résumé, the pages and the assistant can never disagree.
 - Antony must approve each fact before it appears in production — intentional friction.
+
+## Amendment (2026-12-01): a case study that depends on someone else's approval (item 7d)
+
+nutriapp's material needs its business partner's approval as well as Antony's (plan decision
+D7). One rule decides where it may appear, in one function (`services.case_study_ready`):
+
+- A case study page exists only when the facts it needs are public and approved: for nutriapp,
+  what it is, the problem and Antony's role (`CASE_STUDY_REQUIRED`). Until then the view answers
+  404, the build leaves the route out (`static_build.CONDITIONAL_ROUTES`; a ready page that does
+  not answer 200 still fails), the published-tree check refuses the file, and the destination
+  resolver returns no link, so Home, the résumé (HTML and PDF) and the copy never point at it.
+- Every other sentence on the page is optional and drops alone, as on QuizLive's page.
+- nutriapp's replay needs its own facts as well (`nutri_ready`), all or nothing, its JSON with it.
+  Home's nutriapp panel shows whenever the page may exist; its stage and JSON only with the
+  replay's facts too.
+- Words about nutriapp enter the repository only after the partner approves them: a draft fact
+  hides a sentence from the site, not from the repository's history. Such facts are committed as
+  `approved` directly, an explicit exception to "new claims start as draft". A private list of
+  terms that must never appear is checked by `test_confidential.py` in the sources and in the
+  rendered preview, naming only a term's number, never the term.
+- Before the partner's approval, the browser tests and Lighthouse measure the page on a build
+  whose every word about nutriapp is invented (`content.invented_nutriapp`), checked to hold none
+  of the real ones, so it may be a CI artifact.

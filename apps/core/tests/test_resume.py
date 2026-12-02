@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 from unittest import mock
 
+import pytest
 import yaml
 from django.test import Client
 from django.urls import reverse
@@ -52,7 +53,8 @@ def article(page: str) -> str:
 def facts_with(tmp_path: Path, settings: Any, **changes: dict[str, Any]) -> None:
     """The real facts, with some changed (``skills_backend={"status": "draft"}``)."""
 
-    raw = yaml.safe_load(FACTS_FILE.read_text(encoding="utf-8"))
+    # settings.FACTS_FILE: the real facts, or apps/conftest.py's copy with nutriapp-problem.
+    raw = yaml.safe_load(Path(settings.FACTS_FILE).read_text(encoding="utf-8"))
 
     wanted = {key.replace("_", "-"): value for key, value in changes.items()}
 
@@ -273,6 +275,7 @@ NUTRI_FACTS = (
 )
 
 
+@pytest.mark.usefixtures("nutriapp_problem_placeholder")
 def test_the_preview_shows_nutriapp_first_and_the_yellow_belt_with_badges(
     client: Client, settings: Any
 ) -> None:
@@ -309,10 +312,12 @@ def test_production_shows_neither_draft_entry(client: Client, settings: Any) -> 
     assert claim("education-lean-six-sigma-yellow-belt") not in text
 
 
+@pytest.mark.usefixtures("nutriapp_problem_placeholder")
 def test_one_approved_nutriapp_fact_does_not_let_the_entry_through(
     client: Client, settings: Any, tmp_path: Path
 ) -> None:
-    """The Home panel's rule (services.nutri_ready): every nutriapp fact or none."""
+    """nutriapp's entry waits for its case study (item 7d): what it is, the problem and the role
+    approved, or no entry."""
 
     approved = {f.replace("-", "_"): {"status": "approved"} for f in NUTRI_FACTS[:3]}
 
@@ -323,6 +328,7 @@ def test_one_approved_nutriapp_fact_does_not_let_the_entry_through(
     assert "nutriapp" not in words(article(resume(client)))
 
     everything = {f.replace("-", "_"): {"status": "approved"} for f in NUTRI_FACTS}
+    everything["nutriapp_problem"] = {"status": "approved"}
 
     facts_with(tmp_path, settings, **everything)
 

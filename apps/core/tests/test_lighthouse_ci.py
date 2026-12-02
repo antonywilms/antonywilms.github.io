@@ -55,8 +55,30 @@ def answering(encodings: dict[str, str | None]) -> Any:
     return opener
 
 
-def test_the_config_measures_the_pages_the_wrapper_checks(wrapper: ModuleType) -> None:
-    assert wrapper.configured_urls() == [wrapper.BASE + p for p in wrapper.PATHS]
+def test_each_run_measures_the_pages_it_probed(wrapper: ModuleType, tmp_path: Path) -> None:
+    """The run's config is lighthouserc.json with this run's pages and report folder."""
+    import json
+
+    config = json.loads(wrapper.run_config(("/", "/work/nutriapp/"), tmp_path).read_text("utf-8"))
+    assert config["ci"]["collect"]["url"] == [wrapper.BASE + "/", wrapper.BASE + "/work/nutriapp/"]
+    assert config["ci"]["upload"] == {"target": "filesystem", "outputDir": tmp_path.as_posix()}
+    base = json.loads(wrapper.CONFIG.read_text(encoding="utf-8"))
+    assert config["ci"]["assert"] == base["ci"]["assert"]
+
+
+def test_the_defaults_are_the_real_build_and_every_page(
+    wrapper: ModuleType, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Review AC-8: a case study the build holds is measured; one it does not hold is not."""
+    monkeypatch.setattr(wrapper, "BUILD", tmp_path)
+    args = wrapper.parse([])
+    assert args.root == tmp_path
+    assert args.paths == wrapper.PATHS
+    (tmp_path / "work" / "nutriapp").mkdir(parents=True)
+    (tmp_path / "work" / "nutriapp" / "index.html").write_text("page", encoding="utf-8")
+    assert wrapper.parse([]).paths == (*wrapper.PATHS, "/work/nutriapp/")
+    approved = wrapper.parse(["--root", "x", "--path", "/", "--path", "/work/nutriapp/"])
+    assert approved.paths == ("/", "/work/nutriapp/")
 
 
 def test_every_page_gzipped_is_no_problem(wrapper: ModuleType) -> None:
@@ -102,7 +124,8 @@ def test_with_gzip_lighthouse_runs_on_playwrights_chromium(
 
     code = wrapper.main(run=run, find_chrome=lambda: "C:/chrome.exe", opener=answering({}))
     assert code == 0
-    assert seen["command"][1:] == ["autorun"]
+    assert seen["command"][1] == "autorun"
+    assert seen["command"][2].startswith("--config=")
     assert seen["env"]["LHCI_COLLECT__CHROME_PATH"] == "C:/chrome.exe"
 
 
