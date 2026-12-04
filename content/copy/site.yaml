@@ -75,6 +75,8 @@ interface:
     rec: "REC {time}"
     recorded: "Recorded {time}"
     transcript: Transcript
+    # Shown when the recording stops: the transcript is asked for, not automatic.
+    requested: AI transcript · requested by the nutritionist
     draft: AI draft · intake form
     nutritionist: Nutritionist
     patient: Patient
@@ -99,7 +101,7 @@ interface:
     note: Invented patient and data
     say_recording: Recording started.
     say_line: "{speaker}: {text}"
-    say_stopped: Recording stopped. The AI drafts the intake form.
+    say_stopped: Recording stopped. The nutritionist asks for the transcript.
     say_field: "AI draft, {label}: {value}. Source: {source}"
     say_dose: "Flagged for the nutritionist to check: {label}."
     say_review: The draft is ready for review.

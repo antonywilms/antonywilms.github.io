@@ -44,6 +44,7 @@ def test_healthz_answers_head_requests_from_uptime_monitors(client: Client) -> N
 # --- the real Home (content/facts.yaml and content/copy/) ---------------------------------
 
 
+@pytest.mark.usefixtures("nutriapp_hidden")
 def test_home_renders_every_section_in_order(client: Client) -> None:
     page = home(client)
     ids = ["main", "hero-heading", "work", "experience", "skills", "contact"]
@@ -86,6 +87,7 @@ def test_the_weekly_hours_come_from_the_fact(client: Client, settings: Any, tmp_
     assert "Developer · Testville" in text_of(raw)
 
 
+@pytest.mark.usefixtures("no_contact_links")
 def test_undecided_links_are_not_anchors(client: Client) -> None:
     page = home(client)
     assert 'href="#"' not in page
@@ -258,7 +260,7 @@ def test_the_replay_names_its_screens_and_the_phone_row(client: Client) -> None:
     assert stage.index("Replay of a ") < stage.index('<div class="quiz">')
 
 
-@pytest.mark.usefixtures("nutriapp_problem_placeholder")
+@pytest.mark.usefixtures("nutriapp_hidden")
 def test_the_heading_follows_the_panels_in_preview_and_in_production(
     client: Client, settings: Any
 ) -> None:
@@ -312,6 +314,7 @@ def test_a_hidden_legend_item_loses_its_marker_and_the_rest_renumber() -> None:
     assert services.legend_marks(items) == {"1": 1, "3": 2}
 
 
+@pytest.mark.usefixtures("nutriapp_hidden")
 def test_each_stage_marker_shows_the_number_of_its_legend_item(client: Client) -> None:
     page = home(client)
     legend = page[page.index('<ol class="project-legend"') :]
@@ -326,6 +329,7 @@ def test_each_stage_marker_shows_the_number_of_its_legend_item(client: Client) -
     assert marks == {"phone": "1", "host": "2", "ring": "3"}
 
 
+@pytest.mark.usefixtures("nutriapp_hidden")
 def test_production_mode_hides_projects_awaiting_approval(client: Client, settings: Any) -> None:
     # nutriapp stays draft until the business partner agrees (content/facts.yaml).
     settings.FACTS_SHOW_DRAFTS = False

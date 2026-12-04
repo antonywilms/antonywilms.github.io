@@ -1,0 +1,163 @@
+# nutriapp case study copy (docs/copy/work-nutriapp.md), in page order (ADR-0009). Rules: see
+# site.yaml. Written after D7 was settled (2026-12-02): every nutriapp-* fact is approved, the
+# business partner is never named, and prices and the commercial model stay out. The replay and
+# its legend are Home's (content/copy/home.yaml, nu_*), so the two pages show the same
+# consultation in the same words.
+
+work_nutriapp:
+  title:
+    text: nutriapp case study · Antony Wilms
+    facts: [profile.name]
+  # The page appends the project's status (the `status` entry below), so it follows the facts.
+  description:
+    text: >-
+      nutriapp is a practice-management SaaS for nutritionists, built with Django. Its AI only proposes, and before text reaches an AI provider, patient details are masked by rules and a model on the server.
+    facts: [nutriapp-what, nutriapp-ai, nutriapp-deidentification-model]
+
+  # 0. Title and status line
+  crumb_label: Breadcrumb
+  crumb_work: Work
+  name: {verbatim: projects.nutriapp.name}
+  subtitle:
+    text: >-
+      A practice-management SaaS for nutritionists, built with Django. The AI
+      proposes; the nutritionist approves before anything is saved.
+    facts: [nutriapp-what, nutriapp-ai]
+  status_label: "Status:"
+  status: {verbatim: projects.nutriapp.status}
+  status_note:
+    text: Not yet used by nutritionists; a pilot is planned.
+    facts: [nutriapp-status]
+
+  # 1. The problem
+  problem_h2: The problem
+  problem_1:
+    text: >-
+      Nutritionists lose much of their time to manual work around the clinical
+      part. They book appointments by hand over WhatsApp and copy
+      pre-consultation answers into the intake form.
+    facts: [nutriapp-problem]
+  problem_2:
+    text: >-
+      Patient information is spread across old intake forms, exams and meal
+      plans that do not talk to each other. nutriapp covers scheduling,
+      clinical records, meal plans and patient follow-up.
+    facts: [nutriapp-problem, nutriapp-what]
+
+  # 2. My role. The partner is never named.
+  role_h2: My role
+  role_1:
+    text: >-
+      I am the sole developer, and I build nutriapp with Claude Code, an AI
+      coding assistant.
+    facts: [nutriapp-role]
+  role_2:
+    text: A business partner handles everything outside the code.
+    facts: [nutriapp-role]
+
+  # 3. The replay: Home's legend and stage (home.yaml), under this heading.
+  replay_h2: A consultation, step by step
+
+  # 5. Design decisions. No fact states a trade-off, so there are no *_cost lines. Each
+  # heading cites the fact it sums up; the order is services.NUTRI_DECISIONS.
+  decisions_h2: Design decisions
+  identity_h3:
+    text: One timeline per patient
+    facts: [nutriapp-identity-timeline]
+  identity_1:
+    text: >-
+      A patient's record keeps only who they are. Each intake form, body
+      measurement and exam is its own dated record, and the patient's page
+      shows them as one timeline.
+    facts: [nutriapp-identity-timeline]
+  tools_h3:
+    text: AI in bounded flows, not an autonomous agent
+    facts: [nutriapp-ai-tools]
+  tools_1:
+    text: >-
+      The AI works through tools that call the same services the screens use.
+      It runs in bounded flows, not as an autonomous agent.
+    facts: [nutriapp-ai-tools]
+  tools_2:
+    text: >-
+      Every AI action is a proposal. The nutritionist approves it before
+      anything is saved.
+    facts: [nutriapp-ai]
+  transcription_h3:
+    text: Transcription on request, behind an interface
+    facts: [nutriapp-transcription, nutriapp-transcription-provider]
+  transcription_1:
+    text: >-
+      nutriapp records the consultation and transcribes it afterwards, when the
+      nutritionist asks. The transcript puts each speaker on their own lines.
+    facts: [nutriapp-transcription]
+  transcription_2:
+    text: >-
+      The transcription provider sits behind an interface of its own and is
+      chosen in configuration. Changing provider changes no code that calls it.
+    facts: [nutriapp-transcription-provider]
+  links_h3:
+    text: Patient links that expire
+    facts: [nutriapp-patient-links]
+  links_1:
+    text: >-
+      Pages a patient opens by link carry a random 256-bit token. The database
+      keeps only the token's hash. Each link expires and can be revoked.
+    facts: [nutriapp-patient-links]
+  autosave_h3:
+    text: Autosave that never silently overwrites a newer edit
+    facts: [nutriapp-autosave]
+  autosave_1:
+    text: >-
+      Consultation forms save themselves while the nutritionist types. A save
+      that would overwrite a newer edit is refused, so nothing is overwritten without notice.
+    facts: [nutriapp-autosave]
+  # The removal first: it is the decision; the data classes support it and drop alone.
+  privacy_h3:
+    text: Patient details masked before text reaches an AI
+    facts: [nutriapp-deidentification-model]
+  privacy_1:
+    text: >-
+      Before text reaches an AI provider, patient details are replaced with placeholders: rules match known identifiers and patterns, and a model catches names, places and dates. It is an open Portuguese personal-data recognition model,
+      fine-tuned on 12,000 synthetic sentences and converted to ONNX int8. It runs on the server's CPU, with no network, and is switched on in the pilot's configuration.
+    facts: [nutriapp-deidentification-model]
+  privacy_2:
+    text: >-
+      Every request to an AI provider is a named kind of send. The gateway sets its class of personal data and raises it when a patient is involved.
+    facts: [nutriapp-ai-data-classes]
+
+  # 6. Limits and status
+  limits_h2: Limits and status
+  limits_1:
+    text: >-
+      As of December 2026, nutriapp is not yet used by nutritionists. This page
+      shows how it is built, not results from real use.
+    facts: [nutriapp-status]
+  limits_replay: >-
+    The replay on this page is scripted, with an invented patient, and it does
+    not connect to nutriapp. Its screens are redrawn for this page and are not
+    nutriapp's own interface.
+
+  # 7. How it is built. The stack is the visible project's list; the test count is a dated
+  # measurement (nutriapp-tests).
+  built_h2: How it is built
+  stack_label: "Stack:"
+  built_1:
+    text: >-
+      Every architecture decision is written down as a decision record, 36 of
+      them by December 2026.
+    facts: [nutriapp-decision-records]
+  built_2:
+    text: >-
+      Claude Code builds the code changes, and a second AI agent, Codex, reviews them. Neither approves its own work. This process was adopted in November 2026 as a 30-day trial.
+    facts: [nutriapp-cross-review]
+  built_3:
+    text: >-
+      Its automated test suite has 5,386 passing tests, as of December 2026.
+    facts: [nutriapp-tests]
+
+  # 8. What's next: left out (the script says why).
+
+  # 9. Links
+  links_label: Links
+  back_work: Back to Work

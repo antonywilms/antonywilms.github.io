@@ -134,16 +134,16 @@ home:
       assistant; a business partner handles everything outside the code.
     facts: [nutriapp-role]
   nu_legend_1_lead:
-    text: Records and transcribes
+    text: Records the consultation
     facts: [nutriapp-transcription]
   nu_legend_1_tail:
-    text: the consultation.
+    text: and transcribes it afterwards, when the nutritionist asks.
     facts: [nutriapp-transcription]
   nu_legend_2_lead:
     text: "Drafts each answer with its source:"
     facts: [nutriapp-ai, nutriapp-ai-sources]
   nu_legend_2_tail:
-    text: the exact sentence of the transcript it came from.
+    text: the passage of the transcript it came from.
     facts: [nutriapp-ai, nutriapp-ai-sources]
   nu_legend_3_lead:
     text: Saves no AI draft until the nutritionist approves it;
@@ -162,8 +162,10 @@ home:
     facts: [nutriapp-what, nutriapp-transcription]
   nu_summary:
     text: >-
-      Replay of a consultation with an invented patient, Emma R. The transcript
-      fills in as the nutritionist and Emma talk. The AI drafts two intake
+      Replay of a consultation with an invented patient, Emma R. The
+      consultation is recorded, and then the recording stops. The nutritionist
+      asks for the transcript, and it appears with each speaker on their own
+      lines. The AI drafts two intake
       answers, each with the sentence it came from, and flags the vitamin D
       dose for checking; the nutritionist approves the draft before it is
       saved. A meal plan adds three foods and its totals rise with each one,

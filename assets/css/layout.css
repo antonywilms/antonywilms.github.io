@@ -2016,12 +2016,18 @@
     background: currentcolor;
   }
 
-  /* The waveform: drawing only (aria-hidden). Still unless the consultation records while the
-     replay plays; never under reduced motion. */
+  /* The recording's timeline: drawing only (aria-hidden). The bars stand still, the shape of the
+     recorded sound; a cover over what is not recorded yet draws back from left to right while
+     the consultation records, its edge the playhead, as a voice recorder's timeline fills
+     (Antony, 2026-12-02). Once the recording stops it is whole, which is also the state without
+     script and under reduced motion. Nothing changes size, so nothing moves around it. */
+  /* As many bars as fill the widest stage, one gap apart; a narrower stage cuts the rest
+     (overflow: hidden), so the density reads the same at every width. */
   .nu-wave {
+    position: relative;
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    gap: calc(var(--spacing) * 1.25);
     height: calc(var(--spacing) * 9);
     overflow: hidden;
     border-radius: var(--radius-tile);
@@ -2030,10 +2036,27 @@
   }
 
   .nu-wave span {
-    flex: 0 0 calc(var(--spacing) * 1);
+    flex: 0 0 calc(var(--spacing) * 0.75);
     height: 35%;
     border-radius: var(--radius-pill);
     background: var(--color-nu-blue);
+  }
+
+  /* What is not recorded yet: hidden behind the cover, whose left edge is the playhead. Its
+     width comes from the replay's clock (--nu-recorded, the share recorded, set by replay.js):
+     without it, the recording is whole. */
+  .nu-wave::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: calc((1 - var(--nu-recorded, 1)) * 100%);
+    border-inline-start: 0 solid var(--color-nu-rec);
+    background: var(--color-nu-bubble);
+  }
+
+  .stage-nutri.is-recording .nu-wave::after {
+    border-inline-start-width: 2px;
   }
 
   .nu-wave span:nth-child(3n + 1) {
@@ -2075,6 +2098,20 @@
     font-weight: var(--font-weight-bold);
     letter-spacing: var(--tracking-label);
     text-transform: uppercase;
+  }
+
+  /* The moment the recording stops, the transcript is asked for: a visible sign that the AI is
+     now at work, so the screen never stands still between recording and transcript (Antony,
+     2026-12-02). The avatar's colour pair (measured in contrast-pairs.json). */
+  .nu-requested {
+    width: fit-content;
+    border-radius: var(--radius-pill);
+    background: var(--color-nu-tint);
+    padding: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
+    color: var(--color-nu-avatar-ink);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: var(--font-weight-semibold);
   }
 
   .nu-line {
@@ -2278,16 +2315,10 @@
         visibility 0s;
     }
 
-    .stage-nutri.is-recording.is-playing .nu-wave span {
-      animation: nu-wave var(--duration-wave) var(--ease-in-out) infinite alternate;
-    }
-
-    .stage-nutri.is-recording.is-playing .nu-wave span:nth-child(2n) {
-      animation-delay: calc(var(--duration-wave) * -0.4);
-    }
-
-    .stage-nutri.is-recording.is-playing .nu-wave span:nth-child(3n) {
-      animation-delay: calc(var(--duration-wave) * -0.7);
+    /* The clock moves the playhead one tick at a time; each tick glides into the next. The
+       glide stays while paused, so a pause ends it where the clock stands instead of jumping. */
+    .stage-nutri.is-recording .nu-wave::after {
+      transition: width var(--duration-tick) linear;
     }
 
     .stage-nutri.is-recording.is-playing .nu-rec::before {
@@ -2690,10 +2721,13 @@
   }
 
   /* Contact links are 44 px tall touch targets on screen; the words stay inline in print. */
+  /* A short word ("Email") is still a full target: 44 by 44 at least, the word centred. */
   .resume-contact a {
     display: inline-flex;
+    min-width: var(--spacing-tap);
     min-height: var(--spacing-tap);
     align-items: center;
+    justify-content: center;
   }
 
   .resume-contact li:first-child {
@@ -2912,17 +2946,7 @@
   }
 }
 
-/* nutriapp's recording (item 6b): the waveform's bars and the REC dot. */
-@keyframes nu-wave {
-  from {
-    transform: scaleY(0.3);
-  }
-
-  to {
-    transform: scaleY(1);
-  }
-}
-
+/* nutriapp's recording (item 6b): the REC dot. */
 @keyframes nu-blink {
   50% {
     opacity: 0.25;

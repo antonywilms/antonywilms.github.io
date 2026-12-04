@@ -1285,20 +1285,19 @@ def test_the_real_home_publishes_working_links_and_anchors(env: BuildEnv, settin
     assert f'<script src="{script.group(1)}" defer>' in case
 
 
-def test_the_published_home_shows_quizlive_alone(env: BuildEnv, settings: Any) -> None:
-    """Item 6b, AC-12: while nutriapp's facts are drafts (D7) the built Home has one product's
-    heading and no trace of nutriapp's panel, its replay data or its invented people."""
+def test_the_published_home_shows_both_products(env: BuildEnv, settings: Any) -> None:
+    """Since the business partner agreed (D7, 2026-12-02) the built Home shows nutriapp first,
+    with its replay, beside QuizLive, under the two-product heading; the case study is built."""
     settings.FACTS_FILE = ROOT / "content" / "facts.yaml"
     settings.COPY_DIR = ROOT / "content" / "copy"
     shutil.copytree(ROOT / "static" / "img" / "logos", env.src / "img" / "logos")
-    build(env, allow_provisional=True)
+    report = build(env, allow_provisional=True)
+    assert report.left_out == ()
     home = (env.out / "index.html").read_text(encoding="utf-8")
     heading = re.search(r'<h2[^>]*id="work-heading">(.*?)</h2>', home)
     assert heading
-    assert re.sub(r"<[^>]+>", "", heading.group(1)) == "A real-time app, built end to end."
-    assert "Two products" not in home
-    assert 'id="project-quizlive"' in home
-    for absent in ("project-nutriapp", 'data-replay="nutri"', "nu-replay-data", "nutriapp"):
-        assert absent not in home, absent
-    for name in ("Emma R.", "Daniel K.", "Sofia L."):
-        assert name not in home, name
+    assert re.sub(r"<[^>]+>", "", heading.group(1)) == "Two products I built end to end."
+    assert home.index('id="project-nutriapp"') < home.index('id="project-quizlive"')
+    for present in ('data-replay="nutri"', "nu-replay-data", 'href="/work/nutriapp/"'):
+        assert present in home, present
+    assert (env.out / "work" / "nutriapp" / "index.html").is_file()

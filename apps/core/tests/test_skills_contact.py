@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+import pytest
 from django.test import Client
 
 from apps.core import services
@@ -125,6 +126,7 @@ def test_other_hours_in_the_fact_change_the_contact_text() -> None:
     assert "20 hours" in body
 
 
+@pytest.mark.usefixtures("no_contact_links")
 def test_the_contact_actions_wait_for_their_destinations(client: Client, settings: Any) -> None:
     contact = section(home(client), "contact")
     # No address yet (Antony, 2026-11-24): a dashed control, never a link to "#".

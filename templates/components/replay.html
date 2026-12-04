@@ -121,10 +121,11 @@
         <b class="nu-patient">{{ nu.consultation }}</b>
         <span class="nu-rec"><span class="layers-inline"><span data-nu="rec">{{ nu.rec_text }}</span>{% for version in nu.rec_layers %}<span class="layer-copy" aria-hidden="true">{{ version }}</span>{% endfor %}</span></span>
       </div>
-      <div class="nu-wave" aria-hidden="true">{% for bar in nu.wave %}<span></span>{% endfor %}</div>
+      <div class="nu-wave" data-nu="wave" aria-hidden="true">{% for bar in nu.wave %}<span></span>{% endfor %}</div>
       <div class="nu-grid">
         <div class="nu-col">
           <p class="nu-heading">{{ nu_ui.transcript }}</p>
+          <p class="nu-requested" data-nu-step="{{ nu.stopped_step }}">{{ nu_ui.requested }}</p>
           <ol class="nu-lines" role="list">
             {% for line in nu.lines %}<li class="nu-line nu-line-{{ line.speaker }}{% if line.cited %} is-cited{% endif %}" data-nu-step="{{ line.step }}" data-nu-line="{{ line.n }}"><small>{{ line.who }}<span class="sr-only">:</span></small> {{ line.text }}</li>{% endfor %}
           </ol>

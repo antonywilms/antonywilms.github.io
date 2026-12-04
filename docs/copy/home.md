@@ -161,8 +161,11 @@ approved title never lets the transcript, the dose flag or the agenda through on
   patient follow-up." [nutriapp-what]
 - Legend, an `ol`, bold lead then the rest of the sentence. The numbers match the `aria-hidden`
   markers on the stage:
-  1. "Records and transcribes" "the consultation." [nutriapp-transcription]
-  2. "Drafts each answer with its source:" "the exact sentence of the transcript it came from."
+  1. "Records the consultation" "and transcribes it afterwards, when the nutritionist asks."
+     [nutriapp-transcription]
+     - Item 7d (2026-12-02): nutriapp records first and transcribes only when asked, so the
+       legend no longer says it records and transcribes at once.
+  2. "Drafts each answer with its source:" "the passage of the transcript it came from."
      [nutriapp-ai, nutriapp-ai-sources]
   3. "Saves no AI draft until the nutritionist approves it;" "answers that mention a medication
      or a dose are flagged." [nutriapp-ai, nutriapp-dose-flag]
@@ -179,8 +182,10 @@ approved title never lets the transcript, the dose flag or the agenda through on
   nutriapp-transcription]
 - Stage note, under the caption and outside the sticky bar, visible with or without script:
   "Invented patient and data" [ui]
-- Stage: a consultation screen (the patient's initials and name, a REC clock, a waveform, the
-  transcript, then the AI draft: two answers, each with its whole source sentence, the dose
+- Stage: a consultation screen (the patient's initials and name, a REC clock and a recording
+  timeline that fills from left to right until the recording stops; at that moment the label "AI
+  transcript · requested by the nutritionist" [ui] appears, and the transcript follows, each
+  speaker on their own lines, then the AI draft: two answers, each with its source passage, the dose
   flagged "Medication or dose · check", and "Review & approve", which becomes "Approved by the
   nutritionist · saved"), then a meal plan whose energy, protein, carbs and fat totals rise as each
   food is added, and an agenda whose appointments show Confirmed, Reminder sent and Online as
@@ -191,8 +196,9 @@ approved title never lets the transcript, the dose flag or the agenda through on
 - Without JavaScript and under reduced motion: the final state (everything shown, the draft
   approved, the recording stopped) renders on the server.
 - Text alternative for screen readers (visually hidden): "Replay of a consultation with an
-  invented patient, Emma R. The transcript fills in as the nutritionist and Emma talk. The AI
-  drafts two intake answers, each with the sentence it came from, and flags the vitamin D dose
+  invented patient, Emma R. The consultation is recorded, and then the recording stops. The
+  nutritionist asks for the transcript, and it appears with each speaker on their own lines. The
+  AI drafts two intake answers, each with the sentence it came from, and flags the vitamin D dose
   for checking; the nutritionist approves the draft before it is saved. A meal plan adds three
   foods and its totals rise with each one, and the agenda shows whether each appointment is
   confirmed, reminded or online." [nutriapp-transcription, nutriapp-ai, nutriapp-ai-sources,

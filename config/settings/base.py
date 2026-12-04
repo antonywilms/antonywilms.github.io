@@ -122,9 +122,10 @@ COPY_DIR = BASE_DIR / "content" / "copy"
 # instead of a link (never "#"). Email and booking: plan decision D6; GitHub and the source
 # code: D8, once the repositories are public.
 SITE_LINKS: dict[str, str | None] = {
-    "email": None,
+    # The address Antony created for the portfolio (2026-12-02).
+    "email": "antonywilms.dev@gmail.com",
     "booking": None,
-    "github": None,
+    "github": "https://github.com/antonywilms",
     "repo": None,
     # QuizLive's repository, set once it is public (item 7c).
     "quizlive_repo": None,

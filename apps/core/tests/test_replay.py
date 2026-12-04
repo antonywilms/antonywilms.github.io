@@ -119,7 +119,8 @@ def test_the_replay_data_is_a_json_block_not_a_script(client: Client) -> None:
     assert len(data["snapshots"]) == 29
     for key in ("pause", "play", "step", "step_name", "controls", "seconds", "glyph_correct"):
         assert data["labels"][key], key
-    others = re.findall(r'<script(?! id="ql-replay-data")[^>]*>', page)
+    # nutriapp's stage has its own JSON block (item 7d); no other script without a src.
+    others = re.findall(r'<script(?! id="(?:ql|nu)-replay-data")[^>]*>', page)
     assert others == ['<script src="/static/js/replay.js" defer>']
     # The block sits inside the stage the script drives, beside its live region.
     stage = page[page.index('data-replay="quiz"') :]

@@ -59,13 +59,9 @@ DECISIONS: tuple[tuple[str, tuple[str, ...]], ...] = (
 
 
 # nutriapp's decisions (item 7d): each one optional, withdrawn with its heading's fact.
-NUTRI_DECISIONS: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("identity_h3", ("identity_1", "identity_cost")),
-    ("tools_h3", ("tools_1", "tools_cost")),
-    ("transcription_h3", ("transcription_1", "transcription_cost")),
-    ("links_h3", ("links_1", "links_cost")),
-    ("autosave_h3", ("autosave_1", "autosave_cost")),
-    ("privacy_h3", ("privacy_1", "privacy_cost")),
+NUTRI_DECISIONS: tuple[tuple[str, tuple[str, ...]], ...] = tuple(
+    (f"{name}_h3", (f"{name}_1", f"{name}_2", f"{name}_cost"))
+    for name in ("identity", "tools", "transcription", "links", "autosave", "privacy")
 )
 
 
@@ -145,7 +141,8 @@ def nutriapp_context(book: FactBook, copy: CopyBook, *, show_drafts: bool) -> di
         "decisions": bool(decisions(c, NUTRI_DECISIONS)),
         # The replay's own limits (invented data, not the real interface) stand on their own.
         "limits": "limits_1" in c or (replay["nu"] is not None and "limits_replay" in c),
-        "built": bool(present(c, "built_1", "built_2")) or ("stack_label" in c and bool(stack)),
+        "built": bool(present(c, "built_1", "built_2", "built_3"))
+        or ("stack_label" in c and bool(stack)),
         "next": "next_1" in c,
     }
     return {
