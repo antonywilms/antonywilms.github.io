@@ -587,6 +587,64 @@ facts:
     public: true
     status: approved  # by Antony, 2026-12-02
 
+  - id: nutriapp-screen-meal-plan
+    section: projects
+    claim: >-
+      In the meal-plan builder, energy, protein, fat and carbohydrate add up
+      as foods are added, each against the plan's target, beside the patient's
+      estimated energy needs.
+    evidence: {type: repo, ref: "nutriapp private repository, checked in the running app with invented data, 2026-12-02"}
+    public: true
+    status: approved  # by Antony, 2026-12-04
+
+  - id: nutriapp-screen-dashboard
+    section: projects
+    claim: >-
+      The dashboard shows the day's appointments, the AI's suggestions waiting
+      for approval and the consultations of each month.
+    evidence: {type: repo, ref: "nutriapp private repository, checked in the running app with invented data, 2026-12-02"}
+    public: true
+    status: approved  # by Antony, 2026-12-04
+
+  - id: nutriapp-screen-assessment
+    section: projects
+    claim: >-
+      A patient's physical assessments chart any measurement over time and
+      list every measurement visit by visit, with the change from the previous
+      one.
+    evidence: {type: repo, ref: "nutriapp private repository, checked in the running app with invented data, 2026-12-02"}
+    public: true
+    status: approved  # by Antony, 2026-12-04
+
+  - id: nutriapp-screen-finances
+    section: projects
+    claim: >-
+      The finances page shows each month's income, expenses and result, the
+      charges overdue and a three-month forecast from the appointments already
+      booked.
+    evidence: {type: repo, ref: "nutriapp private repository, checked in the running app with invented data, 2026-12-02"}
+    public: true
+    status: approved  # by Antony, 2026-12-04
+
+  - id: nutriapp-screen-ai-proposal
+    section: projects
+    claim: >-
+      Each AI proposal shows the action, the AI's justification and the
+      excerpts it cites, both marked as unverified, and waits for the
+      nutritionist to approve, edit or discard it.
+    evidence: {type: repo, ref: "nutriapp private repository, checked in the running app with invented data, 2026-12-02"}
+    public: true
+    status: approved  # by Antony, 2026-12-04
+
+  - id: nutriapp-screens
+    section: projects
+    claim: >-
+      The screenshots show nutriapp running locally with invented patients,
+      appointments and figures; its interface is in Brazilian Portuguese.
+    evidence: {type: repo, ref: "nutriapp private repository, checked in the running app with invented data, 2026-12-02"}
+    public: true
+    status: approved  # by Antony, 2026-12-04
+
   - id: quizlive-what
     section: projects
     claim: >-
@@ -752,6 +810,12 @@ projects:
       - nutriapp-cross-review
       - nutriapp-status
       - nutriapp-tests
+      - nutriapp-screen-meal-plan
+      - nutriapp-screen-dashboard
+      - nutriapp-screen-assessment
+      - nutriapp-screen-finances
+      - nutriapp-screen-ai-proposal
+      - nutriapp-screens
 
   - slug: quizlive
     name: QuizLive

@@ -67,7 +67,7 @@ Plan, rules, strategy and research: [docs/visual-identity-plan.md](docs/visual-i
       - [x] 7b1 — the HTML page and its print style
       - [x] 7b2 — the PDF with WeasyPrint, in `build_static` and CI
     - [x] 7c — the QuizLive case study
-    - [ ] 7d — the nutriapp case study (ADR-0002 amendment): 7d-2, the page and its publication rule, built with synthetic content (done); 7d-1, the facts and the page's words, approved by Antony with the business partner's agreement (done, 2026-12-04); 7d-3, screenshots of the real app with invented data, a highlight and a grid of four (to do)
+    - [x] 7d — the nutriapp case study (ADR-0002 amendment): 7d-2, the page and its publication rule, built with synthetic content (done); 7d-1, the facts and the page's words, approved by Antony with the business partner's agreement (done, 2026-12-04); 7d-3, screenshots of the real app with invented data, a highlight and a grid of four (done, 2026-12-04)
 
 ## F3 — Core build
 
@@ -85,6 +85,7 @@ Plan, rules, strategy and research: [docs/visual-identity-plan.md](docs/visual-i
 - [ ] Update LinkedIn to match the site (Antony): job title and English level done (2026-12-01); Volvo teams in Sweden and Mexico to do. LinkedIn keeps only the latest title per employer, by choice
 - [ ] Known gaps from ADR-0006: fonts on Android without Arial (metric-matched fallback), and the replay's live region and scrollable log with a real screen reader
 - [ ] On the published site (`antonywilms.github.io`): 10-second test with 3 real people (a developer, a recruiter or hiring manager, a non-native English speaker) and Safari on a real iPhone and Mac; headline A, B or C decided from them (plan decision D2)
+- [ ] `/work/nutriapp/` Lighthouse performance 0.74–0.76 (a warning, target 0.95): one ~390 ms main-thread task about 1 s after load, not script (under 50 ms) and not the gallery (the approved build, which has none, scores the same); diagnose with a saved trace and fix before launch (review 7d-3, 2026-12-04)
 - [ ] Launch gate (ADR-0008 amendment), in order:
   - [ ] D7 settled with the nutriapp partner. Any material he keeps private is removed from the files **and** the history; because GitHub keeps pull-request diffs (`refs/pull/*`, PR #11 holds the nutriapp panel), that means a fresh public repository with a clean history (this one renamed and kept private) or a purge by GitHub Support
   - [ ] Before the visibility changes: a full-history gitleaks scan; branches, tags, open and closed PRs, their diffs and comments, Actions logs and artifacts (including dry runs) reviewed

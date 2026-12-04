@@ -65,6 +65,50 @@ NUTRI_DECISIONS: tuple[tuple[str, tuple[str, ...]], ...] = tuple(
 )
 
 
+# nutriapp's screens (item 7d-3), in page order: the first is drawn large. Each image is a
+# screenshot of the real app with invented data, in three widths under static/img/nutriapp/.
+NUTRI_SHOTS = ("meal_plan", "dashboard", "assessment", "finances", "ai_proposal")
+SHOT_SIZE = (1440, 900)
+
+
+SHOT_WIDTHS = (720, 960, 1440)
+
+
+@dataclass(frozen=True)
+class Shot:
+    """One screen of the app: its caption, its description and its image files, one per width
+    in SHOT_WIDTHS (the last, the full-size file the image links to)."""
+
+    caption: Rendered
+    alt: Rendered
+    files: tuple[tuple[str, int], ...]
+    # The link's short name ("Meal plan, full-size image"); without it the alt names the link.
+    label: Rendered | None = None
+
+    @property
+    def small(self) -> str:
+        return self.files[0][0]
+
+    @property
+    def large(self) -> str:
+        return self.files[-1][0]
+
+
+def nutri_shots(c: Mapping[str, Rendered]) -> list[Shot]:
+    """The screens whose caption and description may both be shown, in page order; none
+    without the note that says the data is invented (review 7d-3 AC-2)."""
+    if "screens_note" not in c:
+        return []
+    shots = []
+    for name in NUTRI_SHOTS:
+        caption, alt = c.get(f"shot_{name}_caption"), c.get(f"shot_{name}_alt")
+        if caption is not None and alt is not None:
+            stem = f"img/nutriapp/nutriapp-{name.replace('_', '-')}"
+            files = tuple((f"{stem}-{width}.webp", width) for width in SHOT_WIDTHS)
+            shots.append(Shot(caption, alt, files, c.get(f"shot_{name}_link")))
+    return shots
+
+
 def decisions(
     c: Mapping[str, Rendered],
     table: tuple[tuple[str, tuple[str, ...]], ...] = DECISIONS,
@@ -134,10 +178,12 @@ def nutriapp_context(book: FactBook, copy: CopyBook, *, show_drafts: bool) -> di
     replay = core.nutri_replay(home, core.replay_controls(shared), copy, shown=shown)
     work = links["work"] if "work" in core.home_sections(home) else links["home"]
     stack = projects["nutriapp"].stack
+    shots = nutri_shots(c)
     sections = {
         "problem": bool(present(c, "problem_1", "problem_2")),
         "role": bool(present(c, "role_1", "role_2")),
         "replay": replay["nu"] is not None,
+        "screens": bool(shots),
         "decisions": bool(decisions(c, NUTRI_DECISIONS)),
         # The replay's own limits (invented data, not the real interface) stand on their own.
         "limits": "limits_1" in c or (replay["nu"] is not None and "limits_replay" in c),
@@ -151,6 +197,8 @@ def nutriapp_context(book: FactBook, copy: CopyBook, *, show_drafts: bool) -> di
         **replay,
         "work_href": work.href,
         "decisions": decisions(c, NUTRI_DECISIONS),
+        "shots": shots,
+        "shot_size": SHOT_SIZE,
         "stack": stack,
         "case_sections": {name for name, shown in sections.items() if shown and f"{name}_h2" in c},
     }

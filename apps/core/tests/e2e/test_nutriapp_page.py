@@ -201,6 +201,9 @@ def test_nothing_real_about_nutriapp_reaches_the_approved_build(approved_build: 
     built = " ".join(" ".join(text.split()) for text in texts)
     leaked = [real for real in real_nutriapp_texts() if real in built]
     assert leaked == [], f"{len(leaked)} real text(s) about nutriapp in the approved build"
+    # The real app's screenshots show its real interface: this build draws none, so it ships
+    # none (review 7d-3 F-2).
+    assert not (approved_build / "static" / "img" / "nutriapp").exists()
 
 
 def build_findings(build: Path, terms: list[str]) -> list[str]:
@@ -269,3 +272,67 @@ def test_the_real_build_follows_the_same_rule(visit: Any, site: str) -> None:
     assert (home.locator("#nu-replay-data").count() == 1) is staged
     response = home.request.get(site + "/work/nutriapp/")
     assert (response.status == 200) is ready
+
+
+def real_case_study(visit: Any, width: int) -> Any:
+    if not (BUILD / "work" / "nutriapp" / "index.html").is_file():
+        pytest.skip("the real build has no nutriapp case study (test_the_real_build_follows...)")
+    page = visit("/work/nutriapp/", width=width).page
+    gallery = page.locator("#case-screens")
+    if gallery.count() == 0:
+        pytest.skip("the real case study draws no screens: their facts may not be shown")
+    return page
+
+
+def loaded_src(page: Any, image: Any) -> str:
+    """The file a lazy image took, once scrolled to (polled: the page's CSP refuses eval)."""
+    image.scroll_into_view_if_needed()
+    for _ in range(50):
+        if image.evaluate("img => img.complete && img.currentSrc !== ''"):
+            break
+        page.wait_for_timeout(100)
+    return str(image.evaluate("img => img.currentSrc"))
+
+
+def test_a_grid_screen_takes_half_the_column_and_its_file(visit: Any) -> None:
+    """Review 7d-3 TEST-2: on a wide screen a grid screen is half the column (less the gap) and
+    takes the 720 file; a CSS change that put it across the column would fail here."""
+    page = real_case_study(visit, 1440)
+    lead = page.locator(".shot img").first
+    second = page.locator(".shot img").nth(1)
+    lead_width = lead.evaluate("img => img.getBoundingClientRect().width")
+    width = second.evaluate("img => img.getBoundingClientRect().width")
+    assert width < lead_width / 2, (width, lead_width)
+    assert "-720." in loaded_src(page, second)
+
+
+def test_every_screen_link_takes_the_keyboard_with_a_visible_focus(visit: Any) -> None:
+    """Review 7d-3 AC-5: Tab reaches each of the screens' links, each shows its focus, and each
+    is named by its image's description."""
+    page = real_case_study(visit, 1440)
+    links = page.locator(".shot-link")
+    count = links.count()
+    assert count == 5
+    reached = 0
+    for _ in range(80):
+        page.keyboard.press("Tab")
+        if page.evaluate("document.activeElement.classList.contains('shot-link')"):
+            reached += 1
+            assert page.evaluate(FOCUS)["outline"], "a screen link has no visible focus"
+            label = page.evaluate("document.activeElement.getAttribute('aria-label')")
+            assert label.endswith(", full-size image"), label
+            alt = page.evaluate("document.activeElement.querySelector('img').alt")
+            assert len(alt) > 40
+            if reached == count:
+                break
+    assert reached == count
+
+
+@pytest.mark.parametrize(("width", "expected"), [(390, "720"), (1440, "1440")])
+def test_the_browser_takes_the_width_the_column_needs(
+    visit: Any, width: int, expected: str
+) -> None:
+    """Review 7d-3 F-1: at 390 px (density 1) the 720 px files; on a wide screen the large one
+    takes 1440. Images are lazy, so each is scrolled to before it is read."""
+    page = real_case_study(visit, width)
+    assert f"-{expected}." in loaded_src(page, page.locator(".shot img").first)

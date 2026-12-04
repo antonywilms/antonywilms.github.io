@@ -273,3 +273,116 @@ def test_a_withdrawn_replay_fact_takes_the_replay_but_not_the_page(
     assert f'<a href="{URL}" class="link link-tap">' in home
     assert 'data-replay="nutri"' not in home
     assert "nu-replay-data" not in home
+
+
+# --- the app's screens (item 7d-3) ----------------------------------------------------------
+
+SHOT_FACTS = {
+    "meal-plan": "nutriapp-screen-meal-plan",
+    "dashboard": "nutriapp-screen-dashboard",
+    "assessment": "nutriapp-screen-assessment",
+    "finances": "nutriapp-screen-finances",
+    "ai-proposal": "nutriapp-screen-ai-proposal",
+}
+
+
+def shots_in(html: str) -> list[str]:
+    return re.findall(r' src="[^"]*img/nutriapp/nutriapp-([a-z-]+)-720\.[0-9a-f.]*webp"', html)
+
+
+def test_the_screens_follow_their_facts_in_page_order(client: Client, settings: Any) -> None:
+    """Every screen whose fact may be shown, in order, the first drawn large, each image with
+    its description and a link to its full-size file; the section sits after the replay."""
+    settings.FACTS_SHOW_DRAFTS = True
+    html = page(client)
+    assert shots_in(html) == list(SHOT_FACTS)
+    assert html.index('id="case-screens"') < html.index('id="case-decisions"')
+    assert html.count('class="shot shot-lead"') == 1
+    figures = re.findall(
+        r'<a href="([^"]+)" class="shot-link" aria-label="([^"]+)"><img [^>]*alt="([^"]+)"', html
+    )
+    assert len(figures) == len(SHOT_FACTS)
+    # Each link is named short and says it opens the full-size image; the alt describes it.
+    assert [label for _, label, _ in figures] == [
+        "Meal plan, full-size image",
+        "Dashboard, full-size image",
+        "Physical assessment, full-size image",
+        "Finances, full-size image",
+        "AI proposal, full-size image",
+    ]
+    for href, _, alt in figures:
+        assert re.search(r"nutriapp-[a-z-]+-1440\.[0-9a-f.]*webp$", href), href
+        assert len(alt) > 40
+    assert 'loading="lazy"' in html
+    assert 'width="1440" height="900"' in html
+
+
+def test_a_screen_whose_fact_is_a_draft_is_left_out(
+    client: Client, production: Any, tmp_path: Path
+) -> None:
+    approved = {fact: {"status": "approved"} for fact in SHOT_FACTS.values()}
+    approved["nutriapp-screens"] = {"status": "approved"}
+    approved["nutriapp-screen-finances"] = {"status": "draft"}
+    with_status(production, tmp_path, **{k.replace("-", "_"): v for k, v in approved.items()})
+    html = page(client)
+    assert shots_in(html) == ["meal-plan", "dashboard", "assessment", "ai-proposal"]
+    assert "draft-badge" not in html
+
+
+def test_without_any_screen_the_section_is_not_drawn(
+    client: Client, production: Any, tmp_path: Path
+) -> None:
+    """The screens show with their facts approved; every screen's fact a draft, no image and no
+    section, the rest of the page unchanged (review 7d-3 TEST-1: seen first, then withdrawn)."""
+    assert shots_in(page(client)) == list(SHOT_FACTS)
+    drafts = {fact.replace("-", "_"): {"status": "draft"} for fact in SHOT_FACTS.values()}
+    with_status(production, tmp_path, **drafts)
+    html = page(client)
+    assert shots_in(html) == []
+    assert 'id="case-screens"' not in html
+    assert 'id="case-decisions"' in html
+
+
+def test_no_screen_shows_without_the_note_that_the_data_is_invented(
+    client: Client, production: Any, tmp_path: Path
+) -> None:
+    """Review 7d-3 AC-2: the images show invented people and figures; without the note saying
+    so, none is drawn, and the rest of the page stands."""
+    assert 'class="case-shots-note"' in page(client)
+    with_status(production, tmp_path, nutriapp_screens={"status": "draft"})
+    html = page(client)
+    assert shots_in(html) == []
+    assert 'id="case-screens"' not in html
+    assert 'id="case-decisions"' in html
+
+
+def test_each_image_offers_three_widths_sized_to_its_column(client: Client, settings: Any) -> None:
+    """Review 7d-3 F-1: 720, 960 and 1440 px, and ``sizes`` from the real column (the page less
+    its padding; half of it less the gap in the grid), so a phone takes 720 or 960."""
+    settings.FACTS_SHOW_DRAFTS = True
+    html = page(client)
+    srcsets = re.findall(r'srcset="([^"]+)"', html)
+    assert len(srcsets) == len(SHOT_FACTS)
+    for srcset in srcsets:
+        assert [part.split()[-1] for part in srcset.split(", ")] == ["720w", "960w", "1440w"]
+    sizes = re.findall(r'sizes="([^"]+)"', html)
+    # The page's padding is 1rem a side, 1.5rem from 40rem; the grid's gap 1.5rem.
+    assert (
+        sizes[0]
+        == "(min-width: 76rem) 73rem, (min-width: 40rem) calc(100vw - 3rem), calc(100vw - 2rem)"
+    )
+    assert set(sizes[1:]) == {
+        "(min-width: 76rem) 35.75rem, (min-width: 40rem) calc(50vw - 2.25rem), calc(100vw - 2rem)"
+    }
+
+
+def test_the_screen_files_are_light_webp_of_the_declared_size() -> None:
+    from PIL import Image
+
+    for name in SHOT_FACTS:
+        for width, height in ((1440, 900), (960, 600), (720, 450)):
+            path = ROOT / "static" / "img" / "nutriapp" / f"nutriapp-{name}-{width}.webp"
+            with Image.open(path) as image:
+                assert image.format == "WEBP"
+                assert image.size == (width, height), path.name
+            assert path.stat().st_size < 150_000, path.name
