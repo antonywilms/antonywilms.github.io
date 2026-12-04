@@ -2493,6 +2493,59 @@
     max-width: var(--container-measure);
   }
 
+  /* nutriapp's screens (item 7d-3): the first large, the rest in a grid from 40rem; each image
+     links to its full-size file. */
+  .case-shots {
+    max-width: none;
+  }
+
+  .case-shots-note {
+    max-width: var(--container-measure);
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+
+  .shots {
+    display: grid;
+    gap: calc(var(--spacing) * 6);
+  }
+
+  .shot figure {
+    display: grid;
+    gap: calc(var(--spacing) * 2);
+  }
+
+  .shot-link {
+    display: block;
+    overflow: hidden;
+    border: var(--rule) solid var(--color-line);
+    border-radius: var(--radius-tile);
+  }
+
+  .shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .shot figcaption {
+    max-width: var(--container-measure);
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+
+  @media (min-width: 40rem) {
+    .shots {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .shot-lead {
+      grid-column: 1 / -1;
+    }
+  }
+
   .case-decision {
     display: grid;
     gap: calc(var(--spacing) * 2);

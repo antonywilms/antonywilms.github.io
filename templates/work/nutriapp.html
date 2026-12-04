@@ -50,6 +50,27 @@
   </section>
   {% endif %}
 
+  {% if "screens" in case_sections %}
+  <section class="case-section case-section-wide" aria-labelledby="case-screens">
+    <h2 class="case-h2" id="case-screens">{{ c.screens_h2 }}</h2>
+    {% comment %} sizes follows the column: the page is min(100vw, 76rem) less its padding, 1rem
+       a side and 1.5rem from 40rem (layout.css .page), and the grid's two columns share it less
+       their 1.5rem gap (.shots). Each link is named short, saying it opens the full-size image;
+       the alt still describes the image (review 7d-3, accessibility). {% endcomment %}
+    <div class="case-body case-shots">
+      {% if c.screens_note %}<p class="case-shots-note">{{ c.screens_note }}</p>{% endif %}
+      <ul class="shots" role="list">
+        {% for shot in shots %}<li class="shot{% if forloop.first %} shot-lead{% endif %}">
+          <figure>
+            <a href="{% static shot.large %}" class="shot-link"{% if shot.label %} aria-label="{{ shot.label.plain }}"{% endif %}><img src="{% static shot.small %}" srcset="{% for file, width in shot.files %}{% static file %} {{ width }}w{% if not forloop.last %}, {% endif %}{% endfor %}" sizes="{% if forloop.first %}(min-width: 76rem) 73rem, (min-width: 40rem) calc(100vw - 3rem), calc(100vw - 2rem){% else %}(min-width: 76rem) 35.75rem, (min-width: 40rem) calc(50vw - 2.25rem), calc(100vw - 2rem){% endif %}" width="{{ shot_size.0 }}" height="{{ shot_size.1 }}" alt="{{ shot.alt.plain }}" loading="lazy" decoding="async"></a>
+            <figcaption>{{ shot.caption }}</figcaption>
+          </figure>
+        </li>{% endfor %}
+      </ul>
+    </div>
+  </section>
+  {% endif %}
+
   {% if "decisions" in case_sections %}
   <section class="case-section" aria-labelledby="case-decisions">
     <h2 class="case-h2" id="case-decisions">{{ c.decisions_h2 }}</h2>

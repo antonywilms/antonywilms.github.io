@@ -75,6 +75,21 @@ removed on the server before text reaches an AI provider).
   "Limits and status" says what the replay is and is not, once.
 - Without JavaScript: the final state renders on the server.
 
+## 3b. Inside the app
+
+- `<h2>`: "Inside the app" [ui]
+- Five screens of the real app, run locally with invented data (item 7d-3): the meal plan large,
+  then four in a grid (two columns from 40rem, one on a phone). Each image links to its full-size
+  file and has a caption and a description (alt); a screen whose fact may not be shown is left
+  out, and the section with it when none remains.
+- Each image's link is named short [ui]: "Meal plan, full-size image", "Dashboard, full-size image", "Physical assessment, full-size image", "Finances, full-size image", "AI proposal, full-size image"; the alt still describes the image.
+- "Screens of nutriapp running locally with invented patients, appointments and figures. The interface is in Brazilian Portuguese." [nutriapp-screens]
+- meal plan: caption "The meal-plan builder: energy and macronutrients add up as foods are added, each against the plan's target." [nutriapp-screen-meal-plan]; alt "nutriapp's meal-plan screen: the patient's estimated energy needs, then four tiles for energy, protein, fat and carbohydrate, each with its target, and a bar of how the energy splits between them." [nutriapp-screen-meal-plan]
+- dashboard: caption "The dashboard: the day's appointments, the AI's suggestions waiting for approval and the consultations of each month." [nutriapp-screen-dashboard]; alt "nutriapp's dashboard: today's three appointments, three AI suggestions waiting for approval and a bar chart of consultations per month." [nutriapp-screen-dashboard]
+- assessment: caption "Physical assessments: any measurement charted over time, and every measurement visit by visit with its change." [nutriapp-screen-assessment]; alt "A patient's physical assessments: a line chart of weight falling over four visits, and the controls to compare two of them." [nutriapp-screen-assessment]
+- finances: caption "Finances: each month's income, expenses and result, the charges overdue and a three-month forecast." [nutriapp-screen-finances]; alt "nutriapp's finances page: this month's income, expenses and result, three overdue charges, a three-month forecast and a chart of income, expenses and result per month." [nutriapp-screen-finances]
+- ai proposal: caption "An AI proposal: the action, its justification and the excerpt it cites, waiting for the nutritionist to approve, edit or discard it." [nutriapp-screen-ai-proposal]; alt "An AI proposal to book a patient's online follow-up, with the AI's justification and a quoted excerpt, both marked as unverified, and buttons to approve, edit or discard it." [nutriapp-screen-ai-proposal]
+
 ## 4. Architecture
 
 - Left out. No approved fact describes nutriapp's architecture as a whole, and the decisions below

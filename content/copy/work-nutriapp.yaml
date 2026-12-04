@@ -58,6 +58,59 @@ work_nutriapp:
   # 3. The replay: Home's legend and stage (home.yaml), under this heading.
   replay_h2: A consultation, step by step
 
+  # 3b. Inside the app (item 7d-3): five screens of the real app with invented data. A screen
+  # shows only with its caption and description (services.NUTRI_SHOTS, in this order).
+  screens_h2: Inside the app
+  screens_note:
+    text: >-
+      Screens of nutriapp running locally with invented patients, appointments and figures. The interface is in Brazilian Portuguese.
+    facts: [nutriapp-screens]
+  shot_meal_plan_caption:
+    text: >-
+      The meal-plan builder: energy and macronutrients add up as foods are added, each against the plan's target.
+    facts: [nutriapp-screen-meal-plan]
+  shot_meal_plan_link: Meal plan, full-size image
+  shot_meal_plan_alt:
+    text: >-
+      nutriapp's meal-plan screen: the patient's estimated energy needs, then four tiles for energy, protein, fat and carbohydrate, each with its target, and a bar of how the energy splits between them.
+    facts: [nutriapp-screen-meal-plan]
+  shot_dashboard_caption:
+    text: >-
+      The dashboard: the day's appointments, the AI's suggestions waiting for approval and the consultations of each month.
+    facts: [nutriapp-screen-dashboard]
+  shot_dashboard_link: Dashboard, full-size image
+  shot_dashboard_alt:
+    text: >-
+      nutriapp's dashboard: today's three appointments, three AI suggestions waiting for approval and a bar chart of consultations per month.
+    facts: [nutriapp-screen-dashboard]
+  shot_assessment_caption:
+    text: >-
+      Physical assessments: any measurement charted over time, and every measurement visit by visit with its change.
+    facts: [nutriapp-screen-assessment]
+  shot_assessment_link: Physical assessment, full-size image
+  shot_assessment_alt:
+    text: >-
+      A patient's physical assessments: a line chart of weight falling over four visits, and the controls to compare two of them.
+    facts: [nutriapp-screen-assessment]
+  shot_finances_caption:
+    text: >-
+      Finances: each month's income, expenses and result, the charges overdue and a three-month forecast.
+    facts: [nutriapp-screen-finances]
+  shot_finances_link: Finances, full-size image
+  shot_finances_alt:
+    text: >-
+      nutriapp's finances page: this month's income, expenses and result, three overdue charges, a three-month forecast and a chart of income, expenses and result per month.
+    facts: [nutriapp-screen-finances]
+  shot_ai_proposal_caption:
+    text: >-
+      An AI proposal: the action, its justification and the excerpt it cites, waiting for the nutritionist to approve, edit or discard it.
+    facts: [nutriapp-screen-ai-proposal]
+  shot_ai_proposal_link: AI proposal, full-size image
+  shot_ai_proposal_alt:
+    text: >-
+      An AI proposal to book a patient's online follow-up, with the AI's justification and a quoted excerpt, both marked as unverified, and buttons to approve, edit or discard it.
+    facts: [nutriapp-screen-ai-proposal]
+
   # 5. Design decisions. No fact states a trade-off, so there are no *_cost lines. Each
   # heading cites the fact it sums up; the order is services.NUTRI_DECISIONS.
   decisions_h2: Design decisions

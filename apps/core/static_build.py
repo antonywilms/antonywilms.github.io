@@ -43,6 +43,10 @@ PUBLISHED_ROUTE_NAMES: tuple[str, ...] = (
 # missing pattern still fails), but rendered only once ready; until then they are left out of
 # the build, and nothing links to them. A ready page that does not answer 200 still fails.
 CONDITIONAL_ROUTES: dict[str, str] = {"work_nutriapp": "nutriapp"}
+# Static folders whose files are published only where a built page uses them: a file of a
+# conditional page (nutriapp's screens, item 7d-3) leaves the build with the facts that let the
+# page draw it, and collectstatic's unhashed originals never ship (review 7d-3 F-2).
+CONDITIONAL_STATIC: tuple[str, ...] = ("img/nutriapp",)
 # Published routes that are PDF files, not HTML pages: no page checks, ``check_pdf`` instead.
 PDF_ROUTE_NAMES: frozenset[str] = frozenset({"resume_pdf"})
 # Routes that exist for the running server only and never reach the published site.
@@ -372,6 +376,29 @@ def collect_static() -> None:
         call_command("collectstatic", interactive=False, verbosity=0, ignore_patterns=["admin"])
     except (ValueError, CommandError) as exc:
         raise BuildError(f"collectstatic failed: {exc}") from exc
+
+
+def prune_unused_static(output_dir: Path, pages: Mapping[str, Path]) -> list[str]:
+    """Delete every file in a ``CONDITIONAL_STATIC`` folder that no built HTML page names;
+    return their paths under ``static/``. A page names a file by its hashed path."""
+    html = "\n".join(
+        path.read_text(encoding="utf-8", errors="ignore")
+        for path in pages.values()
+        if path.suffix == ".html"
+    )
+    removed = []
+    for folder in CONDITIONAL_STATIC:
+        root = output_dir / "static" / folder
+        if not root.is_dir():
+            continue
+        for path in sorted(p for p in root.rglob("*") if p.is_file()):
+            name = path.relative_to(output_dir / "static").as_posix()
+            if f"/{name}" not in html:
+                path.unlink()
+                removed.append(name)
+        if not any(root.rglob("*")):
+            root.rmdir()
+    return removed
 
 
 def _get_page(client: Client, url_path: str, expected_status: int) -> bytes:
@@ -766,6 +793,7 @@ def build_site(
     prepare_output_dir(output_dir, allowed_dir)
     collect_static()
     pages = render_pages(output_dir, routes)
+    prune_unused_static(output_dir, pages)
     (output_dir / ".nojekyll").write_bytes(b"")
     # The manifest only serves ``{% static %}`` during the build; the site does not need it.
     (output_dir / "static" / "staticfiles.json").unlink(missing_ok=True)

@@ -28,7 +28,11 @@ BUILD = ROOT / "build"
 AXE = ROOT / "node_modules" / "axe-core" / "axe.min.js"
 ARTIFACTS = ROOT / "e2e-artifacts"
 
-PAGES = ("/", "/resume/", "/work/quizlive/", "/404.html")
+# Every page the real build holds. The nutriapp case study is a conditional route (ADR-0008): it
+# joins the layout and axe runs whenever the build has it (review 7d-3 AC-5).
+PAGES = ("/", "/resume/", "/work/quizlive/", "/404.html") + (
+    ("/work/nutriapp/",) if (BUILD / "work" / "nutriapp" / "index.html").is_file() else ()
+)
 
 # Collected in the page before any of its own scripts run; the listener is installed by the
 # browser, not by the page, so the CSP does not apply to it.

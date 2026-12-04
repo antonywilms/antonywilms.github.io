@@ -24,6 +24,7 @@ from typing import Any
 from unittest import mock
 
 import pytest
+import yaml
 from django.core.management import call_command
 from django.core.management.base import CommandError
 
@@ -87,6 +88,9 @@ def env(settings: Any, tmp_path: Path) -> BuildEnv:
     write(src, "favicon.svg", '<svg xmlns="http://www.w3.org/2000/svg"/>')
     write(src, "img/antony-192.webp", os.urandom(2000))
     write(src, "js/replay.js", (ROOT / "static" / "js" / "replay.js").read_text(encoding="utf-8"))
+    # nutriapp's screens (item 7d-3): the real case study draws them once their facts are approved.
+    for shot in (ROOT / "static" / "img" / "nutriapp").glob("*.webp"):
+        write(src, f"img/nutriapp/{shot.name}", shot.read_bytes())
     templates = tmp_path / "templates"
     templates.mkdir()
     use_content(settings, tmp_path / "content")
@@ -1301,3 +1305,73 @@ def test_the_published_home_shows_both_products(env: BuildEnv, settings: Any) ->
     for present in ('data-replay="nutri"', "nu-replay-data", 'href="/work/nutriapp/"'):
         assert present in home, present
     assert (env.out / "work" / "nutriapp" / "index.html").is_file()
+
+
+# --- nutriapp's screens follow the page (item 7d-3, review F-2) -------------------------------
+
+
+def real_content(
+    settings: Any, env: BuildEnv, tmp_path: Path, drafts: tuple[str, ...] = ()
+) -> None:
+    raw = yaml.safe_load((ROOT / "content" / "facts.yaml").read_text(encoding="utf-8"))
+    for fact in raw["facts"]:
+        if fact["id"] in drafts:
+            fact["status"] = "draft"
+    facts = tmp_path / "real-facts.yaml"
+    facts.write_text(yaml.safe_dump(raw, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    settings.FACTS_FILE = facts
+    settings.COPY_DIR = ROOT / "content" / "copy"
+    shutil.copytree(ROOT / "static" / "img" / "logos", env.src / "img" / "logos")
+
+
+def screen_files(env: BuildEnv) -> list[str]:
+    root = env.out / "static" / "img" / "nutriapp"
+    return sorted(p.name for p in root.rglob("*") if p.is_file()) if root.is_dir() else []
+
+
+def test_only_the_screens_the_page_draws_are_published(
+    env: BuildEnv, settings: Any, tmp_path: Path
+) -> None:
+    """Every screen drawn: its three widths ship, hashed, and nothing else of the folder (the
+    unhashed originals collectstatic leaves are removed)."""
+    real_content(settings, env, tmp_path)
+    build(env, allow_provisional=True)
+    files = screen_files(env)
+    assert len(files) == 15
+    assert all(re.fullmatch(r"nutriapp-[a-z-]+-\d+\.[0-9a-f]{12}\.webp", name) for name in files)
+    page = (env.out / "work" / "nutriapp" / "index.html").read_text(encoding="utf-8")
+    assert all(name in page for name in files)
+
+
+def test_a_withdrawn_screen_leaves_the_published_files(
+    env: BuildEnv, settings: Any, tmp_path: Path
+) -> None:
+    real_content(settings, env, tmp_path, drafts=("nutriapp-screen-finances",))
+    build(env, allow_provisional=True)
+    files = screen_files(env)
+    assert len(files) == 12
+    assert not [name for name in files if name.startswith("nutriapp-finances-")]
+
+
+def test_no_screen_file_ships_without_the_gallery(
+    env: BuildEnv, settings: Any, tmp_path: Path
+) -> None:
+    """The note withdrawn takes the gallery, and so every screen file, out of the build."""
+    real_content(settings, env, tmp_path, drafts=("nutriapp-screens",))
+    build(env, allow_provisional=True)
+    assert (env.out / "work" / "nutriapp" / "index.html").is_file()
+    assert screen_files(env) == []
+
+
+def test_prune_keeps_what_a_page_names_and_nothing_else(tmp_path: Path) -> None:
+    from apps.core import static_build
+
+    folder = tmp_path / "static" / "img" / "nutriapp"
+    folder.mkdir(parents=True)
+    for name in ("a.1.webp", "a.webp", "b.2.webp"):
+        (folder / name).write_bytes(b"x")
+    page = tmp_path / "index.html"
+    page.write_text('<img src="/static/img/nutriapp/a.1.webp">', encoding="utf-8")
+    removed = static_build.prune_unused_static(tmp_path, {"/": page})
+    assert removed == ["img/nutriapp/a.webp", "img/nutriapp/b.2.webp"]
+    assert [p.name for p in folder.iterdir()] == ["a.1.webp"]
