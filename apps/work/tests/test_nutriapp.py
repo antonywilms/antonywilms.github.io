@@ -90,6 +90,18 @@ def test_the_real_content_has_no_page_while_a_required_fact_is_a_draft(
     assert client.get(URL).status_code == 404
 
 
+def test_every_sentence_is_quoted_from_the_script() -> None:
+    """Every sentence is quoted word for word from the fact-checked page script (ADR-0009)."""
+    script = " ".join(
+        (ROOT / "docs" / "copy" / "work-nutriapp.md").read_text(encoding="utf-8").split()
+    )
+    entries = load_copy(book=load_factbook()).group("work_nutriapp")
+    assert entries, "the work_nutriapp group is missing"
+    for key, entry in entries.items():
+        if entry.verbatim is None:
+            assert entry.text in script, f"work_nutriapp.{key}: {entry.text!r} is not in the script"
+
+
 # --- synthetic content ------------------------------------------------------------------------
 
 
@@ -207,7 +219,8 @@ def test_replay_facts_approved_but_a_required_draft_shows_nutriapp_nowhere(
     client: Client, real: Any, tmp_path: Path
 ) -> None:
     """Review round 2 (R2-2): the replay's facts alone never put nutriapp on the public site."""
-    approve(real, tmp_path, *REPLAY_FACTS)  # nutriapp-problem stays a draft
+    # The problem fact a draft, built on purpose: the real one is approved since 2026-12-02.
+    approve(real, tmp_path, *REPLAY_FACTS, nutriapp_problem={"status": "draft"})
     assert client.get(URL).status_code == 404
     home = client.get("/").content.decode()
     assert "project-nutriapp" not in home
@@ -242,7 +255,14 @@ def test_a_withdrawn_replay_fact_takes_the_replay_but_not_the_page(
 ) -> None:
     """The inverse case (R2-2): the page and Home's panel stand without the replay, its JSON
     and its limits."""
-    approve(real, tmp_path, *[f for f in REPLAY_FACTS if f != withdrawn], "nutriapp-problem")
+    keep = [f for f in REPLAY_FACTS if f != withdrawn]
+    approve(
+        real,
+        tmp_path,
+        *keep,
+        "nutriapp-problem",
+        **{withdrawn.replace("-", "_"): {"status": "draft"}},
+    )
     html = page(client)
     assert 'data-replay="nutri"' not in html
     assert "nu-replay-data" not in html

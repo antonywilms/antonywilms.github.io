@@ -43,3 +43,27 @@ def nutriapp_problem_placeholder(
     path.write_text(facts.replace(anchor, SYNTHETIC_PROBLEM + anchor), encoding="utf-8")
     settings.FACTS_FILE = path
     yield
+
+
+@pytest.fixture
+def nutriapp_hidden(settings: Any, tmp_path_factory: pytest.TempPathFactory) -> None:
+    """The real facts with nutriapp's case study not ready (its problem fact a draft): Home with
+    QuizLive alone, no nutriapp entry anywhere public. For tests whose subject is not nutriapp,
+    and for the "before approval" state, built on purpose rather than assumed (item 7d)."""
+    import yaml
+
+    raw = yaml.safe_load(Path(settings.FACTS_FILE).read_text(encoding="utf-8"))
+    for fact in raw["facts"]:
+        if fact["id"] == "nutriapp-problem":
+            fact["status"] = "draft"
+    path = tmp_path_factory.mktemp("facts") / "facts.yaml"
+    path.write_text(yaml.safe_dump(raw, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    settings.FACTS_FILE = path
+    return
+
+
+@pytest.fixture
+def no_contact_links(settings: Any) -> None:
+    """Email and GitHub not set, as before 2026-12-02: what a page does without a destination."""
+    settings.SITE_LINKS = {**settings.SITE_LINKS, "email": None, "github": None}
+    return

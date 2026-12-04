@@ -385,6 +385,7 @@ NUTRI_LABEL_FIELDS: Mapping[str, frozenset[str]] = {
     "rec": frozenset({"time"}),
     "recorded": frozenset({"time"}),
     "transcript": frozenset(),
+    "requested": frozenset(),
     "draft": frozenset(),
     "nutritionist": frozenset(),
     "patient": frozenset(),

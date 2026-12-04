@@ -266,7 +266,19 @@ def finished_text(labels: Mapping[str, str], summary: str) -> str:
 
 # The order of the consultation's moments; every one but "stopped" and "approved" reveals one
 # element of the screens, which carries the moment's number as its step (data-nu-step).
-_NUTRI_ORDER = ("recording", "line", "stopped", "field", "review", "approved", "food", "slot")
+# The consultation is recorded; the recording stops and the nutritionist asks for the transcript
+# (one moment, so the screen never stands still: Antony, 2026-12-02); then it arrives, line by
+# line, each speaker on their own lines (nutriapp ADR-0014; item 7d).
+_NUTRI_ORDER = (
+    "recording",
+    "stopped",
+    "line",
+    "field",
+    "review",
+    "approved",
+    "food",
+    "slot",
+)
 _MANY = {"line": "lines", "field": "fields", "food": "foods", "slot": "agenda"}
 FLAGS = ("confirmed", "reminder", "online")
 
@@ -412,6 +424,8 @@ def nutri_final(
     patient = str(nutri["patient"])
     return {
         **last,
+        # The moment the recording stops and the transcript is asked for (its label appears then).
+        "stopped_step": steps["stopped"][0],
         "consultation": typeset_plain(_label(labels, "consultation", patient=patient)),
         "initials": "".join(word[0] for word in patient.split() if word[0].isalpha()),
         "rec_text": typeset_plain(_label(labels, "recorded", time=mmss(last["rec"]))),
@@ -459,7 +473,7 @@ def nutri_final(
             key: shapes(state["totals"][key] for state in states) for key in last["totals"]
         },
         # The waveform's bars: drawing only (aria-hidden); their heights come from the CSS.
-        "wave": range(16),
+        "wave": range(140),
     }
 
 

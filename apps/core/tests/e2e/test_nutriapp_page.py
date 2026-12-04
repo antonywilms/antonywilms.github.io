@@ -17,7 +17,9 @@ from pypdf import PdfReader
 from apps.core import services
 from apps.core.facts import load_factbook
 from apps.core.page_copy import load_copy
+from apps.core.tests.test_confidential import MARKER, PRIVATE_LIST, html_holds, terms_from
 
+from .conftest import BUILD
 from .test_a11y import RUN_AXE, TAGS, summary
 from .test_layout import TARGETS, WIDTHS
 
@@ -103,6 +105,75 @@ def test_the_skip_link_works_from_the_keyboard_and_shows_its_focus(visit_approve
     assert back.get_attribute("href") == "/#work"
 
 
+# The share of the recording's timeline still behind the cover (1: nothing recorded yet).
+COVER = """w => parseFloat(getComputedStyle(w, '::after').width) / w.clientWidth"""
+
+
+def step_to_the_recording(stage: Any) -> None:
+    step = stage.get_by_role("button", name="Step forward one moment")
+    for _ in range(30):
+        step.click()
+        if "is-recording" in (stage.get_attribute("class") or ""):
+            return
+    pytest.fail("Step never reached the recording")
+
+
+def test_the_recording_timeline_follows_the_replay_clock(visit_approved: Any) -> None:
+    """Review 7d-1 AC-7 (rounds 1 and 2): the timeline follows the replay's clock. Step lands on
+    the recording just begun; Play from there never goes back; a pause, even mid-glide, holds
+    the playhead within one tick of where it was, and a resume goes on instead of restarting."""
+    page = visit_approved("/work/nutriapp/", width=1440).page
+    stage = page.locator('[data-replay="nutri"]')
+    stage.scroll_into_view_if_needed()
+    wave = stage.locator('[data-nu="wave"]')
+    step_to_the_recording(stage)
+    page.wait_for_timeout(400)  # past the glide into the recording
+    assert wave.evaluate(COVER) == pytest.approx(1, abs=0.01)
+
+    stage.get_by_role("button", name="Play replay").click()
+    covers = []
+    for _ in range(9):
+        page.wait_for_timeout(100)
+        covers.append(wave.evaluate(COVER))
+    assert covers == sorted(covers, reverse=True), f"Play after Step went back: {covers}"
+
+    stage.get_by_role("button", name="Pause replay").click()
+    at_pause = wave.evaluate(COVER)
+    page.wait_for_timeout(400)
+    held = wave.evaluate(COVER)
+    assert 0.1 < held < 0.9, held
+    assert at_pause - held <= 0.11, "the pause jumped more than one tick"
+    page.wait_for_timeout(600)
+    assert wave.evaluate(COVER) == pytest.approx(held, abs=0.01), "the pause did not hold"
+
+    stage.get_by_role("button", name="Play replay").click()
+    page.wait_for_timeout(300)
+    assert wave.evaluate(COVER) < held, "the resume started the fill again"
+
+
+def test_the_timeline_stands_still_under_reduced_motion(visit_approved: Any) -> None:
+    """Without motion: whole when the page opens (the recording stopped), just begun at once
+    when Step reaches the recording, with no glide."""
+    page = visit_approved("/work/nutriapp/", width=1440, reduced=True).page
+    stage = page.locator('[data-replay="nutri"]')
+    stage.scroll_into_view_if_needed()
+    wave = stage.locator('[data-nu="wave"]')
+    assert wave.evaluate(COVER) == 0
+    step_to_the_recording(stage)
+    # The site's reduced-motion reset turns every transition into 0.01 ms: one frame later the
+    # timeline stands where it is.
+    page.wait_for_timeout(50)
+    assert wave.evaluate(COVER) == pytest.approx(1, abs=0.01)
+    # No glide to see.
+    glide = wave.evaluate("w => parseFloat(getComputedStyle(w, '::after').transitionDuration)")
+    assert glide < 0.001, glide
+
+
+def test_without_javascript_the_recording_is_whole(visit_approved: Any) -> None:
+    page = visit_approved("/work/nutriapp/", width=1440, javascript=False).page
+    assert page.locator('[data-nu="wave"]').evaluate(COVER) == 0
+
+
 def test_the_replay_runs_from_the_keyboard(visit_approved: Any) -> None:
     """Tab reaches Step with a visible focus, and Enter moves the replay on."""
     page = visit_approved("/work/nutriapp/", width=1440, reduced=True).page
@@ -130,6 +201,45 @@ def test_nothing_real_about_nutriapp_reaches_the_approved_build(approved_build: 
     built = " ".join(" ".join(text.split()) for text in texts)
     leaked = [real for real in real_nutriapp_texts() if real in built]
     assert leaked == [], f"{len(leaked)} real text(s) about nutriapp in the approved build"
+
+
+def build_findings(build: Path, terms: list[str]) -> list[str]:
+    """``term #N in <file>`` for each private term in the published files (pages, scripts,
+    data) or the résumé PDF's text: never the term itself (review 7d-1 AC-3)."""
+    texts = {
+        path.relative_to(build).as_posix(): path.read_text(encoding="utf-8", errors="ignore")
+        for pattern in ("*.html", "*.js", "*.json", "*.txt", "*.xml")
+        for path in build.rglob(pattern)
+    }
+    if (build / "resume.pdf").is_file():
+        pdf = PdfReader(build / "resume.pdf")
+        texts["resume.pdf"] = " ".join(page.extract_text() for page in pdf.pages)
+    return [
+        f"term #{n} in {name}"
+        for name, text in sorted(texts.items())
+        for n, term in enumerate(terms, 1)
+        if html_holds(text, term)
+    ]
+
+
+def test_a_marker_in_a_published_file_is_found(tmp_path: Path, approved_build: Path) -> None:
+    """The scan reads the published files and the PDF's text, and names the term by number."""
+    (tmp_path / "work").mkdir()
+    (tmp_path / "work" / "index.html").write_text(f"<p>{MARKER}</p>", encoding="utf-8")
+    assert build_findings(tmp_path, ["unrelated", MARKER]) == ["term #2 in work/index.html"]
+    # A term the page shows, written with an entity and split by a tag (round 2, AC-3).
+    (tmp_path / "work" / "index.html").write_text("<p>ZZ &amp; <b>SYN</b></p>", encoding="utf-8")
+    assert build_findings(tmp_path, ["ZZ & SYN"]) == ["term #1 in work/index.html"]
+    # A word only the PDF holds is found there (the approved build's PDF names its person).
+    words = PdfReader(approved_build / "resume.pdf").pages[0].extract_text().split()
+    assert "term #1 in resume.pdf" in build_findings(approved_build, [words[0]])
+
+
+def test_no_confidential_term_in_the_published_site() -> None:
+    if not PRIVATE_LIST.is_file():
+        pytest.skip("the private term list is not here (CI); the marker test proves the check")
+    terms = terms_from(PRIVATE_LIST.read_text(encoding="utf-8"))
+    assert build_findings(BUILD, terms) == []
 
 
 def test_the_resume_pdf_links_to_a_page_in_the_build(approved_build: Path) -> None:

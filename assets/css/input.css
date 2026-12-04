@@ -369,8 +369,10 @@
   --duration-sheet-step: 0.3s;
   --duration-sheet-line: 0.35s;
   --duration-ping: 2.4s;
-  /* nutriapp's recording: the waveform's beat and the REC dot's blink (only while playing). */
-  --duration-wave: 1.1s;
+  /* nutriapp's recording: the timeline glides between two ticks of the replay's clock
+     (replay.js TICK_MS; under reduced motion it steps), and the REC dot blinks (only while
+     playing). */
+  --duration-tick: 0.2s;
   --duration-blink: 1.4s;
   --default-transition-duration: var(--duration-fast);
   --default-transition-timing-function: var(--ease-out);

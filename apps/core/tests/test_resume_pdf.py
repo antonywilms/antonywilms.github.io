@@ -319,6 +319,7 @@ def test_the_view_resolves_internal_links_on_the_site_origin(client: Client, set
 
 
 @needs_css
+@pytest.mark.usefixtures("nutriapp_hidden")
 def test_production_leaves_the_drafts_out(client: Client, settings: Any) -> None:
     settings.FACTS_SHOW_DRAFTS = False
     _, text = read(pdf_of(client))
@@ -530,7 +531,13 @@ def test_the_build_publishes_the_pdf_and_checks_it(settings: Any, tmp_path: Path
     assert [d.url for d in report.documents] == ["/resume.pdf"]
     assert report.documents[0].size == pdf_file.stat().st_size
     # The PDF is a file, not a page: no HTML checks, no resume.pdf/index.html.
-    assert [p.url for p in report.pages] == ["/", "/resume/", "/work/quizlive/", "/404.html"]
+    assert [p.url for p in report.pages] == [
+        "/",
+        "/resume/",
+        "/work/quizlive/",
+        "/work/nutriapp/",
+        "/404.html",
+    ]
     assert not (out / "resume.pdf" / "index.html").exists()
     for html_page in ("index.html", "resume/index.html"):
         assert 'href="/resume.pdf"' in (out / html_page).read_text(encoding="utf-8")

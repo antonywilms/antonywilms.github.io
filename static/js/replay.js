@@ -193,6 +193,7 @@
       protein: one("protein"),
       carbs: one("carbs"),
       fat: one("fat"),
+      wave: one("wave"),
     };
 
     const mmss = (seconds) => {
@@ -213,11 +214,22 @@
       setText(el.fat, snap.totals.fat);
     };
 
+    // The share of the recording's moment already recorded, from the replay's own clock alone,
+    // so a pause holds the timeline where the clock stands, a resume goes on from there, and
+    // Step (the clock at the moment's start) shows it just begun. A stopped recording is whole.
+    const recorded = (snap, clock) => {
+      if (!snap.recording) return 1;
+      const next = data.snapshots[snap.step + 1];
+      const span = next ? next.t - snap.t : 1;
+      return Math.min(1, Math.max(0, (clock - snap.t) / span));
+    };
+
     // The clock runs while the state says so, and stands still while paused.
     const renderClock = (snap, clock) => {
       const seconds = snap.recording ? snap.rec + Math.max(0, clock - snap.t) : snap.rec;
       const label = snap.recording ? labels.rec : labels.recorded;
       setText(el.rec, label.replace("{time}", mmss(seconds)));
+      el.wave?.style.setProperty("--nu-recorded", String(recorded(snap, clock)));
     };
 
     return { render, clock: renderClock };

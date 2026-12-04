@@ -194,6 +194,7 @@ def test_a_role_without_a_line_is_not_drawn(client: Client, settings: Any, tmp_p
     assert ">Electrolux Group" in page
 
 
+@pytest.mark.usefixtures("no_contact_links")
 def test_contacts_exist_only_with_their_destination(client: Client, settings: Any) -> None:
     """A résumé holds no dashed placeholder: an unset email or GitHub is left out."""
 
@@ -221,6 +222,7 @@ def test_the_case_study_is_linked_once_its_page_exists(client: Client, settings:
     assert '<a href="/work/quizlive/" class="link">Case study</a>' in article(resume(client))
 
 
+@pytest.mark.usefixtures("nutriapp_hidden")
 def test_a_link_to_a_page_that_does_not_exist_yet_is_left_out(
     client: Client, settings: Any
 ) -> None:
@@ -298,9 +300,11 @@ def test_the_preview_shows_nutriapp_first_and_the_yellow_belt_with_badges(
 
     nutriapp = projects[: projects.index(claim("quizlive-what")[:20])]
 
-    assert "draft-badge" in nutriapp
+    # Approved since 2026-12-02: the entry carries no draft badge.
+    assert "draft-badge" not in nutriapp
 
 
+@pytest.mark.usefixtures("nutriapp_hidden")
 def test_production_shows_neither_draft_entry(client: Client, settings: Any) -> None:
 
     settings.FACTS_SHOW_DRAFTS = False
@@ -321,7 +325,8 @@ def test_one_approved_nutriapp_fact_does_not_let_the_entry_through(
 
     approved = {f.replace("-", "_"): {"status": "approved"} for f in NUTRI_FACTS[:3]}
 
-    facts_with(tmp_path, settings, **approved)
+    # The problem fact a draft: the case study not ready, whatever else is approved.
+    facts_with(tmp_path, settings, nutriapp_problem={"status": "draft"}, **approved)
 
     settings.FACTS_SHOW_DRAFTS = False
 

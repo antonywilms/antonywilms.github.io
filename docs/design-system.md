@@ -463,9 +463,15 @@ whose attributes are independent tags. A `stage-note`, under the caption and out
 sticky bar (so the bar is no taller than QuizLive's on a phone), says in words that the patient and data are
 invented. The script reveals one element per moment (`data-nu-step`); a later element keeps
 its box with `visibility: hidden`, so nothing moves; a cited line gets an inset amber edge
-(`box-shadow`, no border). The waveform and the REC dot move only while the stage is both
-recording and playing (`is-recording.is-playing`), never under reduced motion
-(`--duration-wave`, `--duration-blink`). Transcript and draft, and plan and agenda, sit side by
+(`box-shadow`, no border). The recording is a timeline: still bars, the recorded
+sound, behind a cover that draws back from left to right while the consultation records, its
+edge the playhead in the REC red. The replay's own clock sets how much is recorded
+(`--nu-recorded`, from replay.js), so a pause holds the playhead where the clock stands and a
+resume goes on from there; between ticks it glides (`--duration-tick`, not under reduced motion).
+Arriving by Step it stands just begun, the playhead at the left; stopped or without script it is
+whole. The REC dot
+blinks only while the stage is both recording and playing (`is-recording.is-playing`,
+`--duration-blink`). Transcript and draft, and plan and agenda, sit side by
 side when the stage is 30rem wide. The engine's hooks are shared by both stages
 (`data-replay-controls`, `data-replay-live`).
 

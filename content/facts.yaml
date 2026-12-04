@@ -389,16 +389,28 @@ facts:
     public: true
     status: draft
 
-  # nutriapp stays `draft` (shown only locally) until the business partner
-  # agrees on what can be public.
+  # nutriapp (D7 settled 2026-12-02: the business partner agreed to show what Antony and Claude
+  # judge important for the portfolio; prices and the commercial model stay out as irrelevant).
   - id: nutriapp-what
     section: projects
     claim: >-
       Practice-management SaaS for nutritionists, built with Django:
       scheduling, clinical records, meal plans and patient follow-up.
-    evidence: {type: repo, ref: "Private repository (case study + demo planned)"}
+    evidence: {type: repo, ref: "nutriapp private repository, README.md and PLANNING.md"}
     public: true
-    status: draft
+    status: approved  # by Antony, with the business partner's agreement, 2026-12-02
+
+  - id: nutriapp-problem
+    section: projects
+    claim: >-
+      Nutritionists lose much of their time to manual work around the clinical
+      part: booking appointments by hand over WhatsApp, copying
+      pre-consultation answers into the intake form, and patient information
+      spread across old intake forms, exams and meal plans that do not talk to
+      each other.
+    evidence: {type: repo, ref: "nutriapp private repository, PLANNING.md"}
+    public: true
+    status: approved  # by Antony, with the business partner's agreement, 2026-12-02
 
   - id: nutriapp-ai
     section: projects
@@ -406,9 +418,9 @@ facts:
       Integrated AI that drafts intake forms and prescriptions from the
       consultation transcript; every AI action is a proposal the professional
       approves before anything is saved.
-    evidence: {type: repo, ref: "Private repository, ADR-0013"}
+    evidence: {type: repo, ref: "nutriapp private repository, ADR-0013"}
     public: true
-    status: draft
+    status: approved  # by Antony, with the business partner's agreement, 2026-12-02
 
   - id: nutriapp-role
     section: projects
@@ -417,51 +429,163 @@ facts:
       business partner handles everything outside the code.
     evidence: {type: self, ref: "Partnership; Claude Code confirmed by Antony, 2026-11-25"}
     public: true
-    status: draft
+    status: approved  # by Antony, with the business partner's agreement, 2026-12-02
 
-  # V.7 item 6b: what the nutriapp panel's legend and replay show. Confirmed by
-  # Antony on 2026-11-25; drafts until the partner agrees (D7).
+  # What the nutriapp panel's legend and replay show (V.7 item 6b).
   - id: nutriapp-transcription
     section: projects
-    claim: Records the consultation and transcribes it.
-    evidence: {type: self, ref: "Confirmed by Antony, 2026-11-25 (private repository)"}
+    claim: >-
+      Records the consultation and transcribes it afterwards, when the
+      nutritionist asks, with each speaker on their own lines.
+    evidence: {type: repo, ref: "nutriapp private repository, ADR-0014"}
     public: true
-    status: draft
+    status: approved  # by Antony, with the business partner's agreement, 2026-12-02
 
   - id: nutriapp-ai-sources
     section: projects
     claim: >-
-      Each answer the AI drafts shows the exact sentence of the transcript it
-      came from.
-    evidence: {type: self, ref: "Confirmed by Antony, 2026-11-25 (private repository)"}
+      Each answer the AI drafts shows the passage of the transcript it came
+      from.
+    evidence: {type: repo, ref: "nutriapp private repository, the AI assistant's source-citation code"}
     public: true
-    status: draft
+    status: approved  # by Antony, with the business partner's agreement, 2026-12-02
 
   - id: nutriapp-dose-flag
     section: projects
     claim: >-
       Answers that mention a medication or a dose are flagged for the
       professional to check.
-    evidence: {type: self, ref: "Confirmed by Antony, 2026-11-25 (private repository)"}
+    evidence: {type: self, ref: "Confirmed by Antony, 2026-11-25 (nutriapp private repository)"}
     public: true
-    status: draft
+    status: approved  # by Antony, with the business partner's agreement, 2026-12-02
 
   - id: nutriapp-meal-plan-totals
     section: projects
     claim: >-
       Meal plans add up energy and macronutrients as foods are added.
-    evidence: {type: self, ref: "Confirmed by Antony, 2026-11-25 (private repository)"}
+    evidence: {type: self, ref: "Confirmed by Antony, 2026-11-25 (nutriapp private repository)"}
     public: true
-    status: draft
+    status: approved  # by Antony, with the business partner's agreement, 2026-12-02
 
   - id: nutriapp-agenda
     section: projects
     claim: >-
       The agenda shows whether each appointment is confirmed, whether a
       reminder was sent to the patient, and whether it is online.
-    evidence: {type: self, ref: "Confirmed by Antony, 2026-11-25 (private repository)"}
+    evidence: {type: self, ref: "Confirmed by Antony, 2026-11-25 (nutriapp private repository)"}
     public: true
-    status: draft
+    status: approved  # by Antony, with the business partner's agreement, 2026-12-02
+
+  # The case study's decisions (item 7d), each its own fact so any one can drop alone.
+  - id: nutriapp-identity-timeline
+    section: projects
+    claim: >-
+      A patient's record keeps only who they are; each intake form, body
+      measurement and exam is its own dated record, and the patient's page
+      shows them as one timeline.
+    evidence: {type: repo, ref: "nutriapp private repository, ADR-0002"}
+    public: true
+    status: approved  # by Antony, with the business partner's agreement, 2026-12-02
+
+  - id: nutriapp-ai-tools
+    section: projects
+    claim: >-
+      The AI works through tools that call the same services the screens use,
+      in bounded flows rather than as an autonomous agent.
+    evidence: {type: repo, ref: "nutriapp private repository, ADR-0013"}
+    public: true
+    status: approved  # by Antony, with the business partner's agreement, 2026-12-02
+
+  - id: nutriapp-transcription-provider
+    section: projects
+    claim: >-
+      The transcription provider sits behind an interface of its own and is
+      chosen by configuration, so changing provider changes no caller.
+    evidence: {type: repo, ref: "nutriapp private repository, ADR-0014"}
+    public: true
+    status: approved  # by Antony, with the business partner's agreement, 2026-12-02
+
+  - id: nutriapp-patient-links
+    section: projects
+    claim: >-
+      Pages a patient opens by link carry a random 256-bit token; the database
+      keeps only its hash, and each link expires and can be revoked.
+    evidence: {type: repo, ref: "nutriapp private repository, ADR-0018"}
+    public: true
+    status: approved  # by Antony, with the business partner's agreement, 2026-12-02
+
+  - id: nutriapp-autosave
+    section: projects
+    claim: >-
+      Consultation forms save themselves while the nutritionist types; a save
+      that would overwrite a newer edit is refused, so nothing is overwritten
+      without notice.
+    evidence: {type: repo, ref: "nutriapp private repository, ADR-0015"}
+    public: true
+    status: approved  # by Antony, with the business partner's agreement, 2026-12-02
+
+  - id: nutriapp-ai-data-classes
+    section: projects
+    claim: >-
+      Every request to an AI provider is a named kind of send; the gateway
+      sets its class of personal data and raises it when a patient is
+      involved.
+    evidence: {type: repo, ref: "nutriapp private repository, ADR-0034"}
+    public: true
+    status: approved  # by Antony, with the business partner's agreement, 2026-12-02
+
+  - id: nutriapp-deidentification-model
+    section: projects
+    claim: >-
+      Before text reaches an AI provider, patient details are replaced with
+      placeholders: rules match the record's known identifiers and patterns
+      such as tax IDs and phone numbers, and a Portuguese personal-data
+      recognition model, running on the server's CPU with no network, catches
+      names, places and dates. The model is an open one fine-tuned on 12,000
+      synthetic sentences and run as ONNX int8; it is switched on in the
+      pilot's configuration.
+    evidence: {type: repo, ref: "nutriapp private repository, ADR-0034"}
+    public: true
+    status: approved  # by Antony, with the business partner's agreement, 2026-12-02
+
+  - id: nutriapp-decision-records
+    section: projects
+    claim: >-
+      Every architecture decision is recorded as a decision record: 36 of them
+      by December 2026.
+    evidence: {type: repo, ref: "nutriapp private repository, ADR-0001 to ADR-0036"}
+    public: true
+    status: approved  # by Antony, with the business partner's agreement, 2026-12-02
+
+  - id: nutriapp-cross-review
+    section: projects
+    claim: >-
+      Claude Code builds the code changes and a second AI agent, Codex,
+      reviews them; neither approves its own work. Adopted in November 2026 as
+      a 30-day trial.
+    evidence: {type: repo, ref: "nutriapp private repository, ADR-0036"}
+    public: true
+    status: approved  # by Antony, with the business partner's agreement, 2026-12-02
+
+  - id: nutriapp-status
+    section: projects
+    claim: >-
+      As of December 2026, nutriapp is in development and not yet used by
+      nutritionists; a pilot is planned.
+    evidence: {type: self, ref: "Confirmed by Antony, 2026-12-02; nutriapp private repository, PLANNING.md"}
+    public: true
+    status: approved  # by Antony, with the business partner's agreement, 2026-12-02
+
+  - id: nutriapp-tests
+    section: projects
+    claim: >-
+      nutriapp's automated test suite has 5,386 passing tests (December 2026).
+    # Re-measure whenever nutriapp's tests change: the count is a dated run.
+    evidence:
+      type: measurement
+      ref: "pytest on nutriapp's private repository, 2026-12-02: 5386 passed, 3 skipped"
+    public: true
+    status: approved  # by Antony, 2026-12-02
 
   - id: quizlive-what
     section: projects
@@ -616,6 +740,18 @@ projects:
       - nutriapp-dose-flag
       - nutriapp-meal-plan-totals
       - nutriapp-agenda
+      - nutriapp-problem
+      - nutriapp-identity-timeline
+      - nutriapp-ai-tools
+      - nutriapp-transcription-provider
+      - nutriapp-patient-links
+      - nutriapp-autosave
+      - nutriapp-ai-data-classes
+      - nutriapp-deidentification-model
+      - nutriapp-decision-records
+      - nutriapp-cross-review
+      - nutriapp-status
+      - nutriapp-tests
 
   - slug: quizlive
     name: QuizLive

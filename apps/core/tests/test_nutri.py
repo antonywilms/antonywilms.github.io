@@ -71,13 +71,18 @@ def real_nutri() -> tuple[dict[str, Any], dict[str, str]]:
 
 
 def test_the_replay_names_every_nutriapp_fact() -> None:
-    """A new nutriapp fact must be weighed on purpose: the replay may show what it says."""
+    """A new nutriapp fact must be weighed on purpose: the replay may show what it says. The
+    project's other facts are the case study's (item 7d), which the replay does not show."""
     nutri, _ = real_nutri()
     project = next(p for p in load_factbook(FACTS_FILE).projects if p.slug == "nutriapp")
-    assert set(nutri["facts"]) == NUTRI_FACTS == {f.id for f in project.facts}
+    assert set(nutri["facts"]) == NUTRI_FACTS
+    assert {f.id for f in project.facts} >= NUTRI_FACTS
 
 
-def test_production_draws_no_nutriapp_panel_data_or_names(client: Client, settings: Any) -> None:
+def test_production_draws_no_nutriapp_panel_data_or_names_while_a_required_fact_is_a_draft(
+    client: Client, settings: Any, tmp_path: Path
+) -> None:
+    facts_with(tmp_path, settings, nutriapp_problem={"status": "draft"})
     settings.FACTS_SHOW_DRAFTS = False
     page = home(client)
     for absent in ('data-replay="nutri"', "nu-replay-data", "project-nutriapp", "Emma R."):
@@ -87,8 +92,9 @@ def test_production_draws_no_nutriapp_panel_data_or_names(client: Client, settin
 def test_an_approved_title_does_not_let_the_replay_through(
     client: Client, settings: Any, tmp_path: Path
 ) -> None:
-    """Plan T1: the title's fact approved, the transcript's and the dose flag's still drafts."""
-    facts_with(tmp_path, settings, nutriapp_ai={"status": "approved"})
+    """Plan T1: the title's fact approved, the others drafts."""
+    drafts = {f.replace("-", "_"): {"status": "draft"} for f in NUTRI_FACTS if f != "nutriapp-ai"}
+    facts_with(tmp_path, settings, **drafts)
     settings.FACTS_SHOW_DRAFTS = False
     page = home(client)
     assert "project-nutriapp" not in page
@@ -134,12 +140,13 @@ def test_once_every_fact_is_approved_the_panel_shows_without_badges(
     assert "Emma R." in panel
 
 
-def test_preview_draws_nutriapp_first_with_its_draft_badges(client: Client, settings: Any) -> None:
+def test_nutriapp_comes_first_and_approved_shows_no_badge(client: Client, settings: Any) -> None:
+    """Since the partner agreed (2026-12-02) every nutriapp fact is approved: no draft badge."""
     settings.FACTS_SHOW_DRAFTS = True
     page = home(client)
     assert page.index('id="project-nutriapp"') < page.index('id="project-quizlive"')
     panel = page[page.index('id="project-nutriapp"') : page.index('id="project-quizlive"')]
-    assert "draft-badge" in panel
+    assert "draft-badge" not in panel
     # Two JSON blocks, one script, the hooks the engine shares.
     blocks = re.findall(r'<script id="(\w+-replay-data)" type="application/json">', page)
     assert blocks == ["nu-replay-data", "ql-replay-data"]
@@ -222,6 +229,7 @@ def test_the_plan_shows_every_total(client: Client, settings: Any) -> None:
 def test_one_state_per_moment_and_a_clock_that_never_goes_back() -> None:
     nutri, labels = real_nutri()
     states = engine.nutri_states(nutri, labels, finished="Replay finished.")
+    # recording, stopped (the transcript asked for), review, approved: one moment each.
     count = 4 + len(nutri["lines"]) + len(nutri["fields"]) + len(nutri["foods"])
     assert len(states) == count + len(nutri["agenda"])
     assert [s["step"] for s in states] == list(range(len(states)))
@@ -231,6 +239,26 @@ def test_one_state_per_moment_and_a_clock_that_never_goes_back() -> None:
     # The live region speaks while playing only for the approval and the end.
     spoken = [s["announce"] for s in states if s["announce"]]
     assert spoken == [labels["say_approved"], f"{states[-1]['say']} Replay finished."]
+
+
+def test_the_recording_stops_and_the_transcript_is_asked_for_before_any_line(
+    client: Client, settings: Any
+) -> None:
+    """Review 7d-1 TEST-1: what a reader sees in the first three moments. Recording, with no
+    request and no line; then stopped, with the request shown and the lines still hidden; then
+    the first line. Fails on the old order (lines while recording) and without the label."""
+    settings.FACTS_SHOW_DRAFTS = True
+    nutri, labels = real_nutri()
+    states = engine.nutri_states(nutri, labels, finished="")
+    assert [s["recording"] for s in states[:3]] == [True, False, False]
+
+    stage = stage_of(home(client))
+    request = re.search(r'<p class="nu-requested" data-nu-step="(\d+)">([^<]+)</p>', stage)
+    assert request, "the transcript request is not on the stage"
+    assert request.group(2) == labels["requested"]
+    line_steps = [int(n) for n in re.findall(r'class="nu-line[^"]*" data-nu-step="(\d+)"', stage)]
+    assert int(request.group(1)) == 1
+    assert min(line_steps) == 2
 
 
 def test_the_last_step_names_the_last_appointment_then_the_end() -> None:
