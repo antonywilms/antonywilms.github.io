@@ -22,7 +22,8 @@ Exit: 0 LGTM (no blocking finding), 10 CHANGES_REQUESTED, 11 BLOCKED,
       12 INCONCLUSIVE (empty, partial, killed, or the verdict contradicts its own findings),
       13 the working tree changed during the read-only run, 2 usage or setup error.
 
-Standard library only; works on Windows, macOS and Linux.
+Standard library only; works on Windows, macOS and Linux. Adapted from run_codex.py and
+assemble_prompt.py in edwardwilms/ai-skills (MIT).
 """
 
 from __future__ import annotations
@@ -39,6 +40,7 @@ import shutil
 import subprocess  # nosec B404
 import sys
 import time
+from typing import NoReturn
 
 HERE = pathlib.Path(__file__).resolve().parent
 GIT = shutil.which("git") or "git"
@@ -60,12 +62,18 @@ VERDICTS = "LGTM|CHANGES_REQUESTED|BLOCKED|APPROVE|APPROVE_WITH_CHANGES|REDO"
 VERDICT_RE = re.compile(rf"^\s*\**\s*VERDICT:\s*({VERDICTS})\s*\**\s*$", re.M)
 
 
+def die(message: str) -> NoReturn:
+    """Usage or setup error: exit code 2, as documented."""
+    print(message, file=sys.stderr)
+    sys.exit(2)
+
+
 def git(root: pathlib.Path, *args: str, check: bool = True) -> str:
     p = subprocess.run(  # noqa: S603  # nosec B603
         [GIT, "-C", str(root), *args], capture_output=True, check=False
     )
     if check and p.returncode != 0:
-        sys.exit(f"git {' '.join(args)} failed: {p.stderr.decode('utf-8', 'replace').strip()}")
+        die(f"git {' '.join(args)} failed: {p.stderr.decode('utf-8', 'replace').strip()}")
     return p.stdout.decode("utf-8", "replace")
 
 
@@ -141,7 +149,7 @@ def build_patch(
 def fill(template: str, values: dict[str, str]) -> str:
     missing = sorted(set(re.findall(r"\{\{([A-Z_]+)\}\}", template)) - values.keys())
     if missing:
-        sys.exit(f"template placeholders without values: {missing}")
+        die(f"template placeholders without values: {missing}")
     return re.sub(r"\{\{([A-Z_]+)\}\}", lambda m: values[m.group(1)], template)
 
 
@@ -196,6 +204,38 @@ def parse(out: pathlib.Path) -> tuple[str, str]:
     return "partial", "PARTIAL_REVIEW (no VERDICT line):\n\n" + "\n\n---\n\n".join(msgs)
 
 
+def usage_totals(jsonl: pathlib.Path) -> dict[str, int]:
+    """Sum the token counts Codex reports (`turn.completed` events of `codex exec --json`)."""
+    keys = ("input_tokens", "cached_input_tokens", "output_tokens", "reasoning_output_tokens")
+    total = dict.fromkeys(keys, 0)
+    if not jsonl.is_file():
+        return total
+    for line in jsonl.read_text(encoding="utf-8", errors="replace").splitlines():
+        try:
+            ev = json.loads(line)
+        except ValueError:
+            continue
+        usage = ev.get("usage") if isinstance(ev, dict) else None
+        if isinstance(usage, dict):
+            for k in keys:
+                if isinstance(usage.get(k), int):
+                    total[k] += usage[k]
+    return total
+
+
+def log_usage(work: pathlib.Path, kind: str, out: pathlib.Path, outcome: str) -> None:
+    """Append this run's token counts to <work_dir>/usage/codex.jsonl for usage_report.py."""
+    row = {"ts": round(time.time(), 1), "kind": kind, "outcome": outcome, "out": out.name}
+    row.update(usage_totals(out / "codex.jsonl"))
+    log = work / "usage" / "codex.jsonl"
+    try:
+        log.parent.mkdir(parents=True, exist_ok=True)
+        with log.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(row) + "\n")
+    except OSError:
+        pass
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--mode", choices=["review", "plan"], default="review")
@@ -228,7 +268,7 @@ def main() -> None:
     a = ap.parse_args()
 
     if len(a.focus) > 2:
-        sys.exit("at most 2 --focus areas per run (usage limit)")
+        die("at most 2 --focus areas per run (usage limit)")
     root = pathlib.Path(git(pathlib.Path.cwd(), "rev-parse", "--show-toplevel").strip())
     cfg = json.loads(pathlib.Path(a.config).read_text(encoding="utf-8"))
     work = root / cfg.get("work_dir", ".codex-tmp")
@@ -250,14 +290,14 @@ def main() -> None:
         else cfg.get("no_plan_text", "NO PLAN PROVIDED")
     )
     if a.mode == "plan" and not plan_path.is_file():
-        sys.exit(f"plan file not found: {plan_path}")
+        die(f"plan file not found: {plan_path}")
 
     if a.mode == "review":
         patch, sent, left_out, scope_label = build_patch(
             root, a.scope, base, cfg.get("never_send", []), cfg.get("max_untracked_kb", 200)
         )
         if not patch.strip():
-            sys.exit("nothing to review: the patch is empty (after never_send exclusions)")
+            die("nothing to review: the patch is empty (after never_send exclusions)")
         (out / "patch.diff").write_text(patch, encoding="utf-8")
         values = {
             "SCOPE": scope_label,
@@ -307,7 +347,7 @@ def main() -> None:
 
     codex = shutil.which("codex")
     if not codex:
-        sys.exit("codex not found on PATH (npm install -g @openai/codex, then codex login)")
+        die("codex not found on PATH (npm install -g @openai/codex, then codex login)")
 
     before = tree_state(root)
     status, text, run_state = "empty", "NO_REVIEW_OUTPUT", "exited"
@@ -363,6 +403,7 @@ def main() -> None:
             else ""
         ),
     }
+    log_usage(work, a.mode, out, outcome)
     (out / "result.json").write_text(
         json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )

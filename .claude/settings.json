@@ -11,5 +11,9 @@
         ]
       }
     ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "uv run --no-sync python \"${CLAUDE_PROJECT_DIR:-.}/scripts/usage/statusline.py\""
   }
 }
