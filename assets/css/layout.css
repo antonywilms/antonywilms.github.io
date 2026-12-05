@@ -2577,6 +2577,74 @@
     line-height: var(--text-sm--line-height);
   }
 
+  /* A screen opened full size (viewer.js): the whole viewport, navy (the dialog's own
+     background, so its caption's contrast is the one measured), the image as large as it fits
+     with its caption right under it, the pair centred. On a short screen (a phone on its side,
+     400% zoom) the image keeps a readable height and the dialog scrolls instead. The figure lets
+     taps through, so a tap beside the image reaches the dialog and closes it; the image, the
+     caption and the button take their own taps. */
+  .viewer {
+    --color-focus: var(--color-focus-on-navy);
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    padding: calc(var(--spacing) * 4);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--color-navy);
+    color: var(--color-on-navy);
+  }
+
+  .viewer[open] {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: calc(var(--spacing) * 3);
+  }
+
+  /* The page under an open screen does not scroll, so closing it finds the page as it was. */
+  :root:has(.viewer[open]) {
+    overflow: hidden;
+  }
+
+  .viewer::backdrop {
+    background: var(--color-navy);
+  }
+
+  .viewer-bar {
+    justify-self: end;
+  }
+
+  .viewer-figure {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: calc(var(--spacing) * 3);
+    margin: 0;
+    pointer-events: none;
+  }
+
+  /* As tall as the screen allows less the button and the caption, but never under 15rem. */
+  .viewer-image {
+    max-width: 100%;
+    max-height: max(15rem, 100dvh - 10rem);
+    border-radius: var(--radius-tile);
+    background: var(--color-surface);
+    object-fit: contain;
+    pointer-events: auto;
+  }
+
+  .viewer-caption {
+    max-width: var(--container-measure);
+    color: var(--color-on-navy-muted);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    text-align: center;
+    pointer-events: auto;
+  }
+
   @media (min-width: 40rem) {
     .shots {
       grid-template-columns: repeat(2, minmax(0, 1fr));

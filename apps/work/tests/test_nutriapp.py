@@ -300,7 +300,9 @@ def test_the_screens_follow_their_facts_in_page_order(client: Client, settings: 
     assert html.index('id="case-screens"') < html.index('id="case-decisions"')
     assert html.count('class="shot shot-lead"') == 1
     figures = re.findall(
-        r'<a href="([^"]+)" class="shot-link" aria-label="([^"]+)"><img [^>]*alt="([^"]+)"', html
+        r'<a href="([^"]+)" class="shot-link" data-viewer-link aria-label="([^"]+)">'
+        r'<img [^>]*alt="([^"]+)"',
+        html,
     )
     assert len(figures) == len(SHOT_FACTS)
     # Each link is named short and says it opens the full-size image; the alt describes it.
@@ -335,12 +337,18 @@ def test_without_any_screen_the_section_is_not_drawn(
 ) -> None:
     """The screens show with their facts approved; every screen's fact a draft, no image and no
     section, the rest of the page unchanged (seen first, then withdrawn)."""
-    assert shots_in(page(client)) == list(SHOT_FACTS)
+    before = page(client)
+    assert shots_in(before) == list(SHOT_FACTS)
+    assert "data-viewer" in before
+    assert "js/viewer/viewer.js" in before
     drafts = {fact.replace("-", "_"): {"status": "draft"} for fact in SHOT_FACTS.values()}
     with_status(production, tmp_path, **drafts)
     html = page(client)
     assert shots_in(html) == []
     assert 'id="case-screens"' not in html
+    # Nothing to open: no viewer dialog and no viewer script.
+    assert "data-viewer" not in html
+    assert "js/viewer/viewer.js" not in html
     assert 'id="case-decisions"' in html
 
 

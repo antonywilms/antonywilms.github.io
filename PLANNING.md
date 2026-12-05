@@ -90,6 +90,9 @@ Plan, rules, strategy and research: [docs/visual-identity-plan.md](docs/visual-i
   - [x] PR 1, copy, links and README: "Python/Django" in Home's eyebrow; "mechanical" product development in the 2011 tile (the hero line kept as it was, Antony); no coding assistant named anywhere on the site (Antony's exception to the visual-identity plan's rule 4; the repositories say how the code is built); nutriapp's 5,386 tests in place of the Electrolux hero tile; GitHub in Contact and on both case studies; QuizLive's "View the code" (repository public); README rewritten for visitors
   - [x] PR 2, the replay: the recording timeline eases in and out with no jump at its end; QuizLive's countdown ring glides (added by Antony); the replays no longer open on empty panels
   - [x] PR 3, code comments without internal planning ids (`test_comments.py` keeps them out)
+- [ ] Antony's notes after the pre-launch fixes (2026-12-05), in two PRs:
+  - [x] PR A, nutriapp's screens open full size in a dialog on the page (close button, Escape, a tap outside; focus back on the screen), the plain link without script
+  - [ ] PR B, nutriapp (2026 to now) and QuizLive's 2026 rebuild on the experience timeline, bars of one year on a second row, a list of the bars on a phone, and nutriapp in the software card
 - [ ] Launch gate (ADR-0008 amendment), in order:
   - [ ] D7 settled with the nutriapp partner. Any material he keeps private is removed from the files **and** the history; because GitHub keeps pull-request diffs (`refs/pull/*`, PR #11 holds the nutriapp panel), that means a fresh public repository with a clean history (this one renamed and kept private) or a purge by GitHub Support
   - [ ] Before the visibility changes: a full-history gitleaks scan; branches, tags, open and closed PRs, their diffs and comments, Actions logs and artifacts (including dry runs) reviewed

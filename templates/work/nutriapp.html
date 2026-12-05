@@ -8,7 +8,7 @@
    {% endcomment %}
 {% block title %}{% if c.title %}{{ c.title.plain }}{% else %}{{ block.super }}{% endif %}{% endblock %}
 {% block description %}{% if c.description %}{{ c.description.plain }}{% if c.status %} {{ c.status.plain }}.{% endif %}{% else %}{{ block.super }}{% endif %}{% endblock %}
-{% block scripts %}{% if nu %}<script src="{% static 'js/replay.js' %}" defer></script>{% endif %}{% endblock %}
+{% block scripts %}{% if nu %}<script src="{% static 'js/replay.js' %}" defer></script>{% endif %}{% if shots %}<script src="{% static 'js/viewer/viewer.js' %}" defer></script>{% endif %}{% endblock %}
 
 {% block content %}
 <article class="case" aria-labelledby="case-name">
@@ -62,11 +62,20 @@
       <ul class="shots" role="list">
         {% for shot in shots %}<li class="shot{% if forloop.first %} shot-lead{% endif %}">
           <figure>
-            <a href="{% static shot.large %}" class="shot-link"{% if shot.label %} aria-label="{{ shot.label.plain }}"{% endif %}><img src="{% static shot.small %}" srcset="{% for file, width in shot.files %}{% static file %} {{ width }}w{% if not forloop.last %}, {% endif %}{% endfor %}" sizes="{% if forloop.first %}(min-width: 76rem) 73rem, (min-width: 40rem) calc(100vw - 3rem), calc(100vw - 2rem){% else %}(min-width: 76rem) 35.75rem, (min-width: 40rem) calc(50vw - 2.25rem), calc(100vw - 2rem){% endif %}" width="{{ shot_size.0 }}" height="{{ shot_size.1 }}" alt="{{ shot.alt.plain }}" loading="lazy" decoding="async"></a>
+            <a href="{% static shot.large %}" class="shot-link" data-viewer-link{% if shot.label %} aria-label="{{ shot.label.plain }}"{% endif %}><img src="{% static shot.small %}" srcset="{% for file, width in shot.files %}{% static file %} {{ width }}w{% if not forloop.last %}, {% endif %}{% endfor %}" sizes="{% if forloop.first %}(min-width: 76rem) 73rem, (min-width: 40rem) calc(100vw - 3rem), calc(100vw - 2rem){% else %}(min-width: 76rem) 35.75rem, (min-width: 40rem) calc(50vw - 2.25rem), calc(100vw - 2rem){% endif %}" width="{{ shot_size.0 }}" height="{{ shot_size.1 }}" alt="{{ shot.alt.plain }}" loading="lazy" decoding="async"></a>
             <figcaption>{{ shot.caption }}</figcaption>
           </figure>
         </li>{% endfor %}
       </ul>
+      {% comment %} Opened by viewer.js with a screen full size; closed, it is not shown or read.
+         Without the script the links open the image files. {% endcomment %}
+      <dialog class="viewer" data-viewer aria-label="{{ c.viewer_name }}">
+        <form method="dialog" class="viewer-bar"><button class="btn btn-outline-on-navy" type="submit">{{ c.viewer_close }}</button></form>
+        <figure class="viewer-figure">
+          <img class="viewer-image" data-viewer-image alt="">
+          <figcaption class="viewer-caption" data-viewer-caption></figcaption>
+        </figure>
+      </dialog>
     </div>
   </section>
   {% endif %}

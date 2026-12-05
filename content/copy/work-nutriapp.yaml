@@ -105,6 +105,10 @@ work_nutriapp:
       An AI proposal: the action, its justification and the excerpt it cites, waiting for the nutritionist to approve, edit or discard it.
     facts: [nutriapp-screen-ai-proposal]
   shot_ai_proposal_link: AI proposal, full-size image
+  # The button that closes a screen opened full size on the page.
+  viewer_close: Close
+  # Its short name for screen readers; the caption is read once, after the image.
+  viewer_name: Screen, full size
   shot_ai_proposal_alt:
     text: >-
       An AI proposal to book a patient's online follow-up, with the AI's justification and a quoted excerpt, both marked as unverified, and buttons to approve, edit or discard it.
