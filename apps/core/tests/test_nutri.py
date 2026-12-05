@@ -209,9 +209,13 @@ def test_the_totals_are_the_sum_of_the_foods() -> None:
     for n, totals in enumerate(added, 1):
         for total, (key, unit) in units.items():
             assert totals[total] == f"{sum(food[key] for food in foods[:n]):,} {unit}", (n, total)
-    # From nothing before the first food.
-    zero = {"energy": "0 kcal", "protein": "0 g", "carbs": "0 g", "fat": "0 g"}
-    assert states[0]["totals"] == zero
+    # Before the first food there is no total yet: a dash, never a zero (recruiter review,
+    # 2026-12-04: "0 kcal" read as a page that had not loaded). The narration never says it.
+    none = dict.fromkeys(("energy", "protein", "carbs", "fat"), "—")
+    before = [s for s in states if s["step"] < min(food_steps(nutri))]
+    assert before
+    assert all(s["totals"] == none for s in before)
+    assert not any("—" in s["say"] for s in states)
 
 
 def food_steps(nutri: dict[str, Any]) -> set[int]:

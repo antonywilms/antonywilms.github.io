@@ -301,7 +301,11 @@ def _nutri_moments(nutri: Mapping[str, Any]) -> list[tuple[str, int]]:
 
 
 def _totals(labels: Mapping[str, str], foods: list[Mapping[str, Any]]) -> dict[str, str]:
-    """The meal plan's running totals: summed from the foods added so far, never typed."""
+    """The meal plan's running totals: summed from the foods added so far, never typed. Before
+    the first food there is no total yet, so each reads the ``no_total`` mark, not a zero."""
+    if not foods:
+        empty = typeset_plain(_label(labels, "no_total"))
+        return dict.fromkeys(("energy", "protein", "carbs", "fat"), empty)
     kcal, protein, carbs, fat = (
         sum(int(f[key]) for f in foods) for key in ("kcal", "protein", "carbs", "fat")
     )

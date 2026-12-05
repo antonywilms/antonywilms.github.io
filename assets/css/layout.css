@@ -2090,6 +2090,27 @@
     position: relative;
   }
 
+  /* A panel's list and its hint: the hint lies over the top of the list's room, so showing or
+     hiding it never changes the panel's size. */
+  .nu-area {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: calc(var(--spacing) * 2);
+    min-width: 0;
+  }
+
+  /* Shown only while the replay has revealed nothing in the panel yet (below); never in the
+     final state the server draws, so the page without script has no hint. */
+  .nu-empty {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    visibility: hidden;
+    opacity: 0;
+    color: var(--color-muted);
+  }
+
   .nu-heading,
   .nu-totals-label {
     color: var(--color-muted);
@@ -2308,17 +2329,37 @@
     opacity: 0;
   }
 
+  .stage-nutri .nu-area:not(:has([data-nu-step]:not(.is-later))) > .nu-empty {
+    visibility: visible;
+    opacity: 1;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
-    .stage-nutri [data-nu-step] {
+    .stage-nutri [data-nu-step],
+    .stage-nutri .nu-empty {
       transition:
         opacity var(--duration-slow) var(--ease-out),
         visibility 0s;
     }
 
-    /* The clock moves the playhead one tick at a time; each tick glides into the next. The
-       glide stays while paused, so a pause ends it where the clock stands instead of jumping. */
-    .stage-nutri.is-recording .nu-wave::after {
+    /* The clock moves the playhead one tick at a time; each tick glides into the next, aimed
+       at the next tick, so it reaches the end as the recording stops. A pause stops it where it
+       is drawn (replay.js). is-finishing keeps the glide on the moment after the recording, in
+       case a late tick leaves a sliver to cover. */
+    .stage-nutri:is(.is-recording, .is-finishing) .nu-wave::after {
       transition: width var(--duration-tick) linear;
+    }
+
+    /* The countdown ring glides the same way, tick into tick, so it turns smoothly. */
+    .stage-quiz .quiz-ring-run {
+      transition: stroke-dashoffset var(--duration-tick) linear;
+    }
+
+    /* A jump (a restart, a step, a new question's full ring) is drawn at once, never glided
+       backwards: replay.js sets is-jumping for one style change. */
+    .stage.is-jumping .nu-wave::after,
+    .stage.is-jumping .quiz-ring-run {
+      transition: none;
     }
 
     .stage-nutri.is-recording.is-playing .nu-rec::before {

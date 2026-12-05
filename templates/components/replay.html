@@ -100,7 +100,8 @@
    the consultation transcribed, both answers drafted with the sentence each came from, the dose
    flagged, the draft approved, the meal plan's three foods and totals, the agenda. Each element
    the replay reveals carries its moment's number (data-nu-step); replay.js hides the later ones
-   while it plays and keeps their room, so nothing moves. Every name and number is invented, and
+   while it plays and keeps their room, so nothing moves. Each panel's list sits in a .nu-area
+   with a short hint (.nu-empty), shown only while the replay has revealed nothing there yet. Every name and number is invented, and
    the stage says so in words. The approval is drawn as a word in a pill, not as a button: the
    stage holds no control that does nothing. Context: c, shared, nu (replay.nutri_final),
    nu_data, nu_marks, nu_ui. {% endcomment %}
@@ -125,24 +126,30 @@
       <div class="nu-grid">
         <div class="nu-col">
           <p class="nu-heading">{{ nu_ui.transcript }}</p>
-          <p class="nu-requested" data-nu-step="{{ nu.stopped_step }}">{{ nu_ui.requested }}</p>
-          <ol class="nu-lines" role="list">
-            {% for line in nu.lines %}<li class="nu-line nu-line-{{ line.speaker }}{% if line.cited %} is-cited{% endif %}" data-nu-step="{{ line.step }}" data-nu-line="{{ line.n }}"><small>{{ line.who }}<span class="sr-only">:</span></small> {{ line.text }}</li>{% endfor %}
-          </ol>
+          <div class="nu-area">
+            <p class="nu-empty">{{ nu_ui.empty_transcript }}</p>
+            <p class="nu-requested" data-nu-step="{{ nu.stopped_step }}">{{ nu_ui.requested }}</p>
+            <ol class="nu-lines" role="list">
+              {% for line in nu.lines %}<li class="nu-line nu-line-{{ line.speaker }}{% if line.cited %} is-cited{% endif %}" data-nu-step="{{ line.step }}" data-nu-line="{{ line.n }}"><small>{{ line.who }}<span class="sr-only">:</span></small> {{ line.text }}</li>{% endfor %}
+            </ol>
+          </div>
         </div>
         <div class="nu-col nu-col-draft">
           {% if nu_marks.2 %}<span class="marker marker-draft" aria-hidden="true">{{ nu_marks.2 }}</span>{% endif %}
           <p class="nu-heading">{{ nu_ui.draft }}</p>
-          {% for field in nu.fields %}<div class="nu-field" data-nu-step="{{ field.step }}">
-            <p class="nu-field-label">{{ field.label }}</p>
-            <p class="nu-field-value">{{ field.value }}</p>
-            <p class="nu-source"><span class="sr-only">{{ nu_ui.source }}: </span>“{{ field.quote }}”</p>
-            {% if field.dose %}<p class="nu-flag">{{ nu_ui.dose }}</p>{% endif %}
-          </div>{% endfor %}
-          <div class="nu-review" data-nu-step="{{ nu.review_step }}">
-            {% if nu_marks.3 %}<span class="marker marker-review" aria-hidden="true">{{ nu_marks.3 }}</span>{% endif %}
-            <span class="nu-review-count">{{ nu.review }}</span>
-            <span class="layers-inline"><span class="nu-approve{% if nu.approved %} is-approved{% endif %}" data-nu="status">{{ nu.status }}</span><span class="nu-approve layer-copy" aria-hidden="true">{{ nu.status_layers.0 }}</span><span class="nu-approve is-approved layer-copy" aria-hidden="true">{{ nu.status_layers.1 }}</span></span>
+          <div class="nu-area">
+            <p class="nu-empty">{{ nu_ui.empty_draft }}</p>
+            {% for field in nu.fields %}<div class="nu-field" data-nu-step="{{ field.step }}">
+              <p class="nu-field-label">{{ field.label }}</p>
+              <p class="nu-field-value">{{ field.value }}</p>
+              <p class="nu-source"><span class="sr-only">{{ nu_ui.source }}: </span>“{{ field.quote }}”</p>
+              {% if field.dose %}<p class="nu-flag">{{ nu_ui.dose }}</p>{% endif %}
+            </div>{% endfor %}
+            <div class="nu-review" data-nu-step="{{ nu.review_step }}">
+              {% if nu_marks.3 %}<span class="marker marker-review" aria-hidden="true">{{ nu_marks.3 }}</span>{% endif %}
+              <span class="nu-review-count">{{ nu.review }}</span>
+              <span class="layers-inline"><span class="nu-approve{% if nu.approved %} is-approved{% endif %}" data-nu="status">{{ nu.status }}</span><span class="nu-approve layer-copy" aria-hidden="true">{{ nu.status_layers.0 }}</span><span class="nu-approve is-approved layer-copy" aria-hidden="true">{{ nu.status_layers.1 }}</span></span>
+            </div>
           </div>
         </div>
       </div>
@@ -151,9 +158,12 @@
       <div class="nu-mini">
         {% if nu_marks.4 %}<span class="marker marker-plan" aria-hidden="true">{{ nu_marks.4 }}</span>{% endif %}
         <p class="nu-heading">{{ nu_ui.meal_plan }}</p>
-        <ul class="nu-foods" role="list">
-          {% for food in nu.foods %}<li class="nu-food" data-nu-step="{{ food.step }}"><b>{{ food.meal }}</b> <span>{{ food.food }}</span></li>{% endfor %}
-        </ul>
+        <div class="nu-area">
+          <p class="nu-empty">{{ nu_ui.empty_foods }}</p>
+          <ul class="nu-foods" role="list">
+            {% for food in nu.foods %}<li class="nu-food" data-nu-step="{{ food.step }}"><b>{{ food.meal }}</b> <span>{{ food.food }}</span></li>{% endfor %}
+          </ul>
+        </div>
         <p class="nu-totals-label">{{ nu_ui.totals }}</p>
         <dl class="nu-totals">
           <div><dt>{{ nu_ui.energy }}</dt><dd><span class="layers-inline"><span data-nu="energy">{{ nu.totals.energy }}</span>{% for version in nu.total_layers.energy %}<span class="layer-copy" aria-hidden="true">{{ version }}</span>{% endfor %}</span></dd></div>
@@ -164,9 +174,12 @@
       </div>
       <div class="nu-mini">
         <p class="nu-heading">{{ nu_ui.agenda }}</p>
-        <ul class="nu-agenda" role="list">
-          {% for slot in nu.agenda %}<li class="nu-slot" data-nu-step="{{ slot.step }}"><span class="nu-slot-time">{{ slot.time }}</span> <span class="nu-slot-name">{{ slot.name }}</span>{% for tag in slot.tags %} <span class="nu-tag nu-tag-{{ tag.key }}">{{ tag.text }}</span>{% endfor %}</li>{% endfor %}
-        </ul>
+        <div class="nu-area">
+          <p class="nu-empty">{{ nu_ui.empty_agenda }}</p>
+          <ul class="nu-agenda" role="list">
+            {% for slot in nu.agenda %}<li class="nu-slot" data-nu-step="{{ slot.step }}"><span class="nu-slot-time">{{ slot.time }}</span> <span class="nu-slot-name">{{ slot.name }}</span>{% for tag in slot.tags %} <span class="nu-tag nu-tag-{{ tag.key }}">{{ tag.text }}</span>{% endfor %}</li>{% endfor %}
+          </ul>
+        </div>
       </div>
     </div>
   </div>
