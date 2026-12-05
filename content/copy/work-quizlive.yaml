@@ -49,8 +49,7 @@ work_quizlive:
     facts: [quizlive-origin]
   role_2:
     text: >-
-      The 2026 rebuild is my own project, built without the 2023 partner. I
-      build it with Claude Code, an AI coding assistant, in small steps. The
+      The 2026 rebuild is my own project, built without the 2023 partner. I build it in small steps. The
       project's planning file and commit messages record the steps and the
       reasons for the main decisions.
     facts: [quizlive-role]

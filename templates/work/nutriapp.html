@@ -96,7 +96,6 @@
     <div class="case-body">
       {% if stack and c.stack_label %}<div class="case-stack"><p id="case-stack-label">{{ c.stack_label }}</p><ul class="stack" role="list" aria-labelledby="case-stack-label">{% for item in stack %}<li class="chip">{{ item }}</li>{% endfor %}</ul></div>{% endif %}
       {% if c.built_1 %}<p>{{ c.built_1 }}</p>{% endif %}
-      {% if c.built_2 %}<p>{{ c.built_2 }}</p>{% endif %}
       {% if c.built_3 %}<p>{{ c.built_3 }}</p>{% endif %}
     </div>
   </section>
@@ -111,6 +110,7 @@
 
   {% if c.links_label %}<nav class="case-links" aria-label="{{ c.links_label.plain }}">
     {% if links.email.href and shared.email_me %}<a href="{{ links.email.href }}" class="btn btn-primary">{{ shared.email_me }}</a>{% endif %}
+    {% if links.github.href and shared.github_profile %}<a href="{{ links.github.href }}" class="btn btn-secondary">{{ shared.github_profile }}</a>{% endif %}
     {% if c.back_work %}<a href="{{ work_href }}" class="link link-tap">{{ c.back_work }}</a>{% endif %}
   </nav>{% endif %}
 </article>

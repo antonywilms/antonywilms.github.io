@@ -56,8 +56,7 @@ Revisions in item 7c (Antony, 2026-11-30):
 - `<h2>`: "My role" [ui]
 - "The first version, in 2023, was a prototype for a construction company's sales team. I built it
   together with a partner, and we both worked across the whole app." [quizlive-origin]
-- "The 2026 rebuild is my own project, built without the 2023 partner. I build it with Claude
-  Code, an AI coding assistant, in small steps. The project's planning file and commit messages
+- "The 2026 rebuild is my own project, built without the 2023 partner. I build it in small steps. The project's planning file and commit messages
   record the steps and the reasons for the main decisions." [quizlive-role]
 
 ## 3. The replay
@@ -165,6 +164,7 @@ Revisions in item 7c (Antony, 2026-11-30):
 ## 9. Links
 
 - "Email me" (`shared.email_me`) → `mailto:{contact_email}`, when the address is set [ui]
+- "GitHub profile" (`shared.github_profile`) → the GitHub profile, when it is set [ui]
 - "View the code" → the QuizLive repository (`SITE_LINKS["quizlive_repo"]`), only when that
   repository is public, independently of this site's repository. [ui]
 - "Back to Work" → `/#work` when Home draws its Work section, else `/` [ui]

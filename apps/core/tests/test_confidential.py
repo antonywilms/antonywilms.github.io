@@ -88,11 +88,19 @@ def test_no_confidential_term_in_the_content() -> None:
 
 
 class _Text(HTMLParser):
-    """The text a page shows: entities decoded, tags dropped, script data kept."""
+    """The text a page shows: entities decoded, tags dropped, script data kept; and each
+    attribute value, decoded, since ``alt`` and ``aria-label`` are read aloud too."""
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.parts: list[str] = []
+        self.values: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self.values += [value for _, value in attrs if value]
+
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self.handle_starttag(tag, attrs)
 
     def handle_data(self, data: str) -> None:
         self.parts.append(data)
@@ -101,13 +109,15 @@ class _Text(HTMLParser):
 def html_holds(html: str, term: str) -> bool:
     """Whether a page holds ``term`` in its markup or in the text it shows, whatever the case
     and the spacing: an entity (``&amp;``) or a tag inside the term does not hide it (review
-    7d-1 round 2, AC-3). The preview scan and the published-site scan both use it."""
+    7d-1 round 2, AC-3), nor an entity in an attribute value (review PR 1, round 2). The
+    preview scan and the published-site scan both use it."""
     parser = _Text()
     parser.feed(html)
     parser.close()
     wanted = " ".join(term.split()).casefold()
     return any(
-        wanted in " ".join(text.split()).casefold() for text in (html, "".join(parser.parts))
+        wanted in " ".join(text.split()).casefold()
+        for text in (html, "".join(parser.parts), *parser.values)
     )
 
 

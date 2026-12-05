@@ -43,9 +43,10 @@ strip.
 
 - Portrait, at the start of the eyebrow: alt text "Portrait of Antony Wilms" [profile.name]
   - The `<h1>` no longer says the name, so the photo needs its own text alternative.
-- Eyebrow: "Full-stack developer · Python · JavaScript · {location}" [profile-headline-full-stack,
-  skills-backend, skills-frontend, profile.location]
-  - Renders "Full-stack developer · Python · JavaScript · Curitiba, Brazil". The reference says
+- Eyebrow: "Full-stack Python/Django developer · {location}" [profile-headline-full-stack,
+  profile.location]
+  - Renders "Full-stack Python/Django developer · Curitiba, Brazil". "Python/Django" above the
+    fold is the keyword a recruiter screens for (recruiter review, 2026-12-04). The reference says
     "Curitiba" alone; the city is read from `profile.location`, never typed (ADR-0009), so the
     country comes with it. Uppercase is a CSS style; the text stays as written here.
 - `<h1>`, two entries in one heading (the second renders in amber; no markup inside either):
@@ -74,15 +75,16 @@ strip.
 - Pause control, a native checkbox with a visible label (ADR-0010, works without JavaScript):
   "Pause animation" [ui]
 - Stats strip, four cells, value then label:
-  - "2011" [career-product-development-since-2011] / "in product development since"
+  - "2011" [career-product-development-since-2011] / "in mechanical product development since"
     [career-product-development-since-2011]
   - "Full stack" [software-full-stack-spec-to-product] / "AI SaaS and real-time apps, from spec
     to working application" [software-full-stack-spec-to-product]
     - "Working application", never "production": QuizLive is not deployed
       (`quizlive-how-built`). HANDOFF truth notes.
-  - "Global & Regional" [career-electrolux] / "Domain Manager at Electrolux Group"
-    [career-electrolux]
-    - The title is always whole; never cut to "Global" (ADR-0010).
+  - "5,386" [nutriapp-tests] / "passing tests in nutriapp · Dec 2026" [nutriapp-tests]
+    - In place of the Electrolux title (Antony, 2026-12-04, after the recruiter review): the
+      count is a dated run, so the label keeps its date. Shown only where nutriapp's panel is
+      (a product the page does not show is not named in its hero).
   - "3" [education-cs50x, education-cs50p, education-cs50w] / "Harvard CS50 certificates"
     [education-cs50x, education-cs50p, education-cs50w]
 
@@ -173,8 +175,8 @@ approved title never lets the transcript, the dose flag or the agenda through on
        the lead says "no AI draft", not "nothing", so it claims no more than the fact.
   4. "Plans that add up:" "energy and macronutrients update as foods are added."
      [nutriapp-meal-plan-totals]
-- "I am the sole developer and build it with Claude Code, an AI coding assistant; a business
-  partner handles everything outside the code." [nutriapp-role]
+- "I am the sole developer; a business partner handles everything outside the code."
+  [nutriapp-role]
 - Stack chips: render `projects.nutriapp.stack`. [projects.nutriapp.stack]
   - Antony confirmed PostgreSQL, Tailwind CSS and OpenAI on 2026-11-27 (round 1); the
     evidence stays the private repository.
@@ -230,10 +232,11 @@ approved title never lets the transcript, the dose flag or the agenda through on
      correct answer to players' browsers before the reveal." [quizlive-server-authority]
      - This carries the point of the old "What the server sent" log, which left the replay
        (plan decision 2).
-- "The rebuild is my own project, built with Claude Code, an AI coding assistant."
+- "The rebuild is my own project; its planning file and commit messages record its steps."
   [quizlive-role]
-  - The h2 says "built", so the panel says how, in the fact's words, as the software card in
-    Experience does.
+  - The h2 says "built", so the panel points to the written record, in the fact's words. The
+    site names no coding assistant (Antony, 2026-12-04): the repositories say how the code is
+    built.
 - Stack chips: render `projects.quizlive.stack`. [projects.quizlive.stack]
 - Stage caption: "QuizLive · host screen + player phone" [ui]
   - "Phone" matches the phone's accessible name ("Alex's phone") and the criterion (AC-3).
@@ -349,12 +352,14 @@ as its `alt` text and in text beside it (ADR-0010).
   - "Three Harvard CS50 certificates: CS50x in 2022, CS50P and CS50W in 2023. Then QuizLive, a live
     quiz platform for sales-team training. Its first version, in 2023, was a prototype built with
     a partner. In 2026 I rebuilt it from scratch with WebSockets. The rebuild is my own project,
-    built with Claude Code, an AI coding assistant." [education-cs50x, education-cs50p,
+    built in small steps." [education-cs50x, education-cs50p,
     education-cs50w, quizlive-what, quizlive-origin, quizlive-rebuild, quizlive-role]
     - Each course name links to its certificate (the `evidence.ref` URL of its fact); "QuizLive"
       links to `/work/quizlive`. [ui]
-    - "My own project" is said together with Claude Code, in the words of `quizlive-role`, so it
-      never reads as unassisted work. The partner is not named.
+    - "My own project" follows `quizlive-role`. The site names no coding assistant: Antony's
+      decision of 2026-12-04, an exception to the visual-identity plan's "nothing implies
+      unassisted work" (section 5, rule 4), because the repositories say how the code is built.
+      The partner is not named.
   - "At my engineering job at Electrolux Group, in 2025–2026, I also built an internal Python tool
     that automates engineering report preparation." [career-electrolux-internal-tools]
     - A separate sentence: the tool was built at his job, not independently. Generic (ADR-0010):
@@ -411,7 +416,8 @@ Home (D11, ADR-0010).
   - Clock hours, not "weekday evenings and Saturday mornings in Brazil" (the reference): D11 asks
     for the hours a client can plan around.
 - Actions: "Email me" → `mailto:{contact_email}` (dashed, with "(not available yet)" for screen
-  readers, until the address exists) · "LinkedIn" → `{linkedin_url}` · "Résumé" → `/resume/`
+  readers, until the address exists) · "LinkedIn" → `{linkedin_url}` · "GitHub" → the GitHub
+  profile (after the recruiter review, 2026-12-04) · "Résumé" → `/resume/`
   · "Résumé PDF" → `/resume.pdf` (dashed until item 7) [ui]
   - "Résumé" (item 7b, Codex review): on a phone the header's links are hidden (ADR-0010), so
     Contact is the way to the HTML résumé there.

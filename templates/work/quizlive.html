@@ -99,6 +99,7 @@
   <nav class="case-links" aria-label="{{ c.links_label.plain }}">
     {% if links.email.href and shared.email_me %}<a href="{{ links.email.href }}" class="btn btn-primary">{{ shared.email_me }}</a>{% endif %}
     {% if links.quizlive_repo.href and c.view_code %}<a href="{{ links.quizlive_repo.href }}" class="btn btn-secondary">{{ c.view_code }}</a>{% endif %}
+    {% if links.github.href and shared.github_profile %}<a href="{{ links.github.href }}" class="btn btn-secondary">{{ shared.github_profile }}</a>{% endif %}
     {% if c.back_work %}<a href="{{ work_href }}" class="link link-tap">{{ c.back_work }}</a>{% endif %}
   </nav>
 </article>

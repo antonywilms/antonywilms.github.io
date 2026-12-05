@@ -128,7 +128,7 @@ SITE_LINKS: dict[str, str | None] = {
     "github": "https://github.com/antonywilms",
     "repo": None,
     # QuizLive's repository, set once it is public (item 7c).
-    "quizlive_repo": None,
+    "quizlive_repo": "https://github.com/antonywilms/quizlive",
 }
 
 # The day of the static build (``config.settings.static``); None under runserver, where the

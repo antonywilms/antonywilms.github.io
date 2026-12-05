@@ -236,6 +236,10 @@ def home_context(book: FactBook, copy: CopyBook, *, show_drafts: bool) -> dict[s
     staged = nutri and nutri_ready(book, copy, show_drafts=show_drafts)
     panels = work_panels(c, nutri=nutri)
     nutri_stage = nutri_replay(c, controls, copy, shown="nutriapp" in panels and staged)
+    sections = home_sections(c)
+    # The tests tile names nutriapp: only where its panel is drawn, inside a drawn Work section
+    # (review PR 1, AC-5).
+    nutri_drawn = "nutriapp" in panels and "work" in sections
     return {
         "c": c,
         "panels": panels,
@@ -245,11 +249,11 @@ def home_context(book: FactBook, copy: CopyBook, *, show_drafts: bool) -> dict[s
         "nutriapp_stack": projects["nutriapp"].stack if "nutriapp" in panels else (),
         **nutri_stage,
         "sheet": sheet_context(c, shared),
-        "stats": hero_stats(c),
+        "stats": hero_stats(c, nutri=nutri_drawn),
         "timeline": experience.timeline(c, copy.group("home"), book),
         "mba_chips": chips(c, "card_mba"),
         "skills": skill_cards(c),
-        "sections": home_sections(c),
+        "sections": sections,
     }
 
 
@@ -418,9 +422,11 @@ def sheet_context(
     }
 
 
-def hero_stats(c: Mapping[str, Rendered]) -> list[tuple[Rendered, Rendered]]:
-    """The stats strip: each cell whose value and label may both be shown."""
-    cells = ("since", "stack", "role", "cs50")
+def hero_stats(c: Mapping[str, Rendered], *, nutri: bool = True) -> list[tuple[Rendered, Rendered]]:
+    """The stats strip: each cell whose value and label may both be shown. The tests cell speaks
+    of nutriapp, so it shows only where nutriapp's panel does (``nutri``): a product the page
+    does not show is not named in its hero (recruiter review, 2026-12-04)."""
+    cells = ("since", "stack", "tests", "cs50") if nutri else ("since", "stack", "cs50")
     return [
         (c[f"stat_{cell}_value"], c[f"stat_{cell}_label"])
         for cell in cells

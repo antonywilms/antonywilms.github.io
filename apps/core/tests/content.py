@@ -217,6 +217,18 @@ work_nutriapp:
 """
 
 
+def about_nutriapp(key: str, value: Any) -> bool:
+    """A Home entry about nutriapp: the panel's (``nu_*``) and any other that cites only
+    nutriapp facts (the hero's tests tile, after the recruiter review). The generator invents
+    them and ``real_nutriapp_texts`` lists their real words, by this one rule (review PR 1,
+    TEST-1)."""
+    return key.startswith("nu_") or (
+        isinstance(value, dict)
+        and bool(value.get("facts"))
+        and all(str(fact).startswith("nutriapp-") for fact in value["facts"])
+    )
+
+
 def invented_nutriapp(directory: Path) -> tuple[Path, Path]:
     """The real facts and copy with every word about nutriapp replaced by invented ones, and the
     case study ready (review AC-11): its facts approved, a test page, the replay's script and
@@ -261,7 +273,7 @@ def invented_nutriapp(directory: Path) -> tuple[Path, Path]:
     home_file = copy_dir / "home.yaml"
     home = yaml.safe_load(home_file.read_text(encoding="utf-8"))
     for key, value in home["home"].items():
-        if not key.startswith("nu_"):
+        if not about_nutriapp(key, value):
             continue
         words = f"Invented {key.replace('_', ' ')}"
         if isinstance(value, dict) and "text" in value:
@@ -312,7 +324,7 @@ def real_nutriapp_texts() -> list[str]:
     ]
     home = yaml.safe_load((root / "content" / "copy" / "home.yaml").read_text(encoding="utf-8"))
     for key, value in home["home"].items():
-        if key.startswith("nu_"):
+        if about_nutriapp(key, value):
             text = value["text"] if isinstance(value, dict) else value
             texts.append(" ".join(str(text).split()))
     replay = home["nutri_replay"]

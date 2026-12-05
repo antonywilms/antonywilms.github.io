@@ -201,6 +201,9 @@ def test_nothing_real_about_nutriapp_reaches_the_approved_build(approved_build: 
     built = " ".join(" ".join(text.split()) for text in texts)
     leaked = [real for real in real_nutriapp_texts() if real in built]
     assert leaked == [], f"{len(leaked)} real text(s) about nutriapp in the approved build"
+    # The hero's tests tile is there, invented (review PR 1, TEST-1).
+    assert "Invented stat tests value" in built
+    assert "Invented stat tests label" in built
     # The real app's screenshots show its real interface: this build draws none, so it ships
     # none (review 7d-3 F-2).
     assert not (approved_build / "static" / "img" / "nutriapp").exists()
