@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import itertools
 import json
 import re
 from typing import Any
@@ -91,6 +92,78 @@ def test_play_and_pause(visit: Any, path: str, replay: str) -> None:
     toggle.click()
     expect(toggle).to_have_text("Pause replay")
     expect(stage).to_have_class(PLAYING)
+
+
+# The ring's offset on every frame for ``ms`` milliseconds, once the timer has started.
+RING_FRAMES = """(ring, ms) => new Promise((done) => {
+  const out = [];
+  let start = null;
+  const frame = (now) => {
+    const offset = parseFloat(getComputedStyle(ring).strokeDashoffset);
+    if (start === null && offset > 0.5) start = now;
+    if (start !== null) out.push(offset);
+    if (start === null || now - start < ms) requestAnimationFrame(frame); else done(out);
+  };
+  requestAnimationFrame(frame);
+})"""
+
+
+def test_the_countdown_ring_turns_smoothly(visit: Any) -> None:
+    """Antony, 2026-12-04: the ring round the countdown glides from start to end instead of
+    moving in steps. The clock ticks every 200 ms; between ticks the ring keeps moving, so a
+    second of frames holds many offsets, never one going back."""
+    page = visit("/", width=1440).page
+    stage = page.locator('[data-replay="quiz"]')
+    stage.scroll_into_view_if_needed()
+    expect(stage).to_have_class(PLAYING, timeout=10_000)
+    ring = stage.locator('[data-ql="ring"]')
+    offsets = ring.evaluate(RING_FRAMES, 1000)
+    assert offsets == sorted(offsets), "the ring went back within a question"
+    # In steps, the ring stands still on most frames between two ticks; gliding, it moves on
+    # almost every frame, whatever the frame rate (review PR 2, round 2, TEST-3).
+    still = sum(a == b for a, b in itertools.pairwise(offsets))
+    assert still <= 0.3 * (len(offsets) - 1), f"still on {still} of {len(offsets) - 1} frames"
+    # A pause stops the ring where it is drawn, even mid-glide (review PR 2, AC-3).
+    stage.get_by_role("button", name="Pause replay").click()
+    held = ring.evaluate("r => parseFloat(getComputedStyle(r).strokeDashoffset)")
+    page.wait_for_timeout(400)
+    after = ring.evaluate("r => parseFloat(getComputedStyle(r).strokeDashoffset)")
+    assert after == pytest.approx(held, abs=0.01), (held, after)
+
+
+# Pause in the countdown's last tick, resume 300 ms later, and give the ring's offset on the
+# first frame whose timer reads zero.
+RING_RESUME_AT_END = r"""(ring) => new Promise((done) => {
+  const stage = ring.closest('[data-replay]');
+  const toggle = stage.querySelector('.replay-controls button');
+  const timer = stage.querySelector('[data-ql="timer"]');
+  const offset = () => parseFloat(getComputedStyle(ring).strokeDashoffset);
+  let phase = 'watch';
+  setTimeout(() => done(null), 45000); // never hang: no answer in time fails the test
+  const frame = () => {
+    if (phase === 'watch' && offset() > 99.3 && offset() < 100) {
+      toggle.click();
+      phase = 'paused';
+      setTimeout(() => { toggle.click(); phase = 'resumed'; }, 300);
+    }
+    if (phase === 'resumed' && /^0\D/.test(timer.textContent)) return done(offset());
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+})"""
+
+
+def test_a_resume_in_the_last_tick_empties_the_ring_with_the_timer(visit: Any) -> None:
+    """Review PR 2, round 2, AC-3: paused in the countdown's last tick and resumed, the ring is
+    empty when the timer reads zero, not a glide later."""
+    page = visit("/", width=1440).page
+    stage = page.locator('[data-replay="quiz"]')
+    stage.scroll_into_view_if_needed()
+    expect(stage).to_have_class(PLAYING, timeout=10_000)
+    ring = stage.locator('[data-ql="ring"]')
+    offset = ring.evaluate(RING_RESUME_AT_END)
+    assert offset is not None, "the countdown never reached its last tick, or never read zero"
+    assert offset > 99.9, f"the ring was at {offset:.2f} when the timer read zero"
 
 
 @pytest.mark.parametrize(("path", "replay"), STAGES, ids=["home", "case-study"])

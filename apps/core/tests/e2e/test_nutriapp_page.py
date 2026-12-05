@@ -7,6 +7,9 @@ build where it is ready, from content whose every word about nutriapp is invente
 
 from __future__ import annotations
 
+import itertools
+import math
+import re
 from pathlib import Path
 from typing import Any
 
@@ -149,6 +152,140 @@ def test_the_recording_timeline_follows_the_replay_clock(visit_approved: Any) ->
     stage.get_by_role("button", name="Play replay").click()
     page.wait_for_timeout(300)
     assert wave.evaluate(COVER) < held, "the resume started the fill again"
+
+
+# Every frame for ``ms`` milliseconds: [[ms since the start, cover share, recording 1/0], ...].
+FRAMES = """(w, ms) => new Promise((done) => {
+  const out = [];
+  const start = performance.now();
+  const frame = (now) => {
+    const rec = w.closest('[data-replay]').classList.contains('is-recording') ? 1 : 0;
+    out.push([now - start, parseFloat(getComputedStyle(w, '::after').width) / w.clientWidth, rec]);
+    if (now - start < ms) requestAnimationFrame(frame); else done(out);
+  };
+  requestAnimationFrame(frame);
+})"""
+
+
+def test_the_recording_eases_in_and_out_and_glides_to_its_end(visit_approved: Any) -> None:
+    """Antony, 2026-12-04: the timeline takes the same time but starts slow, speeds up and slows
+    down again, and reaches the right edge gliding, with no jump when the recording stops."""
+    page = visit_approved("/work/nutriapp/", width=1440).page
+    stage = page.locator('[data-replay="nutri"]')
+    stage.scroll_into_view_if_needed()
+    wave = stage.locator('[data-nu="wave"]')
+    step_to_the_recording(stage)
+    stage.get_by_role("button", name="Play replay").click()
+    raw = wave.evaluate(FRAMES, 2600)
+    frames: list[tuple[float, float]] = [(ms, cover) for ms, cover, _ in raw]
+    covers = [cover for _, cover in frames]
+    # The timeline is whole when the recording stops, not a glide later (review PR 2, AC-1).
+    stopped = next(n for n, (_, _, rec) in enumerate(raw) if not rec)
+    assert covers[stopped] < 0.005, (
+        f"{covers[stopped]:.3f} still covered when the recording stopped"
+    )
+    assert covers == sorted(covers, reverse=True), "the playhead went back"
+    assert covers[-1] == pytest.approx(0, abs=0.005), "the recording did not end whole"
+    # No jump: between two frames the playhead moves no faster than the eased curve's top
+    # speed (pi/4 of the timeline a second) allows for the time between them, whatever the
+    # frame rate (review PR 2, round 2, TEST-3).
+    for (t0, c0), (t1, c1) in itertools.pairwise(frames):
+        allowed = 1.3 * (math.pi / 4) * (t1 - t0) / 1000 + 0.005
+        assert c0 - c1 <= allowed, f"the playhead jumped {c0 - c1:.3f} in {t1 - t0:.0f} ms"
+
+    def moved(start: float, end: float) -> float:
+        inside = [cover for ms, cover in frames if start <= ms <= end]
+        return inside[0] - inside[-1]
+
+    # Eased: the first 0.4 s and the last 0.4 s of the 2 s move far less than the middle 0.4 s.
+    middle = moved(800, 1200)
+    assert moved(0, 400) < middle / 2, (moved(0, 400), middle)
+    assert moved(1700, 2100) < middle / 2, (moved(1700, 2100), middle)
+
+
+# Pause in the recording's last tick, resume 300 ms later, and give the cover's share on the
+# first frame after the recording stops.
+RESUME_AT_END = """(w) => new Promise((done) => {
+  const stage = w.closest('[data-replay]');
+  const toggle = stage.querySelector('.replay-controls button');
+  const cover = () => parseFloat(getComputedStyle(w, '::after').width) / w.clientWidth;
+  let phase = 'watch';
+  setTimeout(() => done(null), 10000); // never hang: no answer in time fails the test
+  const frame = () => {
+    if (phase === 'watch' && cover() < 0.015) {
+      toggle.click();
+      phase = 'paused';
+      setTimeout(() => { toggle.click(); phase = 'resumed'; }, 300);
+    }
+    if (phase === 'resumed' && !stage.classList.contains('is-recording')) return done(cover());
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+})"""
+
+
+def test_a_resume_in_the_last_tick_still_ends_with_the_recording(visit_approved: Any) -> None:
+    """Review PR 2, round 2, AC-1: paused in the recording's last tick and resumed, the
+    timeline still reaches the end when the recording stops, not a glide later."""
+    page = visit_approved("/work/nutriapp/", width=1440).page
+    stage = page.locator('[data-replay="nutri"]')
+    stage.scroll_into_view_if_needed()
+    wave = stage.locator('[data-nu="wave"]')
+    step_to_the_recording(stage)
+    stage.get_by_role("button", name="Play replay").click()
+    cover = wave.evaluate(RESUME_AT_END)
+    assert cover is not None, "the recording never reached its last tick, or never stopped"
+    assert cover < 0.005, f"{cover:.3f} still covered when the recording stopped"
+
+
+# The hint of each panel, in the stage's order: transcript, AI draft, meal plan, agenda.
+HINT = ".nu-empty"
+
+
+def test_no_panel_opens_empty(visit_approved: Any) -> None:
+    """Recruiter review, 2026-12-04: the first moment showed four blank panels and "0 kcal".
+    Each panel with nothing revealed yet says so, the totals read "—" until the first food,
+    each hint leaves with its panel's first item, and the stage keeps its height."""
+    page = visit_approved("/work/nutriapp/", width=390, reduced=True).page
+    stage = page.locator('[data-replay="nutri"]')
+    stage.scroll_into_view_if_needed()
+    hints = stage.locator(HINT)
+    assert hints.count() == 4
+    for n in range(4):  # the final state: everything shown, no hint
+        expect(hints.nth(n)).to_be_hidden()
+    height = stage.bounding_box()["height"]
+    step = stage.get_by_role("button", name="Step forward one moment")
+    step.click()  # from the final state to the first moment
+    for n in range(4):
+        expect(hints.nth(n)).to_be_visible()
+    # No number before the first food: the build's no-total mark, the same in every total.
+    totals = [stage.locator(f'[data-nu="{key}"]').text_content() for key in ("energy", "fat")]
+    assert totals[0] == totals[1], totals
+    assert not re.search(r"\d", totals[0] or ""), totals
+    assert stage.bounding_box()["height"] == height
+    areas = stage.locator(".nu-area")
+    # Step on until the agenda's first appointment: at every moment, each hint shows exactly
+    # while its own panel shows nothing (review PR 2, TEST-2).
+    for count in range(1, 30):
+        step.click()
+        page.wait_for_timeout(50)  # the reduced-motion reset's 0.01 ms transition: one frame
+        assert stage.bounding_box()["height"] == height
+        shown = [areas.nth(n).locator("[data-nu-step]:not(.is-later)").count() for n in range(4)]
+        visible = [hints.nth(n).is_visible() for n in range(4)]
+        assert visible == [not items for items in shown], (count, shown, visible)
+        if shown[3]:
+            break
+    else:
+        pytest.fail("Step never reached the agenda's first appointment")
+
+
+def test_without_javascript_no_hint_shows(visit_approved: Any) -> None:
+    page = visit_approved("/work/nutriapp/", width=390, javascript=False).page
+    stage = page.locator('[data-replay="nutri"]')
+    hints = stage.locator(HINT)
+    assert hints.count() == 4
+    for n in range(4):
+        expect(hints.nth(n)).to_be_hidden()
 
 
 def test_the_timeline_stands_still_under_reduced_motion(visit_approved: Any) -> None:

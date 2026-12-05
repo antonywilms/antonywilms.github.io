@@ -195,6 +195,9 @@ approved title never lets the transcript, the dose flag or the agenda through on
   - No bars on the meal plan (plan T2, Antony 2026-11-26): a bar needs a target, and no fact
     says nutriapp sets one. The totals are numbers, summed from the foods by the server.
   - The approval is a word in a pill, not a button: the stage holds no control that does nothing.
+- While the replay has revealed nothing in a panel yet, the panel says so in a muted hint, so
+  the stage never looks unloaded: "Nothing transcribed yet", "No draft yet", "No foods yet",
+  "No appointments yet" [ui]. Until the first food, the plan totals read "—", not zero.
 - Without JavaScript and under reduced motion: the final state (everything shown, the draft
   approved, the recording stopped) renders on the server.
 - Text alternative for screen readers (visually hidden): "Replay of a consultation with an

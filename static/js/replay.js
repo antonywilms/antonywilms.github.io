@@ -30,6 +30,16 @@
     if (node && node.textContent !== String(text)) node.textContent = String(text);
   };
 
+  // A jump (a restart, a step, a new question's full ring) is drawn at once: transitions are
+  // off for this one style change (is-jumping, in layout.css), and reading the layout applies
+  // it before they come back, so nothing glides backwards.
+  const atOnce = (root, draw) => {
+    root.classList.add("is-jumping");
+    draw();
+    void root.offsetWidth;
+    root.classList.remove("is-jumping");
+  };
+
   const OUTCOMES = ["outcome-correct", "outcome-incorrect", "outcome-pending", "outcome-none"];
   const outcome = (node, value) => {
     if (!node || !value) return;
@@ -140,12 +150,22 @@
       return Math.max(0, snap.timerEnd - clock);
     };
 
-    const renderClock = (snap, clock) => {
+    // The ring is drawn with pathLength 100: the offset is the share of time gone. It glides
+    // from tick to tick (layout.css) towards where the clock will be at the next tick (`lead`
+    // seconds ahead), so it arrives with the clock; a new question fills it again at once.
+    let ringOffset = null;
+    const renderClock = (snap, clock, lead = 0) => {
       const now = left(snap, clock);
       const text = labels.seconds.replace("{n}", String(Math.ceil(now)));
       el.timers.forEach((node) => setText(node, text));
-      // The ring is drawn with pathLength 100: the offset is the share of time gone.
-      if (el.ring) el.ring.style.strokeDashoffset = String(100 - (100 * now) / snap.seconds);
+      if (!el.ring) return;
+      const offset = 100 - (100 * left(snap, clock + lead)) / snap.seconds;
+      const draw = () => {
+        el.ring.style.strokeDashoffset = String(offset);
+      };
+      if (ringOffset !== null && offset < ringOffset) atOnce(root, draw);
+      else draw();
+      ringOffset = offset;
     };
 
     const render = (snap, animate) => {
@@ -169,7 +189,18 @@
       setText(el.points, snap.player.points);
     };
 
-    return { render, clock: renderClock };
+    // A pause stops the ring where it is drawn now, mid-glide included.
+    const freeze = () => {
+      if (!el.ring) return;
+      const offset = parseFloat(getComputedStyle(el.ring).strokeDashoffset);
+      if (Number.isNaN(offset)) return;
+      atOnce(root, () => {
+        el.ring.style.strokeDashoffset = String(offset);
+      });
+      ringOffset = offset;
+    };
+
+    return { render, clock: renderClock, freeze };
   };
 
   // The second replay (item 6b) reveals one element per moment, with a running clock, a status
@@ -206,6 +237,8 @@
       steps.forEach(([node, step]) => node.classList.toggle("is-later", step > snap.step));
       lines.forEach(([node, n]) => node.classList.toggle("is-cited", snap.cited.includes(n)));
       root.classList.toggle("is-recording", snap.recording);
+      // The moment right after the recording: the playhead goes on gliding to the end.
+      root.classList.toggle("is-finishing", Boolean(data.snapshots[snap.step - 1]?.recording));
       el.status?.classList.toggle("is-approved", snap.approved);
       setText(el.status, snap.approved ? labels.approved : labels.approve);
       setText(el.energy, snap.totals.energy);
@@ -217,22 +250,35 @@
     // The share of the recording's moment already recorded, from the replay's own clock alone,
     // so a pause holds the timeline where the clock stands, a resume goes on from there, and
     // Step (the clock at the moment's start) shows it just begun. A stopped recording is whole.
+    // The share eases in and out over the same span: slow, faster, slow again at the end.
     const recorded = (snap, clock) => {
       if (!snap.recording) return 1;
       const next = data.snapshots[snap.step + 1];
       const span = next ? next.t - snap.t : 1;
-      return Math.min(1, Math.max(0, (clock - snap.t) / span));
+      const share = Math.min(1, Math.max(0, (clock - snap.t) / span));
+      return (1 - Math.cos(Math.PI * share)) / 2;
     };
 
-    // The clock runs while the state says so, and stands still while paused.
-    const renderClock = (snap, clock) => {
+    // The clock runs while the state says so, and stands still while paused. The timeline
+    // glides towards where the clock will be at the next tick (`lead` seconds ahead), so it
+    // reaches the end as the recording stops.
+    const renderClock = (snap, clock, lead = 0) => {
       const seconds = snap.recording ? snap.rec + Math.max(0, clock - snap.t) : snap.rec;
       const label = snap.recording ? labels.rec : labels.recorded;
       setText(el.rec, label.replace("{time}", mmss(seconds)));
-      el.wave?.style.setProperty("--nu-recorded", String(recorded(snap, clock)));
+      el.wave?.style.setProperty("--nu-recorded", String(recorded(snap, clock + lead)));
     };
 
-    return { render, clock: renderClock };
+    // A pause stops the timeline where it is drawn now, mid-glide included.
+    const freeze = () => {
+      const wave = el.wave;
+      if (!wave?.clientWidth) return;
+      const cover = parseFloat(getComputedStyle(wave, "::after").width) / wave.clientWidth;
+      if (Number.isNaN(cover)) return;
+      atOnce(root, () => wave.style.setProperty("--nu-recorded", String(1 - cover)));
+    };
+
+    return { render, clock: renderClock, freeze };
   };
 
   const RENDERERS = { quiz: quizRenderer, nutri: nutriRenderer };
@@ -315,7 +361,7 @@
         screens.render(snaps[index], true);
         announce(snaps[index].announce);
       }
-      screens.clock?.(snaps[index], clock);
+      screens.clock?.(snaps[index], clock, TICK_MS / 1000);
       if (index === lastIndex) pause();
     };
 
@@ -327,7 +373,7 @@
       if (index === lastIndex) {
         index = 0;
         clock = snaps[0].t;
-        show(false);
+        atOnce(root, () => show(false));
         // A reader's restart replaces the last run's "finished", as a step past the end does;
         // the first play is not a restart, so it says nothing.
         if (first) {
@@ -336,16 +382,20 @@
       }
       playing = true;
       lastTick = performance.now();
+      // The first glide starts now, from where the pause left it, not one tick later.
+      screens.clock?.(snaps[index], clock, TICK_MS / 1000);
       window.clearInterval(intervalId);
       intervalId = window.setInterval(tick, TICK_MS);
       setToggle();
     }
 
-    // The clock stops where it is: only the timer and the ring are redrawn.
+    // The clock stops where it is: its text is redrawn, and the ring and the timeline stop
+    // where they are drawn, so nothing goes on gliding after the pause.
     function pause() {
       playing = false;
       window.clearInterval(intervalId);
-      screens.clock?.(snaps[index], clock);
+      screens.clock?.(snaps[index], clock, TICK_MS / 1000);
+      screens.freeze?.();
       setToggle();
     }
 
@@ -371,7 +421,7 @@
       const wrapped = index === lastIndex;
       index = wrapped ? 0 : index + 1;
       clock = snaps[index].t;
-      show(true);
+      atOnce(root, () => show(true));
       const snap = snaps[index];
       const said = index === lastIndex && snap.announce ? snap.announce : snap.say;
       announce(wrapped ? `${labels.restarted} ${said}` : said);

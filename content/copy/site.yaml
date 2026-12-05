@@ -102,6 +102,14 @@ interface:
     online: Online
     # Visible on the stage, with or without script: the patient and every number are invented.
     note: Invented patient and data
+    # While the replay has revealed nothing in a panel yet, a hint says so, so the stage never
+    # looks unloaded (recruiter review, 2026-12-04). Hidden in the final state.
+    empty_transcript: Nothing transcribed yet
+    empty_draft: No draft yet
+    empty_foods: No foods yet
+    empty_agenda: No appointments yet
+    # A plan total before the first food: no number yet, rather than a zero.
+    no_total: "—"
     say_recording: Recording started.
     say_line: "{speaker}: {text}"
     say_stopped: Recording stopped. The nutritionist asks for the transcript.
