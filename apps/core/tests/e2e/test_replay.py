@@ -12,8 +12,8 @@ from playwright.sync_api import Page, expect
 
 pytestmark = pytest.mark.e2e
 
-# Every replay stage the published build draws. nutriapp's stays out while D7 is open; the
-# layout tests check that it is absent.
+# Every replay stage the published build draws. nutriapp's stays out until its partner approves
+# it; the layout tests check that it is absent.
 STAGES = [("/", "quiz"), ("/work/quizlive/", "quiz")]
 PLAYING = re.compile(r"(^|\s)is-playing(\s|$)")
 
@@ -120,10 +120,10 @@ def test_the_countdown_ring_turns_smoothly(visit: Any) -> None:
     offsets = ring.evaluate(RING_FRAMES, 1000)
     assert offsets == sorted(offsets), "the ring went back within a question"
     # In steps, the ring stands still on most frames between two ticks; gliding, it moves on
-    # almost every frame, whatever the frame rate (review PR 2, round 2, TEST-3).
+    # almost every frame, whatever the frame rate.
     still = sum(a == b for a, b in itertools.pairwise(offsets))
     assert still <= 0.3 * (len(offsets) - 1), f"still on {still} of {len(offsets) - 1} frames"
-    # A pause stops the ring where it is drawn, even mid-glide (review PR 2, AC-3).
+    # A pause stops the ring where it is drawn, even mid-glide.
     stage.get_by_role("button", name="Pause replay").click()
     held = ring.evaluate("r => parseFloat(getComputedStyle(r).strokeDashoffset)")
     page.wait_for_timeout(400)
@@ -154,7 +154,7 @@ RING_RESUME_AT_END = r"""(ring) => new Promise((done) => {
 
 
 def test_a_resume_in_the_last_tick_empties_the_ring_with_the_timer(visit: Any) -> None:
-    """Review PR 2, round 2, AC-3: paused in the countdown's last tick and resumed, the ring is
+    """Paused in the countdown's last tick and resumed, the ring is
     empty when the timer reads zero, not a glide later."""
     page = visit("/", width=1440).page
     stage = page.locator('[data-replay="quiz"]')

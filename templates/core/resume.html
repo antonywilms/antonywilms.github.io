@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{% comment %} Résumé (docs/copy/resume.md, V.7 item 7b). Every statement is a fact rendered word for
+{% comment %} Résumé (docs/copy/resume.md). Every statement is a fact rendered word for
    word through apps.core.page_copy (content/copy/resume.yaml); services.resume_context drops a
    line whose facts may not be shown and a section left with none. No script. The same page
-   prints as the résumé (@media print in layout.css) and is the PDF (views.resume_pdf, item 7b2):
+   prints as the résumé (@media print in layout.css) and is the PDF (views.resume_pdf):
    is_pdf hides the download button and adds the line that says where the PDF comes from.
    {% endcomment %}
 {% block title %}{% if c.title %}{{ c.title.plain }}{% else %}{{ block.super }}{% endif %}{% endblock %}

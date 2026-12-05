@@ -58,7 +58,7 @@ def test_copy_entries_appear_in_home_md() -> None:
 
 
 def test_a_one_digit_count_is_the_number_of_facts_it_cites() -> None:
-    """Review round 2: the layer checks numbers of two or more digits; a count has one."""
+    """The layer checks numbers of two or more digits; a count has one."""
     copy = load_copy(COPY_DIR, load_factbook(ROOT / "content" / "facts.yaml"))
     counts = {
         f"{group}.{key}": entry
@@ -114,15 +114,15 @@ def test_replay_content_appears_in_home_md() -> None:
         ("{text: Hi., facts: [approved-fact], links: {Hi: fact:draft-fact}}", "does not cite"),
         ("{text: Hi., facts: [ui], links: {Hi: mailto:x}}", "fact:<id> or page:<name>"),
         ("42", "expected a mapping"),
-        # Review round 1, F-2: a number is a claim; it must be a whole number of a cited fact.
+        # A number is a claim; it must be a whole number of a cited fact.
         ("{text: Since 2019., facts: [approved-fact]}", "the number 2019"),
         ("{text: Wait 30 s., facts: [ui]}", "the number 30"),
         ("{text: 'Up to 16 hours.', facts: [profile.availability]}", "the number 16"),
-        # Review round 1, F-3: a placeholder names a fact, so the sentence must cite it.
+        # A placeholder names a fact, so the sentence must cite it.
         ("{text: 'up to {weekly_hours} h', facts: [ui]}", "cite profile.availability"),
         ("{text: '({utc_offset})', facts: [profile.location]}", "cite profile.availability"),
         ("{text: '{location}', facts: [approved-fact]}", "cite profile.location"),
-        # Review round 2, F-6: a bare string is interface text, under the same rules.
+        # A bare string is interface text, under the same rules.
         ("'Based in {location}.'", "cite profile.location"),
         ("Since 2019.", "the number 2019"),
     ],
@@ -142,7 +142,7 @@ PROJECT_BOOK = parse_factbook(
 
 
 def test_a_project_backs_only_its_own_name_and_status() -> None:
-    """Review round 2, F-7: a number from a hidden fact of the project is not backed."""
+    """A number from a hidden fact of the project is not backed."""
     home = {"home": {"key": {"text": "Demo, since 2019.", "facts": ["projects.demo"]}}}
     with pytest.raises(CopyError, match="the number 2019"):
         parse_copy({"home.yaml": home}, PROJECT_BOOK)
@@ -180,7 +180,7 @@ def test_load_copy_reports_invalid_yaml(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize(("prefix", "count"), [("ql", 3), ("nu", 4)])
 def test_each_legend_item_cites_one_set_of_facts_in_both_halves(prefix: str, count: int) -> None:
-    """Review round 2, TEST-1: a legend item's bold lead and its tail cite the same claim facts,
+    """A legend item's bold lead and its tail cite the same claim facts,
     so the two halves show or drop together and the item never cites only the UI."""
     home = load_copy().group("home")
     numbers = {key.split("_")[2] for key in home if key.startswith(f"{prefix}_legend_")}
@@ -206,14 +206,14 @@ def real_replay() -> dict[str, Any]:
         (lambda r: r.update(leaderboards=r["leaderboards"][:2]), "one full leaderboard"),
         (lambda r: r.pop("pin"), "expected the keys"),
         (lambda r: r.update(log={"sent": "x"}), "replay.log"),
-        # Review round 1, F-5: an empty game passed the check, then the Home crashed.
+        # An empty game passed the check, then the Home crashed.
         (
             lambda r: r.update(
                 questions=[], choices=[], leaderboards=[], answers={p: [] for p in r["players"]}
             ),
             "at least one question",
         ),
-        # Review round 2, F-2: "700 pts" passed the check, then the Home crashed subtracting it.
+        # "700 pts" passed the check, then the Home crashed subtracting it.
         (lambda r: r["leaderboards"][0][2].__setitem__(1, "700 pts"), "whole numbers"),
         (lambda r: r["leaderboards"][1][0].__setitem__(1, "1.750"), "whole numbers"),
     ],
@@ -235,7 +235,7 @@ def test_an_inconsistent_replay_is_refused(change: Any, message: str) -> None:
 def test_the_replay_labels_it_formats_are_checked(
     label: str, value: str | None, message: str
 ) -> None:
-    """Review round 2, AC-2: a missing label passed the check, then the Home crashed."""
+    """A missing label passed the check, then the Home crashed."""
     site = yaml.safe_load((COPY_DIR / "site.yaml").read_text(encoding="utf-8"))
     if value is None:
         del site["interface"]["replay"][label]
@@ -294,7 +294,7 @@ DRAFT_LINK_BOOK = parse_factbook(
 
 
 def test_a_draft_facts_evidence_is_never_a_link() -> None:
-    """Review round 1, F-1: the preview shows the sentence, never the unapproved evidence."""
+    """The preview shows the sentence, never the unapproved evidence."""
     copy = parse_copy(
         {
             "home.yaml": yaml.safe_load(
@@ -312,7 +312,7 @@ def test_a_draft_facts_evidence_is_never_a_link() -> None:
     "url", ["https://", "https:///path", "https://exa mple.com/x", "https://user@/x"]
 )
 def test_evidence_without_a_host_is_never_a_link(url: str) -> None:
-    """Review round 1, F-1: an https prefix alone is not a destination."""
+    """An https prefix alone is not a destination."""
     book = parse_factbook(yaml.safe_load(FACTS.replace("https://evidence.example/approved", url)))
     copy = parse_copy(
         {

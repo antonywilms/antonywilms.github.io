@@ -442,7 +442,7 @@ def uploaded_paths(doc: dict[str, Any]) -> set[str]:
 
 
 def test_the_browser_report_holds_outputs_only() -> None:
-    """Review SEC-1: the upload names each output folder; never e2e-artifacts/ as a whole,
+    """The upload names each output folder; never e2e-artifacts/ as a whole,
     never the approved build's inputs."""
     assert uploaded_paths(load(WORKFLOWS / "ci.yml")) == UPLOADED
 

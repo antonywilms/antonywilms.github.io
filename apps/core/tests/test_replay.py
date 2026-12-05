@@ -1,4 +1,4 @@
-"""The QuizLive replay (V.7 item 6, part 1b's engine): one list of states, the last one rendered
+"""The QuizLive replay (the first replay engine): one list of states, the last one rendered
 without script, and the JSON block the replay script reads."""
 
 from __future__ import annotations
@@ -97,7 +97,7 @@ def test_replay_states_end_in_the_rendered_state(real: Any) -> None:
     final = engine.final_state(replay, labels)
     for key in ("label", "question", "count", "share", "caption", "rows", "player"):
         assert final[key] == last[key], key
-    # The template's options also carry each tile's versions (item 7a); the rest is the state.
+    # The template's options also carry each tile's versions; the rest is the state.
     shown = [{k: v for k, v in o.items() if not k.endswith("_layers")} for o in final["options"]]
     assert shown == last["options"]
     assert final["timer"] == f"0{NBSP}s"
@@ -119,7 +119,7 @@ def test_the_replay_data_is_a_json_block_not_a_script(client: Client) -> None:
     assert len(data["snapshots"]) == 29
     for key in ("pause", "play", "step", "step_name", "controls", "seconds", "glyph_correct"):
         assert data["labels"][key], key
-    # nutriapp's stage has its own JSON block (item 7d); no other script without a src.
+    # nutriapp's stage has its own JSON block; no other script without a src.
     others = re.findall(r'<script(?! id="(?:ql|nu)-replay-data")[^>]*>', page)
     assert others == ['<script src="/static/js/replay.js" defer>']
     # The block sits inside the stage the script drives, beside its live region.
@@ -144,7 +144,7 @@ def test_the_script_writes_no_words_of_its_own() -> None:
     assert ".innerHTML" not in code
 
 
-# --- the room each block keeps (item 7a) ----------------------------------------------------
+# --- the room each block keeps ----------------------------------------------------
 
 
 def test_every_version_a_block_shows_has_an_invisible_copy(real: Any) -> None:
@@ -208,7 +208,7 @@ def test_the_copies_are_hidden_from_readers_and_from_the_script(
 ) -> None:
     """A copy is hidden from screen readers (itself or by an ancestor) and holds no hook the
     script writes to, so only the live layer ever changes and is read. Checked in the preview,
-    where both replays are drawn (round 2, TEST-3: nutriapp's clock, pill and totals too)."""
+    where both replays are drawn (nutriapp's clock, pill and totals too)."""
     settings.FACTS_SHOW_DRAFTS = True
     page = client.get("/").content.decode()
     assert 'data-replay="quiz"' in page
@@ -222,7 +222,7 @@ def test_the_copies_are_hidden_from_readers_and_from_the_script(
 
 
 def test_the_replay_no_longer_measures_states_to_reserve_room() -> None:
-    """Item 7a: the room is CSS's (the copies); measuring every state at start, on font load
+    """The room is CSS's (the copies); measuring every state at start, on font load
     and on resize cost 0.8 s of blocking time (TBT). The leaderboard still reads two row
     offsets, on purpose, only to animate a change of rank."""
     script = (ROOT / "static" / "js" / "replay.js").read_text(encoding="utf-8")

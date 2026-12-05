@@ -119,7 +119,7 @@ def test_every_colour_token_is_hex() -> None:
 
 
 def test_there_is_no_dark_theme() -> None:
-    """Plan decision D4 is suspended (ADR-0010): one light theme."""
+    """One light theme (ADR-0010): the dark theme is suspended."""
     css = INPUT_CSS.read_text(encoding="utf-8")
     assert "prefers-color-scheme" not in css
     assert re.search(r"color-scheme:\s*light;", css)
@@ -238,7 +238,7 @@ def test_the_text_face_reaches_weight_700() -> None:
 
 
 def test_the_preloaded_face_never_swaps_late() -> None:
-    """Item 7a: a late swap rewrapped the hero heading at 320 px (CLS 0.066). The roman face is
+    """A late swap rewrapped the hero heading at 320 px (CLS 0.066). The roman face is
     preloaded and `optional`, so it is used only if it arrives before the first paint."""
     css = INPUT_CSS.read_text(encoding="utf-8")
     roman = re.search(r"@font-face \{[^}]*aw-sans-roman\.woff2[^}]*\}", css)

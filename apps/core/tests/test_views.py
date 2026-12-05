@@ -59,7 +59,7 @@ def test_home_renders_every_section_in_order(client: Client) -> None:
         "Tell me what you are building.",
     ):
         assert words in text_of(page)
-    # ADR-0010's page map (item 6): the V.6 proof panel, Work rows and How I work are gone.
+    # ADR-0010's page map: the old proof panel, Work rows and How I work are gone.
     for gone in ('id="panel-heading"', 'id="how-i-work"', "Simulated replay", "How I work"):
         assert gone not in page, gone
 
@@ -68,10 +68,10 @@ def test_home_availability_line_has_no_clock_window(client: Client) -> None:
     raw = home(client)
     page = text_of(raw)
     assert "Available for contract work" in page
-    assert "up to 25 h/week" in raw.replace(NBSP, " ")  # weekly hours and offset only (D11)
+    assert "up to 25 h/week" in raw.replace(NBSP, " ")  # weekly hours and offset only
     assert '<span class="nobr">UTC-3</span>' in raw
     assert "Curitiba, Brazil" in page
-    # The clock hours live on Contact only (plan decision D11); no US conversion anywhere.
+    # The clock hours live on Contact only; no US conversion anywhere.
     before_contact = text_of(raw[: raw.index('id="contact"')])
     for absent in ("18:00", "07:00"):
         assert absent not in before_contact
@@ -93,7 +93,7 @@ def test_undecided_links_are_not_anchors(client: Client) -> None:
     assert 'href="#"' not in page
     for words in ("Email me",):
         # Plain text, not a disabled link: a screen reader hears the words and "not available
-        # yet", never a list of dead links (accessibility review, round 1).
+        # yet", never a list of dead links (accessibility review).
         unset = re.compile(
             r'<span class="[^"]*is-unset">'
             + re.escape(words)
@@ -102,22 +102,22 @@ def test_undecided_links_are_not_anchors(client: Client) -> None:
         assert unset.search(page), words
         assert f">{words}</a>" not in page
     assert '<a href="/#work" class="site-nav-link">Work</a>' in page
-    # The QuizLive case study exists (item 7c): its link is a real one.
+    # The QuizLive case study exists: its link is a real one.
     assert '<a href="/work/quizlive/" class="link link-tap">Read the case study</a>' in page
     assert '<a href="/#work" class="btn btn-outline-on-navy">See the work</a>' in page
-    # The résumé PDF exists (item 7b2): a real link that works without JavaScript.
+    # The résumé PDF exists: a real link that works without JavaScript.
     assert '<a href="/resume.pdf" class="btn btn-outline-on-navy">Résumé PDF</a>' in page
 
 
 def test_the_skip_link_target_takes_focus(client: Client) -> None:
     assert '<main id="main" class="page" tabindex="-1">' in home(client)
-    # Review round 2, F-8: the target keeps the global focus ring.
+    # The target keeps the global focus ring.
     css = (Path(__file__).resolve().parents[3] / "assets" / "css" / "layout.css").read_text("utf-8")
     assert ".page:focus" not in css
 
 
 def test_the_panel_waits_for_its_heading(client: Client, settings: Any) -> None:
-    """Review round 1, F-4: no panel labelled by a heading that is not on the page."""
+    """No panel labelled by a heading that is not on the page."""
     from apps.core import services
     from apps.core.facts import load_factbook
     from apps.core.page_copy import load_copy
@@ -137,7 +137,7 @@ def test_the_panel_waits_for_its_heading(client: Client, settings: Any) -> None:
 
 
 def test_a_draft_facts_evidence_is_not_a_destination(settings: Any) -> None:
-    """Review round 1, F-1: the preview never links a fact's unapproved evidence."""
+    """The preview never links a fact's unapproved evidence."""
     import yaml
 
     from apps.core import services
@@ -160,8 +160,8 @@ def test_certificate_names_link_to_their_evidence(client: Client) -> None:
     assert re.search(
         r'<a href="https://cs50\.harvard\.edu/certificates/[^"]+" class="link">CS50x</a>', page
     )
-    # The certificates sit in the Experience software card (V.7 item 4). "QuizLive" there links
-    # to its case study since item 7c.
+    # The certificates sit in the Experience software card. "QuizLive" there links
+    # to its case study.
     card = page[page.index('class="card exp-card exp-card-wide"') :]
     certificate = r'<a href="https://cs50\.harvard\.edu/certificates/[^"]+" class="link">'
     for name in ("CS50x", "CS50P", "CS50W"):
@@ -266,7 +266,7 @@ def test_the_heading_follows_the_panels_in_preview_and_in_production(
 ) -> None:
     """In preview every nutriapp fact may show, so both panels and the two-product heading are
     drawn, nutriapp's first; in production its facts are drafts, so QuizLive stands alone under
-    the one-product heading (AC-12)."""
+    the one-product heading."""
     settings.FACTS_SHOW_DRAFTS = True
     preview = home(client)
     words = text_of(preview)
@@ -293,7 +293,7 @@ def test_the_heading_names_two_products_only_beside_two_panels() -> None:
 
 
 def test_a_hidden_legend_item_loses_its_marker_and_the_rest_renumber() -> None:
-    """Review round 2, TEST-1: the legend numbers what shows, and each stage marker shows its
+    """The legend numbers what shows, and each stage marker shows its
     item's number or is not drawn, so a marker never points at an item that is gone."""
     from apps.core import services
 
@@ -398,7 +398,7 @@ def test_the_footer_shows_the_build_date_only_in_a_build(
     assert "Last deploy" not in home(client)
     settings.DEPLOY_DATE = dt.date(2027, 1, 2)
     settings.STATIC_BUILD = False
-    assert "Last deploy" not in home(client)  # review round 2, AC-5: a date alone is not a build
+    assert "Last deploy" not in home(client)  # a date alone is not a build
     settings.STATIC_BUILD = True
     page = home(client)
     assert "Last deploy" in page
@@ -453,7 +453,7 @@ def test_healthz_reports_database_failure(client: Client) -> None:
     assert response.json() == {"status": "error"}
 
 
-# --- direction C header and hero (V.7 item 3) ----------------------------------------------
+# --- direction C header and hero ----------------------------------------------
 
 
 def test_header_links_only_to_sections_on_the_page(client: Client) -> None:
@@ -466,11 +466,11 @@ def test_header_links_only_to_sections_on_the_page(client: Client) -> None:
     assert anchors == [name for name, _ in services.HEADER_NAV if name in services.HOME_SECTIONS]
     for name in services.HOME_SECTIONS:
         assert f'id="{name}"' in page
-    assert "#experience" in header  # item 4
-    assert "#skills" in header  # item 5
+    assert "#experience" in header
+    assert "#skills" in header
     for gone in ("About", "Contact"):  # ADR-0010 page map
         assert f">{gone}<" not in header
-    # Revised 2026-11-30 (ADR-0010, item 7b): one page link, after the anchors.
+    # Revised 2026-11-30 (ADR-0010): one page link, after the anchors.
     assert re.findall(r'class="site-nav-link"[^>]*>([^<]+)<', header)[-1] == "Résumé"
     assert 'href="/resume/" class="site-nav-link">Résumé<' in header
 
@@ -514,7 +514,7 @@ def test_pause_toggle_needs_no_script(client: Client) -> None:
     # Drawn as a toggle button; its words, the accessible name, never change.
     assert "<span>Pause animation</span></label>" in page
     assert toggle in page
-    # The only script on Home is the replays' (item 6); the hero's toggle never needed one.
+    # The only script on Home is the replays'; the hero's toggle never needed one.
     scripts = re.findall(r"<script[^>]*src=[^>]*>", page)
     assert scripts == ['<script src="/static/js/replay.js" defer>']
     css = (Path(__file__).resolve().parents[3] / "assets" / "css" / "layout.css").read_text("utf-8")
@@ -552,7 +552,7 @@ def test_no_loop_runs_without_its_pause_control(client: Client) -> None:
 
 
 def test_reduced_motion_never_declares_the_grid_or_the_dot() -> None:
-    """Review round 2: `&:has(...)` outranked the reduced-motion `animation-name: none`."""
+    """`&:has(...)` outranked the reduced-motion `animation-name: none`."""
     from apps.core.tests.test_tokens import css_block
 
     css = (Path(__file__).resolve().parents[3] / "assets" / "css" / "layout.css").read_text("utf-8")
@@ -575,7 +575,7 @@ def test_the_sheet_waits_for_its_pause_control() -> None:
 
 
 def test_the_title_block_sits_under_the_paper(client: Client) -> None:
-    """Review rounds 1 and 2: on the paper, the block covered the code, then a dimension tick."""
+    """On the paper, the block covered the code, then a dimension tick."""
     from apps.core.tests.test_tokens import css_block
 
     page = client.get("/").content.decode()
@@ -591,7 +591,7 @@ def test_the_title_block_sits_under_the_paper(client: Client) -> None:
 
 
 def test_the_card_waits_for_the_code_to_leave() -> None:
-    """Review: at 9.5 s the card faded in over the code panel, both half visible."""
+    """At 9.5 s the card faded in over the code panel, both half visible."""
     from apps.core.tests.test_tokens import css_block
 
     css = (Path(__file__).resolve().parents[3] / "assets" / "css" / "layout.css").read_text("utf-8")
@@ -631,7 +631,7 @@ def test_contact_links_the_github_profile(client: Client) -> None:
 def test_the_tests_tile_shows_only_with_nutriapps_panel(
     client: Client, settings: Any, tmp_path: Path, withdrawn: str
 ) -> None:
-    """Review PR 1, AC-5: the hero's tests tile names nutriapp, so it goes when the panel goes:
+    """The hero's tests tile names nutriapp, so it goes when the panel goes:
     the case study not ready, or the whole Work section withdrawn (its heading's fact a draft),
     while nutriapp-tests itself stays approved."""
     import yaml

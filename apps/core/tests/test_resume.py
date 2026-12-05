@@ -1,4 +1,4 @@
-"""The résumé page (V.7 item 7b; docs/copy/resume.md).
+"""The résumé page (docs/copy/resume.md).
 
 
 
@@ -216,7 +216,7 @@ def test_contacts_exist_only_with_their_destination(client: Client, settings: An
 
 
 def test_the_case_study_is_linked_once_its_page_exists(client: Client, settings: Any) -> None:
-    """Item 7c: QuizLive's entry links to its case study."""
+    """QuizLive's entry links to its case study."""
     settings.FACTS_SHOW_DRAFTS = False
 
     assert '<a href="/work/quizlive/" class="link">Case study</a>' in article(resume(client))
@@ -234,7 +234,7 @@ def test_a_link_to_a_page_that_does_not_exist_yet_is_left_out(
 
 
 def test_the_page_offers_the_pdf(client: Client, settings: Any) -> None:
-    """Item 7b2: a real link, no JavaScript needed."""
+    """A real link, no JavaScript needed."""
     settings.FACTS_SHOW_DRAFTS = False
     page = article(resume(client))
     assert (
@@ -262,7 +262,7 @@ def test_each_certificate_links_to_its_own_evidence(client: Client, settings: An
         assert f'<a href="{url}" class="link">{course} certificate</a>' in page, fact_id
 
 
-# --- the two entries that cite drafts (Codex review, AC-2) ------------------------------------
+# --- the two entries that cite drafts (Codex review) ------------------------------------
 
 
 NUTRI_FACTS = (
@@ -320,7 +320,7 @@ def test_production_shows_neither_draft_entry(client: Client, settings: Any) -> 
 def test_one_approved_nutriapp_fact_does_not_let_the_entry_through(
     client: Client, settings: Any, tmp_path: Path
 ) -> None:
-    """nutriapp's entry waits for its case study (item 7d): what it is, the problem and the role
+    """nutriapp's entry waits for its case study: what it is, the problem and the role
     approved, or no entry."""
 
     approved = {f.replace("-", "_"): {"status": "approved"} for f in NUTRI_FACTS[:3]}
@@ -369,7 +369,7 @@ def test_the_page_holds_no_script_and_no_inline_style(client: Client, settings: 
 def test_a_draft_profile_leaves_a_heading_but_no_name(
     client: Client, settings: Any, tmp_path: Path
 ) -> None:
-    """Codex review, item 7b: the page's h1 is never empty."""
+    """The page's h1 is never empty."""
 
     raw = yaml.safe_load(FACTS_FILE.read_text(encoding="utf-8"))
 

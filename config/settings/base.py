@@ -119,15 +119,15 @@ FACTS_SHOW_DRAFTS = False
 COPY_DIR = BASE_DIR / "content" / "copy"
 
 # Destinations that are not facts. None means undecided: the page draws a dashed placeholder
-# instead of a link (never "#"). Email and booking: plan decision D6; GitHub and the source
-# code: D8, once the repositories are public.
+# instead of a link (never "#"). GitHub and the source code are set once the
+# repositories are public.
 SITE_LINKS: dict[str, str | None] = {
     # The address Antony created for the portfolio (2026-12-02).
     "email": "antonywilms.dev@gmail.com",
     "booking": None,
     "github": "https://github.com/antonywilms",
     "repo": None,
-    # QuizLive's repository, set once it is public (item 7c).
+    # QuizLive's repository, set once it is public.
     "quizlive_repo": "https://github.com/antonywilms/quizlive",
 }
 
@@ -140,7 +140,7 @@ STATIC_BUILD = False
 STATIC_BUILD_DIR = BASE_DIR / "build"
 # Where the static site is published (ADR-0008); links to it are internal links.
 SITE_ORIGIN = "https://antonywilms.github.io"
-# The résumé PDF route (/resume.pdf, item 7b2) renders with WeasyPrint, a development
+# The résumé PDF route (/resume.pdf) renders with WeasyPrint, a development
 # dependency: it exists in the static build, the local preview and the tests, never in
 # production, where it would advertise a download that a server without WeasyPrint cannot make.
 RESUME_PDF = False

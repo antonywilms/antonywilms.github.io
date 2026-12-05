@@ -4,7 +4,7 @@ The site is rendered ahead of time with Django's test client and written to a di
 that GitHub Pages serves as is. The build is also the quality gate of the published site:
 it fails on a route that does not answer 200, an internal link or resource missing from the
 output, a page over the weight budget, a URL pattern nobody classified, and any trace of the
-test host name in a generated file. The résumé PDF (item 7b2) is a published file, not a page:
+test host name in a generated file. The résumé PDF is a published file, not a page:
 it is checked on its own (``check_pdf``), as a reader would open it.
 """
 
@@ -39,13 +39,13 @@ PUBLISHED_ROUTE_NAMES: tuple[str, ...] = (
     "resume_pdf",
 )
 # Published routes whose page may not exist yet, by URL name, with the case study each one is
-# (services.case_study_ready, item 7d). They are classified like every published route (so a
+# (services.case_study_ready). They are classified like every published route (so a
 # missing pattern still fails), but rendered only once ready; until then they are left out of
 # the build, and nothing links to them. A ready page that does not answer 200 still fails.
 CONDITIONAL_ROUTES: dict[str, str] = {"work_nutriapp": "nutriapp"}
 # Static folders whose files are published only where a built page uses them: a file of a
-# conditional page (nutriapp's screens, item 7d-3) leaves the build with the facts that let the
-# page draw it, and collectstatic's unhashed originals never ship (review 7d-3 F-2).
+# conditional page (nutriapp's screens) leaves the build with the facts that let the
+# page draw it, and collectstatic's unhashed originals never ship.
 CONDITIONAL_STATIC: tuple[str, ...] = ("img/nutriapp",)
 # Published routes that are PDF files, not HTML pages: no page checks, ``check_pdf`` instead.
 PDF_ROUTE_NAMES: frozenset[str] = frozenset({"resume_pdf"})
@@ -58,7 +58,7 @@ EXCLUDED_NAMESPACES: frozenset[str] = frozenset({"admin"})
 PAGE_BUDGET_BYTES = 200 * 1024
 # A lazy image is not part of the page weight but is limited on its own, on disk.
 LAZY_IMAGE_LIMIT_BYTES = 150 * 1024
-# The résumé PDF (item 7b2): its size on disk, its pages, and the fonts it may embed (the
+# The résumé PDF: its size on disk, its pages, and the fonts it may embed (the
 # site's own families, "AW Sans" and "AW Mono"; a system font means a fallback crept in).
 PDF_BUDGET_BYTES = 300 * 1024
 PDF_MAX_PAGES = 4
@@ -686,7 +686,7 @@ def check_pdf(
     max_pages: int = PDF_MAX_PAGES,
     font_prefix: str | None = PDF_FONT_PREFIX,
 ) -> tuple[DocumentReport | None, list[str]]:
-    """Open the written PDF as a reader would and check it (item 7b2).
+    """Open the written PDF as a reader would and check it.
 
     A4 pages, at most ``max_pages``; under ``budget`` bytes; a title and a language; text a
     reader can select; every font embedded as a subset, and only fonts whose name starts with

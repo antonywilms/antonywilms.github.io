@@ -1,13 +1,13 @@
 /*
  * Page layout and the Home components: the combined direction of ADR-0006, rebuilt for the
- * site (V.7) from the prototype in docs/prototypes/visual-identity/combined/. Imported by
+ * site from the prototype in docs/prototypes/visual-identity/combined/. Imported by
  * input.css into the components layer. Every colour, size, radius and duration is a token
  * from input.css; lengths are multiples of --spacing. No colour, font, radius or shadow of
  * its own.
  *
  * Scoped to :where(.site), the class of the site's <body>: :where() adds no specificity, so
  * the cascade is the same as unscoped, but the prototypes, which load the same built CSS,
- * keep their own layout untouched (they are the record of round 1, ADR-0006).
+ * keep their own layout untouched (they are the record of the first design round, ADR-0006).
  */
 
 @layer components {
@@ -748,7 +748,7 @@
   /* ------------------------------------------------------------------ experience */
 
   /*
-   * Experience (V.7 item 4, ADR-0010): a kicker, the heading, the two-lane timeline in one white
+   * Experience (ADR-0010): a kicker, the heading, the two-lane timeline in one white
    * panel, then the cards. Mobile-first: one column of cards, lane names above their tracks and
    * only the Electrolux bar labelled; the labels come back from the desktop step.
    */
@@ -1042,7 +1042,7 @@
   /* ------------------------------------------------------------------ skills and contact */
 
   /*
-   * Skills (V.7 item 5, ADR-0010): the kicker and heading of Experience, then one card per area
+   * Skills (ADR-0010): the kicker and heading of Experience, then one card per area
    * with its chips. One column on a phone, two from 37.5rem, four from 72rem: narrower, a four-
    * column card is too slim for "English · full professional" on one line.
    */
@@ -1415,7 +1415,7 @@
   /*
    * A block that changes during a replay keeps the size of its largest version: the live layer
    * and an invisible copy of each version the server lists share one grid cell, so CSS sizes
-   * the block before any script runs, at any width and with any font (item 7a). The copies are
+   * the block before any script runs, at any width and with any font. The copies are
    * hidden and aria-hidden: never seen or read.
    */
   .layers {
@@ -1691,7 +1691,7 @@
   }
 
   /*
-   * The player's phone (D7, item 7c): a modern smartphone drawn in CSS. A thin, even bezel inside
+   * The player's phone: a modern smartphone drawn in CSS. A thin, even bezel inside
    * a metal edge, the screen's corners concentric with the body's, side buttons, a camera pill
    * in the status bar and a home indicator. At least a phone's proportions (about 1 : 2.05); a
    * longer state makes it taller, never clips it. Decoration only: no words, aria-hidden.
@@ -2441,7 +2441,7 @@
     }
   }
 
-  /* ------------------------------------------------------------- case study (item 7c) */
+  /* ------------------------------------------------------------- case study */
 
   /*
    * A case study is a document, as the résumé is: one column of reading width on a phone; from
@@ -2534,7 +2534,7 @@
     max-width: var(--container-measure);
   }
 
-  /* nutriapp's screens (item 7d-3): the first large, the rest in a grid from 40rem; each image
+  /* nutriapp's screens: the first large, the rest in a grid from 40rem; each image
      links to its full-size file. */
   .case-shots {
     max-width: none;
@@ -2772,7 +2772,7 @@
     }
   }
 
-  /* ------------------------------------------------------------------ résumé (item 7b) */
+  /* ------------------------------------------------------------------ résumé */
 
   /*
    * A document, not a landing page: one column of reading width on a phone; from 48rem each
@@ -2996,7 +2996,7 @@
     }
 
     /* Pages break between lines, never inside one, and a heading stays with what follows it.
-       A whole project kept together (item 7b) moved QuizLive to page 2 and left half of page 1
+       A whole project kept together moved QuizLive to page 2 and left half of page 1
        blank, in Chrome and in WeasyPrint alike. */
     .resume-entry > :not(.resume-lines),
     .resume-lines li,
@@ -3018,12 +3018,12 @@
     }
 
     /* Tailwind's border style is a registered custom property (@property), which WeasyPrint
-       does not read; without this the PDF's chips lose their outline (item 7b2). */
+       does not read; without this the PDF's chips lose their outline. */
     .resume .chip {
       border-style: solid;
     }
 
-    /* The PDF's last line (item 7b2): where it comes from and when it was made. */
+    /* The PDF's last line: where it comes from and when it was made. */
     .resume-generated {
       margin-top: calc(var(--spacing) * 8);
       color: var(--color-muted);
@@ -3033,14 +3033,14 @@
   }
   }
 
-  /* The printed page (item 7b): A4 with margins wide enough for any printer. */
+  /* The printed page: A4 with margins wide enough for any printer. */
   @page {
     size: A4;
     margin: 16mm 16mm 18mm;
   }
 }
 
-/* nutriapp's recording (item 6b): the REC dot. */
+/* nutriapp's recording: the REC dot. */
 @keyframes nu-blink {
   50% {
     opacity: 0.25;

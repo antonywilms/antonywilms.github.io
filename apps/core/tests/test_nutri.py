@@ -1,6 +1,6 @@
-"""The nutriapp panel and its replay (V.7 item 6b; plan T1, T2, X1).
+"""The nutriapp panel and its replay.
 
-Every nutriapp fact is a draft until the business partner agrees (D7). The panel is drawn only
+Every nutriapp fact is a draft until the business partner agrees. The panel is drawn only
 beside QuizLive's, and its replay only where every fact it names may be shown.
 """
 
@@ -20,7 +20,7 @@ from apps.core import replay as engine
 from apps.core.facts import load_factbook
 from apps.core.page_copy import CopyError, load_copy, parse_nutri_replay, typeset_plain
 
-# nutriapp shows from the real facts only with nutriapp-problem (apps/conftest.py, item 7d).
+# nutriapp shows from the real facts only with nutriapp-problem (apps/conftest.py).
 pytestmark = pytest.mark.usefixtures("nutriapp_problem_placeholder")
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -72,7 +72,7 @@ def real_nutri() -> tuple[dict[str, Any], dict[str, str]]:
 
 def test_the_replay_names_every_nutriapp_fact() -> None:
     """A new nutriapp fact must be weighed on purpose: the replay may show what it says. The
-    project's other facts are the case study's (item 7d), which the replay does not show."""
+    project's other facts are the case study's, which the replay does not show."""
     nutri, _ = real_nutri()
     project = next(p for p in load_factbook(FACTS_FILE).projects if p.slug == "nutriapp")
     assert set(nutri["facts"]) == NUTRI_FACTS
@@ -92,7 +92,7 @@ def test_production_draws_no_nutriapp_panel_data_or_names_while_a_required_fact_
 def test_an_approved_title_does_not_let_the_replay_through(
     client: Client, settings: Any, tmp_path: Path
 ) -> None:
-    """Plan T1: the title's fact approved, the others drafts."""
+    """The title's fact approved, the others drafts."""
     drafts = {f.replace("-", "_"): {"status": "draft"} for f in NUTRI_FACTS if f != "nutriapp-ai"}
     facts_with(tmp_path, settings, **drafts)
     settings.FACTS_SHOW_DRAFTS = False
@@ -105,7 +105,7 @@ def test_an_approved_title_does_not_let_the_replay_through(
 def test_a_private_replay_fact_hides_the_replay_even_in_preview(
     client: Client, settings: Any, tmp_path: Path
 ) -> None:
-    """A fact only the replay needs takes the stage and its JSON, not the panel (item 7d)."""
+    """A fact only the replay needs takes the stage and its JSON, not the panel."""
     facts_with(tmp_path, settings, nutriapp_agenda={"public": False})
     settings.FACTS_SHOW_DRAFTS = True
     page = home(client)
@@ -128,9 +128,9 @@ def test_a_private_required_fact_hides_the_panel_even_in_preview(
 def test_once_every_fact_is_approved_the_panel_shows_without_badges(
     client: Client, settings: Any, tmp_path: Path
 ) -> None:
-    """What the partner's agreement (D7) will look like: two panels, no draft badge on them."""
+    """What the partner's agreement will look like: two panels, no draft badge on them."""
     approved = {fact.replace("-", "_"): {"status": "approved"} for fact in NUTRI_FACTS}
-    # The case study's own required fact too (item 7d): nutriapp shows once its page may exist.
+    # The case study's own required fact too: nutriapp shows once its page may exist.
     facts_with(tmp_path, settings, nutriapp_problem={"status": "approved"}, **approved)
     settings.FACTS_SHOW_DRAFTS = False
     page = home(client)
@@ -248,7 +248,7 @@ def test_one_state_per_moment_and_a_clock_that_never_goes_back() -> None:
 def test_the_recording_stops_and_the_transcript_is_asked_for_before_any_line(
     client: Client, settings: Any
 ) -> None:
-    """Review 7d-1 TEST-1: what a reader sees in the first three moments. Recording, with no
+    """What a reader sees in the first three moments. Recording, with no
     request and no line; then stopped, with the request shown and the lines still hidden; then
     the first line. Fails on the old order (lines while recording) and without the label."""
     settings.FACTS_SHOW_DRAFTS = True
@@ -266,7 +266,7 @@ def test_the_recording_stops_and_the_transcript_is_asked_for_before_any_line(
 
 
 def test_the_last_step_names_the_last_appointment_then_the_end() -> None:
-    """Round 1, AC-11: Step onto the last moment says Sofia's appointment, then "finished"."""
+    """Step onto the last moment says Sofia's appointment, then "finished"."""
     nutri, labels = real_nutri()
     last = engine.nutri_states(nutri, labels, finished="Replay finished.")[-1]
     assert last["announce"].startswith(last["say"])
@@ -322,7 +322,7 @@ def test_an_inconsistent_consultation_is_refused(change: Any, message: str) -> N
 
 
 def test_the_engine_words_are_checked_without_the_quiz_replay(tmp_path: Path) -> None:
-    """Round 1, F-1: the nutriapp replay uses interface.replay's words (controls, finished...),
+    """The nutriapp replay uses interface.replay's words (controls, finished...),
     so they are checked even when the QuizLive replay is not in the copy."""
     site = yaml.safe_load((COPY_DIR / "site.yaml").read_text(encoding="utf-8"))
     del site["interface"]["replay"]["restarted"]
@@ -344,7 +344,7 @@ def test_a_missing_label_is_refused(tmp_path: Path) -> None:
 
 
 def test_the_clock_and_the_totals_keep_the_room_of_every_shape() -> None:
-    """Item 7a: each text the script writes has an invisible copy of its shape (the digits are
+    """Each text the script writes has an invisible copy of its shape (the digits are
     tabular, so "REC 12:41" takes the room of "REC 12:40")."""
     nutri, labels = real_nutri()
     states = engine.nutri_states(nutri, labels, finished="")

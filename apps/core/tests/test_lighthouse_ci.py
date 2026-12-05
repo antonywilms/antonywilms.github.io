@@ -69,7 +69,7 @@ def test_each_run_measures_the_pages_it_probed(wrapper: ModuleType, tmp_path: Pa
 def test_the_defaults_are_the_real_build_and_every_page(
     wrapper: ModuleType, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """Review AC-8: a case study the build holds is measured; one it does not hold is not."""
+    """A case study the build holds is measured; one it does not hold is not."""
     monkeypatch.setattr(wrapper, "BUILD", tmp_path)
     args = wrapper.parse([])
     assert args.root == tmp_path

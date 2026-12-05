@@ -1,4 +1,4 @@
-"""The QuizLive case study (V.7 item 7c; docs/copy/work-quizlive.md)."""
+"""The QuizLive case study (docs/copy/work-quizlive.md)."""
 
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ def test_the_page_accepts_only_safe_methods(client: Client) -> None:
 
 def test_no_page_without_a_visible_project(client: Client, production: Any, tmp_path: Path) -> None:
     """A draft QuizLive project means no page: a 404, so the build fails rather than publishing
-    an empty case study (item 7c, P3)."""
+    an empty case study."""
     use_content(production, tmp_path / "approved")
     assert client.get(URL).status_code == 200  # the same content, its fact approved
     use_content(
@@ -99,7 +99,7 @@ def with_fact_as_draft(settings: Any, tmp_path: Path, fact_id: str) -> None:
 def test_a_decisions_heading_goes_with_the_fact_it_sums_up(
     client: Client, production: Any, tmp_path: Path
 ) -> None:
-    """Review 7c: "WebSockets instead of polling" says what the rebuild did, so it cites the
+    """The heading "WebSockets instead of polling" says what the rebuild did, so it cites the
     rebuild; without that fact the decision is not drawn, though its first line's fact stays."""
     with_fact_as_draft(production, tmp_path, "quizlive-rebuild")
     html = page(client)
@@ -118,7 +118,7 @@ def test_the_preview_marks_a_draft_heading(client: Client, settings: Any, tmp_pa
 def test_the_replay_keeps_its_limits_without_the_projects_limits(
     client: Client, production: Any, tmp_path: Path
 ) -> None:
-    """Review 7c: "It is not a live demo." belongs to the replay, not to limits_1's fact."""
+    """The sentence "It is not a live demo." belongs to the replay, not to limits_1's fact."""
     with_fact_as_draft(production, tmp_path, "quizlive-how-built")
     html = page(client)
     assert "QuizLive is not deployed yet" not in html
@@ -156,7 +156,7 @@ def test_the_page_follows_the_page_rules(client: Client, production: Any) -> Non
 
 
 def test_the_replay_is_homes(client: Client, production: Any) -> None:
-    """The same stage, the same words, the same final state without JavaScript (AC-2, D6)."""
+    """The same stage, the same words, the same final state without JavaScript."""
     html = page(client)
     home = client.get("/").content.decode()
     stage = '<div class="stage stage-quiz" data-replay="quiz">'
@@ -223,7 +223,7 @@ def test_repository_links_follow_their_own_repository(
     client: Client, production: Any, repo: str | None, quizlive_repo: str | None
 ) -> None:
     """This site's repository gives "How this site is built" (its README); QuizLive's gives "View
-    the code". Each renders only when its own repository is public, and only to it (P5)."""
+    the code". Each renders only when its own repository is public, and only to it."""
     urls = {"r": "https://github.com/example/site", "q": "https://github.com/example/quiz"}
     production.SITE_LINKS = {
         **production.SITE_LINKS,
@@ -240,7 +240,7 @@ def test_repository_links_follow_their_own_repository(
 def test_the_description_carries_the_projects_own_status(
     client: Client, production: Any, tmp_path: Path
 ) -> None:
-    """Review 7c: the status in the meta description is the project's, as in the status line."""
+    """The status in the meta description is the project's, as in the status line."""
     meta = r'<meta name="description" content="[^"]*WebSockets\. {}\.">'
     html = page(client)
     assert re.search(meta.format("In development"), html)
@@ -259,7 +259,7 @@ def test_the_description_carries_the_projects_own_status(
 def test_how_it_was_built_stands_on_its_stack_and_link(
     client: Client, production: Any, tmp_path: Path
 ) -> None:
-    """Review 7c: with both of its sentences withdrawn, the section still shows the stack and the
+    """With both of its sentences withdrawn, the section still shows the stack and the
     README link, and neither sentence."""
     with_fact_as_draft(production, tmp_path, "quizlive-rebuild")
     facts = Path(production.FACTS_FILE).read_text(encoding="utf-8")
@@ -295,7 +295,7 @@ def test_the_bug_the_tests_found_goes_with_its_fact(
 def test_the_bug_alone_still_draws_how_it_was_built(
     client: Client, production: Any, tmp_path: Path
 ) -> None:
-    """Review: with the rebuild and how-built facts withdrawn and no stack label or README
+    """With the rebuild and how-built facts withdrawn and no stack label or README
     link, the bug the tests found is the section's only content, and the section is drawn."""
     copy_dir = tmp_path / "copy"
     shutil.copytree(ROOT / "content" / "copy", copy_dir)

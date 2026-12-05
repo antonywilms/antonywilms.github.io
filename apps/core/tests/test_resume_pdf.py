@@ -1,4 +1,4 @@
-"""The résumé PDF (V.7 item 7b2; ADR-0011).
+"""The résumé PDF (ADR-0011).
 
 The reader WeasyPrint uses (``apps.core.pdf``), the PDF the view makes, the route that exists only
 where WeasyPrint runs, and ``check_pdf``, which opens the written file the way a reader would.
@@ -104,7 +104,7 @@ def test_the_reader_resolves_the_sites_static_files(static_root: Path, url: str)
         "http://antonywilms.github.io/static/dist/site.css",  # another scheme, same host
         f"{ORIGIN}:8443/static/dist/site.css",  # another port
         f"{ORIGIN}:99999/static/dist/site.css",  # not a port at all
-        f"{ORIGIN}:0/static/dist/site.css",  # port 0 is a port, not the default (Codex round 2)
+        f"{ORIGIN}:0/static/dist/site.css",  # port 0 is a port, not the default
         "file:///etc/passwd",
         "data:text/css,body{}",
         f"{ORIGIN}/dist/site.css",  # not under STATIC_URL
@@ -181,7 +181,7 @@ def test_a_refused_or_missing_resource_stops_the_render(
 def test_a_local_file_stops_the_render_without_being_read(
     static_root: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """``file:`` is refused like any other URL (Codex review, item 7b2, AC-3)."""
+    """``file:`` is refused like any other URL (Codex review)."""
     secret = tmp_path / "secret.png"
     secret.write_bytes(b"not read")
     reads: list[Path] = []
@@ -244,7 +244,7 @@ def test_production_has_no_pdf_route_and_no_link_to_it(
     settings.FACTS_SHOW_DRAFTS = False
     home = client.get("/").content.decode()
     assert 'href="/resume.pdf"' not in home
-    assert "Résumé PDF" in home  # drawn as "not available yet", as before item 7b2
+    assert "Résumé PDF" in home  # drawn as "not available yet", as before the PDF existed
     assert 'href="/resume.pdf"' not in client.get("/resume/").content.decode()
 
 
@@ -310,7 +310,7 @@ def test_links_on_the_site_become_absolute_on_its_origin(client: Client, setting
 
 @needs_css
 def test_the_view_resolves_internal_links_on_the_site_origin(client: Client, settings: Any) -> None:
-    """Codex review round 2: the case study (item 7c) is an internal link; in the PDF it is
+    """The case study is an internal link; in the PDF it is
     the full address on SITE_ORIGIN, whatever that origin is. The real route, no stand-in."""
     settings.FACTS_SHOW_DRAFTS = False
     settings.SITE_ORIGIN = "https://portfolio.example"
@@ -377,7 +377,7 @@ def make_pdf(tmp_path: Path, body: str, head: str = "") -> Path:
 
 
 def test_a_link_inside_the_site_becomes_its_full_address(tmp_path: Path) -> None:
-    """Codex review, item 7b2 (AC-2): a path such as the case study's (item 7c) resolves on
+    """A path such as the case study's resolves on
     SITE_ORIGIN, the published site, never on the test client's host."""
     target = make_pdf(tmp_path, '<p><a href="/work/quizlive/">Case study</a></p>')
     assert links(PdfReader(target)) == [f"{ORIGIN}/work/quizlive/"]
@@ -394,7 +394,7 @@ def test_a_link_inside_the_site_becomes_its_full_address(tmp_path: Path) -> None
     ],
 )
 def test_a_bad_link_in_the_written_pdf_fails(tmp_path: Path, uri: str) -> None:
-    """Codex review round 2 (AC-2): every link annotation, decoded, as a reader follows it."""
+    """Every link annotation, decoded, as a reader follows it."""
     from pypdf import PdfWriter
     from pypdf.generic import NameObject, TextStringObject
 
@@ -471,7 +471,7 @@ def rewrite_fonts(target: Path, change: Any) -> None:
 
 
 def test_a_font_that_is_only_named_fails(tmp_path: Path) -> None:
-    """Codex review, item 7b2 (AC-2): the name alone would pass; a reader replaces the font."""
+    """The name alone would pass; a reader replaces the font."""
     from pypdf.generic import NameObject
 
     target = make_pdf(tmp_path, "<p>Hello</p>")

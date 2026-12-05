@@ -88,7 +88,7 @@ def env(settings: Any, tmp_path: Path) -> BuildEnv:
     write(src, "favicon.svg", '<svg xmlns="http://www.w3.org/2000/svg"/>')
     write(src, "img/antony-192.webp", os.urandom(2000))
     write(src, "js/replay.js", (ROOT / "static" / "js" / "replay.js").read_text(encoding="utf-8"))
-    # nutriapp's screens (item 7d-3): the real case study draws them once their facts are approved.
+    # nutriapp's screens: the real case study draws them once their facts are approved.
     for shot in (ROOT / "static" / "img" / "nutriapp").glob("*.webp"):
         write(src, f"img/nutriapp/{shot.name}", shot.read_bytes())
     templates = tmp_path / "templates"
@@ -159,7 +159,7 @@ def test_build_writes_pages_hashed_static_files_and_markers(env: BuildEnv) -> No
 
 
 def test_a_case_study_that_may_not_exist_is_left_out_not_failed(env: BuildEnv) -> None:
-    """Item 7d: without nutriapp's required facts the build passes, writes no page and says so."""
+    """Without nutriapp's required facts the build passes, writes no page and says so."""
     report = build(env)
     assert report.left_out == ("/work/nutriapp/",)
     assert "/work/nutriapp/" not in [p.url for p in report.pages]
@@ -199,7 +199,7 @@ def pdf_links(path: Path) -> list[str]:
 def test_a_ready_case_study_is_published_and_linked(
     env: BuildEnv, settings: Any, tmp_path: Path
 ) -> None:
-    """Review TEST-1: the page, Home's link, the résumé's link and the PDF's link annotation."""
+    """The page, Home's link, the résumé's link and the PDF's link annotation."""
     invented(env, settings, tmp_path)
     report = build(env, allow_provisional=True)
     assert report.left_out == ()
@@ -216,7 +216,7 @@ def test_a_ready_case_study_is_published_and_linked(
 def test_replay_approved_and_a_required_draft_publish_nothing_about_nutriapp(
     env: BuildEnv, settings: Any, tmp_path: Path
 ) -> None:
-    """Review TEST-1, the main negative case: the replay's facts approved, the problem a draft.
+    """The main negative case: the replay's facts approved, the problem a draft.
     The build passes and writes nothing about nutriapp: no page, no panel, no JSON, no link."""
     invented(env, settings, tmp_path, nutriapp_problem="draft")
     report = build(env, allow_provisional=True)
@@ -269,7 +269,7 @@ def test_a_ready_case_study_without_its_page_fails_the_build(
 
 
 def test_the_build_publishes_the_case_study(env: BuildEnv) -> None:
-    """Item 7c: /work/quizlive/ is a published page, with its own title and its way back."""
+    """/work/quizlive/ is a published page, with its own title and its way back."""
     build(env)
     page = (env.out / "work" / "quizlive" / "index.html").read_text(encoding="utf-8")
     assert "<title>Test Quiz case study · Test Person</title>" in page
@@ -285,7 +285,7 @@ def test_the_build_publishes_the_case_study(env: BuildEnv) -> None:
 def test_a_case_study_without_a_visible_project_fails_the_build(
     env: BuildEnv, settings: Any, tmp_path: Path
 ) -> None:
-    """Review 7c: while QuizLive's only fact is a draft its page is a 404, and the build stops
+    """While QuizLive's only fact is a draft its page is a 404, and the build stops
     rather than publish a site without the page its links point to."""
     from apps.core import static_build
 
@@ -651,7 +651,7 @@ def test_not_found_page_is_usable_from_any_depth(env: BuildEnv) -> None:
     back = re.search(r"<a ([^>]*)>Back to the home page</a>", page)
     assert back
     assert 'href="/"' in back.group(1)
-    # Item 7a: a 48 px button, not a 22 px text link (touch targets of at least 44 px).
+    # A 48 px button, not a 22 px text link (touch targets of at least 44 px).
     assert 'class="btn btn-primary"' in back.group(1)
 
 
@@ -1273,14 +1273,14 @@ def test_the_real_home_publishes_working_links_and_anchors(env: BuildEnv, settin
         for fragment in re.findall(r'href="#([^"]+)"', page):
             assert f'id="{fragment}"' in page, f"{name}: #{fragment} has no target"
     assert 'href="/#work"' in home
-    assert 'href="/#experience"' in home  # the section arrived in V.7 item 4
-    assert 'href="/#skills"' in home  # the section arrived in V.7 item 5
-    # The replay script is published under its hashed name, and the 404 page has none (item 6).
+    assert 'href="/#experience"' in home  # the Experience section
+    assert 'href="/#skills"' in home  # the Skills section
+    # The replay script is published under its hashed name, and the 404 page has none.
     script = re.search(r'<script src="(/static/js/replay\.[0-9a-f]{12}\.js)" defer>', home)
     assert script, "the replay script is not referenced by its hashed name"
     assert (env.out / script.group(1).lstrip("/")).is_file()
     assert "<script" not in (env.out / "404.html").read_text(encoding="utf-8")
-    # The case study (item 7c): every way in, and its own replay under the same hashed name.
+    # The case study: every way in, and its own replay under the same hashed name.
     resume = (env.out / "resume" / "index.html").read_text(encoding="utf-8")
     case = (env.out / "work" / "quizlive" / "index.html").read_text(encoding="utf-8")
     assert '<a href="/work/quizlive/" class="link link-tap">Read the case study</a>' in home
@@ -1290,7 +1290,7 @@ def test_the_real_home_publishes_working_links_and_anchors(env: BuildEnv, settin
 
 
 def test_the_published_home_shows_both_products(env: BuildEnv, settings: Any) -> None:
-    """Since the business partner agreed (D7, 2026-12-02) the built Home shows nutriapp first,
+    """Since the business partner agreed (2026-12-02) the built Home shows nutriapp first,
     with its replay, beside QuizLive, under the two-product heading; the case study is built."""
     settings.FACTS_FILE = ROOT / "content" / "facts.yaml"
     settings.COPY_DIR = ROOT / "content" / "copy"
@@ -1307,7 +1307,7 @@ def test_the_published_home_shows_both_products(env: BuildEnv, settings: Any) ->
     assert (env.out / "work" / "nutriapp" / "index.html").is_file()
 
 
-# --- nutriapp's screens follow the page (item 7d-3, review F-2) -------------------------------
+# --- nutriapp's screens follow the page -------------------------------
 
 
 def real_content(

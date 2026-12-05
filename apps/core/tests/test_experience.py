@@ -1,4 +1,4 @@
-"""The experience timeline (V.7 item 4): bars placed from the facts' years, never by hand."""
+"""The experience timeline: bars placed from the facts' years, never by hand."""
 
 from __future__ import annotations
 
@@ -238,7 +238,7 @@ def test_each_lane_list_is_named_by_its_lane(client: Client) -> None:
 
 
 def test_a_draft_exchange_takes_its_logo_out_of_the_school_card() -> None:
-    """Review round 2, F-5: the BME logo is a claim about the exchange, not decoration."""
+    """The BME logo is a claim about the exchange, not decoration."""
     from django.template.loader import render_to_string
     from django.test import RequestFactory
 
@@ -262,13 +262,14 @@ def test_a_draft_exchange_takes_its_logo_out_of_the_school_card() -> None:
 
 
 def test_the_software_card_dates_the_coding_not_the_title(client: Client) -> None:
-    """Review round 2, F-6: "2022 - now" above "Full-stack developer" read as a job since 2022."""
+    """The label "2022 - now" above "Full-stack developer" read as a job since 2022."""
     section = experience_html(client)
     assert '<p class="exp-when">Writing code since 2022</p>' in section
 
 
 def test_the_section_shows_no_draft(client: Client) -> None:
-    """The QR code generator, nutriapp and the Yellow Belt wait for their facts (and D7)."""
+    """The QR code generator, nutriapp and the Yellow Belt wait for their facts (and, for
+    nutriapp, the partner's approval)."""
     page = client.get("/").content.decode()
     section = page[
         page.index('id="experience"') : page.index("</section>", page.index('id="experience"'))

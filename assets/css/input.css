@@ -17,14 +17,14 @@
  * logic that renders no markup, so its prose ("table") is excluded too.
  */
 @import "tailwindcss" source(none);
-/* Page layout and the Home components (V.7), in the components layer. */
+/* Page layout and the Home components, in the components layer. */
 @import "./layout.css";
 
 @source "../../templates";
 @source "../../apps";
 @source not "../../apps/*/tests";
 @source not "../../apps/core/static_build.py";
-/* The timeline bars: apps/core/experience.py computes the grid lines, 1 to 17 (V.7 item 4). */
+/* The timeline bars: apps/core/experience.py computes the grid lines, 1 to 17. */
 @source inline("col-start-{1..17} col-end-{1..17}");
 
 /* ------------------------------------------------------------------------
@@ -39,7 +39,7 @@
  * The face nearly every word uses, preloaded in base.html. "optional": if it is not in within
  * the first ~100 ms, this visit keeps the metric-matched fallback and never swaps. The fallback
  * matches the average width, not each word's, so a late swap could rewrap the hero heading
- * (5 lines to 6 at 320 px, CLS 0.066; item 7a). The next visit finds the font in the cache.
+ * (5 lines to 6 at 320 px, CLS 0.066). The next visit finds the font in the cache.
  */
 @font-face {
   font-family: "AW Sans";
@@ -82,7 +82,7 @@
  * (buttons, the quiz question, medium headings) has its own face: Arial has
  * no medium, so regular Arial is scaled to Plex 500's wider advance (V.5).
  *
- * Screen only (item 7b2, ADR-0011): in print and in the PDF they would draw
+ * Screen only (ADR-0011): in print and in the PDF they would draw
  * nothing (the web fonts are there), and a local() font is a file on this
  * machine that WeasyPrint must never be asked to read.
  */
@@ -146,7 +146,8 @@
  * --------------------------------------------------------------------- */
 @theme static {
   /*
-   * Colour: direction C, "Blueprint to Product" (ADR-0010). One light theme (D4 suspended).
+   * Colour: direction C, "Blueprint to Product" (ADR-0010). One light theme; the dark theme
+   * is suspended.
    * Hex, the reference's notation. Every pair in use is in docs/design-system/contrast-pairs.json
    * and apps/core/tests/test_tokens.py fails any pair under WCAG AA.
    */
@@ -193,7 +194,7 @@
   --color-amber-soft: #FFE7B8;
   --color-amber-mid: #FFD27A;
   --color-blue-soft: #B9CCFF;
-  /* The drawing sheet and the code panel (hero, item 3). */
+  /* The drawing sheet and the code panel (hero). */
   --color-sheet-line: #9EC1FF;
   --color-sheet-line-dim: #6F92CF;
   --color-code-ground: #07142A;
@@ -207,7 +208,7 @@
   --color-choice: var(--color-ink);
   --color-incorrect: #8A4148;
   /*
-   * QuizLive's own screens in the replay (item 6): its violet, its answer tiles (A violet, B
+   * QuizLive's own screens in the replay: its violet, its answer tiles (A violet, B
    * green, C red, D graphite; the reference's red darkened from #D93A52 for 4.5:1 under white),
    * the lavender stage, the player's own leaderboard row and the phone's body.
    */
@@ -218,11 +219,11 @@
   --color-ql-me: #EEECFB;
   --color-ql-me-ink: #3E338F;
   --color-ql-phone: #111317;
-  /* The phone's metal edge and the glint just inside it (D7, item 7c). */
+  /* The phone's metal edge and the glint just inside it. */
   --color-ql-phone-edge: #9A9CA3;
   --color-ql-phone-glint: #3A3D44;
   /*
-   * nutriapp's own screens in the replay (item 6b), from the direction C reference: its blue,
+   * nutriapp's own screens in the replay, from the direction C reference: its blue,
    * the stage, the two speakers' bubbles, the cited sentence's amber, the recording's and the
    * dose flag's reds, and one fill and ink per agenda attribute.
    */
@@ -321,7 +322,7 @@
   --breakpoint-desktop: 65rem;
 
   /*
-   * Radii (ADR-0010): soft and large. `sm` stays for small controls of the replay (item 6).
+   * Radii (ADR-0010): soft and large. `sm` stays for small controls of the replay.
    * `card` was 4 px in the combined direction.
    */
   --radius-*: initial;
