@@ -88,6 +88,8 @@ def env(settings: Any, tmp_path: Path) -> BuildEnv:
     write(src, "favicon.svg", '<svg xmlns="http://www.w3.org/2000/svg"/>')
     write(src, "img/antony-192.webp", os.urandom(2000))
     write(src, "js/replay.js", (ROOT / "static" / "js" / "replay.js").read_text(encoding="utf-8"))
+    viewer = (ROOT / "static" / "js" / "viewer" / "viewer.js").read_text(encoding="utf-8")
+    write(src, "js/viewer/viewer.js", viewer)
     # nutriapp's screens: the real case study draws them once their facts are approved.
     for shot in (ROOT / "static" / "img" / "nutriapp").glob("*.webp"):
         write(src, f"img/nutriapp/{shot.name}", shot.read_bytes())
@@ -1324,8 +1326,8 @@ def real_content(
     shutil.copytree(ROOT / "static" / "img" / "logos", env.src / "img" / "logos")
 
 
-def screen_files(env: BuildEnv) -> list[str]:
-    root = env.out / "static" / "img" / "nutriapp"
+def screen_files(env: BuildEnv, folder: str = "img/nutriapp") -> list[str]:
+    root = env.out / "static" / folder
     return sorted(p.name for p in root.rglob("*") if p.is_file()) if root.is_dir() else []
 
 
@@ -1341,6 +1343,11 @@ def test_only_the_screens_the_page_draws_are_published(
     assert all(re.fullmatch(r"nutriapp-[a-z-]+-\d+\.[0-9a-f]{12}\.webp", name) for name in files)
     page = (env.out / "work" / "nutriapp" / "index.html").read_text(encoding="utf-8")
     assert all(name in page for name in files)
+    # The script that opens a screen full size ships with the gallery, hashed, named by it.
+    viewer = screen_files(env, "js/viewer")
+    assert len(viewer) == 1
+    assert re.fullmatch(r"viewer\.[0-9a-f]{12}\.js", viewer[0])
+    assert f"/static/js/viewer/{viewer[0]}" in page
 
 
 def test_a_withdrawn_screen_leaves_the_published_files(
@@ -1359,8 +1366,11 @@ def test_no_screen_file_ships_without_the_gallery(
     """The note withdrawn takes the gallery, and so every screen file, out of the build."""
     real_content(settings, env, tmp_path, drafts=("nutriapp-screens",))
     build(env, allow_provisional=True)
-    assert (env.out / "work" / "nutriapp" / "index.html").is_file()
+    page = (env.out / "work" / "nutriapp" / "index.html").read_text(encoding="utf-8")
     assert screen_files(env) == []
+    # Nothing to open, so no viewer: neither its script nor its dialog.
+    assert screen_files(env, "js/viewer") == []
+    assert "viewer" not in page
 
 
 def test_prune_keeps_what_a_page_names_and_nothing_else(tmp_path: Path) -> None:

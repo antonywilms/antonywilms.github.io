@@ -81,6 +81,7 @@ removed on the server before text reaches an AI provider).
   file and has a caption and a description (alt); a screen whose fact may not be shown is left
   out, and the section with it when none remains.
 - Each image's link is named short [ui]: "Meal plan, full-size image", "Dashboard, full-size image", "Physical assessment, full-size image", "Finances, full-size image", "AI proposal, full-size image"; the alt still describes the image.
+- With script, a screen opens full size in a dialog on the page, with its caption; the button that closes it says "Close" and the dialog is named "Screen, full size" [ui]. Without script, the link opens the image file.
 - "Screens of nutriapp running locally with invented patients, appointments and figures. The interface is in Brazilian Portuguese." [nutriapp-screens]
 - meal plan: caption "The meal-plan builder: energy and macronutrients add up as foods are added, each against the plan's target." [nutriapp-screen-meal-plan]; alt "nutriapp's meal-plan screen: the patient's estimated energy needs, then four tiles for energy, protein, fat and carbohydrate, each with its target, and a bar of how the energy splits between them." [nutriapp-screen-meal-plan]
 - dashboard: caption "The dashboard: the day's appointments, the AI's suggestions waiting for approval and the consultations of each month." [nutriapp-screen-dashboard]; alt "nutriapp's dashboard: today's three appointments, three AI suggestions waiting for approval and a bar chart of consultations per month." [nutriapp-screen-dashboard]

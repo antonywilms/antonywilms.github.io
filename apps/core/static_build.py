@@ -46,7 +46,7 @@ CONDITIONAL_ROUTES: dict[str, str] = {"work_nutriapp": "nutriapp"}
 # Static folders whose files are published only where a built page uses them: a file of a
 # conditional page (nutriapp's screens) leaves the build with the facts that let the
 # page draw it, and collectstatic's unhashed originals never ship.
-CONDITIONAL_STATIC: tuple[str, ...] = ("img/nutriapp",)
+CONDITIONAL_STATIC: tuple[str, ...] = ("img/nutriapp", "js/viewer")
 # Published routes that are PDF files, not HTML pages: no page checks, ``check_pdf`` instead.
 PDF_ROUTE_NAMES: frozenset[str] = frozenset({"resume_pdf"})
 # Routes that exist for the running server only and never reach the published site.
