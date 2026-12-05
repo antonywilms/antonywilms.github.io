@@ -3,6 +3,7 @@ focus back on the screen's link, the page where it was, and the plain link witho
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 import pytest
@@ -85,7 +86,9 @@ def test_each_way_out_closes_it_and_gives_the_page_back(visit: Any, way: str) ->
     expect(dialog).not_to_have_attribute("open", "")
     expect(link).to_be_focused()
     assert page.evaluate("scrollY") == scrolled
-    assert dialog.locator("[data-viewer-image]").get_attribute("src") is None
+    # The browser fires "close" a moment after the dialog loses "open": wait for its clean-up
+    # rather than read once (it raced on CI).
+    expect(dialog.locator("[data-viewer-image]")).not_to_have_attribute("src", re.compile(".+"))
 
 
 def test_a_tap_on_the_image_or_its_caption_keeps_it_open(visit: Any) -> None:
