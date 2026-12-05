@@ -254,7 +254,7 @@ def test_loader_rereads_the_file_when_it_changes(tmp_path: Any) -> None:
 
 
 def test_the_profile_headline_is_the_approved_full_stack_fact() -> None:
-    """Fact-check of V.7 item 3: the two texts are kept equal by hand, so a test holds them."""
+    """The two texts are kept equal by hand, so a test holds them."""
     book = load_factbook(settings.BASE_DIR / "content" / "facts.yaml")
     fact = next(f for f in book.facts if f.id == "profile-headline-full-stack")
     assert fact.status == "approved"

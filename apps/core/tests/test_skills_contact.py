@@ -1,4 +1,4 @@
-"""Skills, Contact and the footer (V.7 item 5): chips from the skills facts, hours from the
+"""Skills, Contact and the footer: chips from the skills facts, hours from the
 availability fact, and actions that wait for their destinations."""
 
 from __future__ import annotations
@@ -68,7 +68,7 @@ def test_every_chip_says_only_what_its_fact_says() -> None:
 
 
 def test_a_chip_must_be_whole_words_of_its_fact() -> None:
-    """Review round 1, AC-1: the check refuses a fragment of a word."""
+    """The check refuses a fragment of a word."""
     backend = skill_claims()["skills-backend"]
     assert chip_backed("Redis", backend)
     assert chip_backed("Channels", backend)
@@ -153,14 +153,14 @@ def drafted(*fact_ids: str) -> dict[str, Any]:
 
 
 def test_a_draft_skill_keeps_the_section_and_its_other_cards() -> None:
-    """Review round 1, AC-4: the heading is a label, so one draft fact hides one card only."""
+    """The heading is a label, so one draft fact hides one card only."""
     context = drafted("skills-ai")
     assert "skills" in context["sections"]
     assert [str(card.name) for card in context["skills"]] == ["Back end", "Front end", "Languages"]
 
 
 def test_a_draft_language_keeps_the_other_two() -> None:
-    """Review round 2, F-2: card names are labels, so a card lives while one chip may show."""
+    """Card names are labels, so a card lives while one chip may show."""
     context = drafted("skills-language-english")
     languages = next(card for card in context["skills"] if str(card.name) == "Languages")
     assert [str(chip) for chip in languages.chips] == [
@@ -190,7 +190,7 @@ def test_work_with_me_is_gone_and_contact_is_the_target() -> None:
 
 
 def test_the_contact_grid_stays_still() -> None:
-    """The contact panel reuses the band's grid without its pan (plan, item 5; ADR-0010)."""
+    """The contact panel reuses the band's grid without its pan (ADR-0010)."""
     css = (ROOT / "assets" / "css" / "layout.css").read_text(encoding="utf-8")
     assert "&:has(.motion-toggle) .band:not(.band-still)::before {" in css
     adr = (ROOT / "docs" / "adr" / "0010-visual-direction-c.md").read_text(encoding="utf-8")
@@ -204,7 +204,7 @@ def test_the_contact_panel_keeps_an_edge_in_forced_colors() -> None:
         r"@media \(forced-colors: active\) \{\s*\.contact-panel \{"
         r"[^}]*border: var\(--rule\) solid CanvasText;[^}]*\}"
     )
-    assert re.search(pattern, css)  # review round 2, TEST-1: the edge itself, not only the rule
+    assert re.search(pattern, css)  # the edge itself, not only the rule
 
 
 # --- Footer -------------------------------------------------------------------------------
@@ -215,7 +215,7 @@ def test_the_footer_is_one_line_of_real_data(client: Client, settings: Any) -> N
     footer = page[page.index('<footer class="site-footer') : page.index("</footer>")]
     assert re.search(r"© 20\d\d Antony Wilms", footer)
     assert "Built with Django, published as a static site" in footer
-    assert "Source on GitHub" not in footer  # the repository is not public yet (D8)
+    assert "Source on GitHub" not in footer  # the repository is not public yet
     assert "How this site is built" not in footer  # the About page is gone (ADR-0010)
     settings.SITE_LINKS = {**settings.SITE_LINKS, "repo": "https://example.com/repo"}
     page = home(client)

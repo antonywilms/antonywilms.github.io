@@ -16,7 +16,7 @@
 {% comment %} A block that changes (a question, a tile, the caption, the phone's result) holds,
    in one grid cell, its live layer and an invisible copy of every version it shows during the
    replay (`.layers`, `.layer-copy`; aria-hidden). CSS sizes the block to its largest version,
-   so nothing moves and no script measures (item 7a). {% endcomment %}
+   so nothing moves and no script measures. {% endcomment %}
 {% partialdef tile-copy %}<span class="quiz-tile-layer layer-copy" aria-hidden="true"><span>{{ version.text }}</span>{% if version.correct %}<span class="replay-mark"><span>✓</span> {{ replay_ui.correct }}</span>{% endif %}{% if version.mine %}<span class="replay-mark replay-mark-mine">{{ replay_ui.your_answer }}</span>{% endif %}</span>{% endpartialdef %}
 
 {% partialdef result-copy %}<div class="quiz-result-layer layer-copy" aria-hidden="true">
@@ -71,7 +71,7 @@
       {% comment %} The phone's name, timer and question repeat the host screen: a screen reader
          hears them once, from the host, and meets the phone's own answer and result. {% endcomment %}
       {% comment %} The phone's body is drawn in CSS: the status bar, the camera pill and the home
-         indicator are decoration, hidden from screen readers and holding no words (D7, item 7c). {% endcomment %}
+         indicator are decoration, hidden from screen readers and holding no words. {% endcomment %}
       <div class="quiz-phone" role="group" aria-label="{{ quiz.phone_name }}"><div class="quiz-screen">
         <div class="phone-status" aria-hidden="true"><span class="phone-clock"></span><span class="phone-island"></span><span class="phone-icons"><span class="phone-signal"></span><span class="phone-battery"></span></span></div>
         <div class="quiz-phone-top" aria-hidden="true"><span>{{ quiz.player.name }}</span><b data-ql="timer">{{ quiz.timer }}</b></div>
@@ -96,7 +96,7 @@
 </div>
 {% endpartialdef %}
 
-{% comment %} The nutriapp replay's stage (home.md, section 3; V.7 item 6b), in its final state:
+{% comment %} The nutriapp replay's stage (home.md, section 3), in its final state:
    the consultation transcribed, both answers drafted with the sentence each came from, the dose
    flagged, the draft approved, the meal plan's three foods and totals, the agenda. Each element
    the replay reveals carries its moment's number (data-nu-step); replay.js hides the later ones

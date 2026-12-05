@@ -36,7 +36,7 @@ def resume(request: HttpRequest) -> HttpResponse:
 
 @require_safe
 def resume_pdf(request: HttpRequest) -> HttpResponse:
-    """The résumé page rendered as a PDF (item 7b2); only the build and the preview route here."""
+    """The résumé page rendered as a PDF; only the build and the preview route here."""
     book = load_factbook()
     context = services.resume_context(
         book, load_copy(book=book), show_drafts=settings.FACTS_SHOW_DRAFTS

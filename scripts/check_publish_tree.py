@@ -5,7 +5,7 @@ hold exactly what `build_static` wrote: the expected pages, and only regular fil
 link each. A symbolic link or a hard link could put the bytes of a file from outside `build/`
 into the published site. Any problem, or any error while looking, fails the check.
 
-A conditional page (a case study that may not exist yet, item 7d) must be there exactly when
+A conditional page (a case study that may not exist yet) must be there exactly when
 the build's own rule says it may be (apps.core.static_build.conditional_pages): a page left in
 the tree while it may not be shown would be published anyway.
 

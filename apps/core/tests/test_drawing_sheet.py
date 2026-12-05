@@ -56,7 +56,7 @@ def test_the_drawing_is_to_scale() -> None:
 
 
 def test_the_width_label_sits_under_the_plate() -> None:
-    """Review: above the plate, the fixed-size phase pills covered "380" at 360 and 390 px."""
+    """Above the plate, the fixed-size phase pills covered "380" at 360 and 390 px."""
     drawing = ds.drawing()
     width = drawing.labels[0]
     bottom = ds.CARD_Y + ds.CARD_HEIGHT

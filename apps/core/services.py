@@ -50,7 +50,7 @@ DESTINATIONS: dict[str, str] = {
     "booking": "setting:booking",
     "github": "setting:github",
     "repo": "setting:repo",
-    # QuizLive's own repository, public or not independently of this site's (item 7c).
+    # QuizLive's own repository, public or not independently of this site's.
     "quizlive_repo": "setting:quizlive_repo",
 }
 
@@ -69,17 +69,17 @@ HEADER_NAV: tuple[tuple[str, str], ...] = (
     ("skills", "nav_skills"),
 )
 # The header's links to other pages, after the anchors: (destination, shared copy key). One
-# appears only once its page exists (Antony, 2026-11-30: "Résumé" beside the anchors, item 7b).
+# appears only once its page exists (Antony, 2026-11-30: "Résumé" beside the anchors).
 HEADER_PAGES: tuple[tuple[str, str], ...] = (("resume", "nav_resume"),)
 # The ids of the sections templates/core/home.html can render; home_sections says which of them
 # a given Home draws, so the header never links to one that is not there.
 HOME_SECTIONS: frozenset[str] = frozenset({"work", "experience", "skills", "contact"})
 
 
-# Case studies whose page depends on approval (ADR-0002 amendment, item 7d): the facts each
+# Case studies whose page depends on approval (ADR-0002 amendment): the facts each
 # page needs to exist. Every other sentence on the page is optional and drops alone; nutriapp
 # shows anywhere (Home, résumé, links) only once its page may exist. QuizLive's page needs only
-# its visible project (item 7c).
+# its visible project.
 CASE_STUDY_REQUIRED: dict[str, tuple[str, ...]] = {
     "nutriapp": ("nutriapp-what", "nutriapp-problem", "nutriapp-role"),
 }
@@ -100,10 +100,10 @@ def work_panels(c: Mapping[str, Rendered], *, nutri: bool = False) -> tuple[str,
     """The project panels Selected work draws, in order. QuizLive's needs its name and title
     line. nutriapp's is drawn first, and only beside QuizLive's (Antony, 2026-11-26): it needs
     its name and title and ``nutri``, which says its case study may exist (case_study_ready);
-    its replay has a rule of its own (item 7d)."""
+    its replay has a rule of its own."""
     if "quizlive_name" not in c or "ql_title" not in c:
         return ()
-    # Its name only: its title cites the replay's AI fact, which the page does not need (AC-9).
+    # Its name only: its title cites the replay's AI fact, which the page does not need.
     if nutri and "nutriapp_name" in c:
         return ("nutriapp", "quizlive")
     return ("quizlive",)
@@ -120,7 +120,7 @@ def nutri_ready(book: FactBook, copy: CopyBook, *, show_drafts: bool) -> bool:
 
 def work_heading(c: Mapping[str, Rendered], panels: tuple[str, ...]) -> Rendered | None:
     """Selected work's h2 follows the panels drawn, not the facts: "Two products" only when two
-    panels show; otherwise the one-project heading (item 6, AC-12)."""
+    panels show; otherwise the one-project heading."""
     if len(panels) > 1 and "work_h2_two" in c:
         return c["work_h2_two"]
     return c.get("work_h2")
@@ -174,7 +174,7 @@ def resolve_destination(name: str, book: FactBook, *, show_drafts: bool) -> Dest
     href: str | None = None
     case_study = CASE_STUDY_DESTINATIONS.get(name)
     if case_study and not case_study_ready(book, case_study, show_drafts=show_drafts):
-        # The page is not built while it may not exist, so nothing links to it (item 7d).
+        # The page is not built while it may not exist, so nothing links to it.
         return Destination(name=name, href=None)
     if kind == "page":
         href = _page_href(ref)
@@ -231,14 +231,13 @@ def home_context(book: FactBook, copy: CopyBook, *, show_drafts: bool) -> dict[s
     controls = replay_controls(shared)
     replay = quizlive_replay(c, controls, copy, has_project="quizlive" in projects)
     # nutriapp's panel shows once its case study may exist; its replay (stage and JSON) also
-    # needs the replay's own facts (item 7d, review R2-2 and AC-9).
+    # needs the replay's own facts.
     nutri = case_study_ready(book, "nutriapp", show_drafts=show_drafts)
     staged = nutri and nutri_ready(book, copy, show_drafts=show_drafts)
     panels = work_panels(c, nutri=nutri)
     nutri_stage = nutri_replay(c, controls, copy, shown="nutriapp" in panels and staged)
     sections = home_sections(c)
-    # The tests tile names nutriapp: only where its panel is drawn, inside a drawn Work section
-    # (review PR 1, AC-5).
+    # The tests tile names nutriapp: only where its panel is drawn, inside a drawn Work section.
     nutri_drawn = "nutriapp" in panels and "work" in sections
     return {
         "c": c,
@@ -262,7 +261,7 @@ def nutri_replay(
 ) -> dict[str, Any]:
     """nutriapp's replay for templates/components/replay.html#nutri, from Home's copy (``c``):
     its final state, its JSON states, its legend. Empty (no stage, no JSON) unless ``shown``,
-    which the caller decides (case study ready and nutri_ready, item 7d)."""
+    which the caller decides (case study ready and nutri_ready)."""
     labels = copy.interface.get("replay", {})
     nu = nu_data = None
     if shown and copy.nutri is not None:
@@ -297,7 +296,7 @@ def quizlive_replay(
     has_project: bool,
 ) -> dict[str, Any]:
     """The QuizLive replay's context, from Home's copy ``c`` (the ``ql_*`` entries): the same
-    game in the same words wherever it is shown (Home, the case study; item 7c, D6). The stage
+    game in the same words wherever it is shown (Home, the case study). The stage
     is drawn only with its title line's facts (``ql_title``) and a visible QuizLive project.
     The partial reads its words from ``ql_stage``, never from a page's own ``c``."""
     labels = copy.interface.get("replay", {})
@@ -434,7 +433,7 @@ def hero_stats(c: Mapping[str, Rendered], *, nutri: bool = True) -> list[tuple[R
     ]
 
 
-# --------------------------------------------------------------------------- résumé (7b)
+# --------------------------------------------------------------------------- résumé
 
 # The résumé's contact links, in order: (destination, copy key). One whose destination does not
 # exist yet is left out: a résumé holds no dashed placeholder (docs/copy/resume.md, header).
@@ -500,7 +499,7 @@ def resume_context(book: FactBook, copy: CopyBook, *, show_drafts: bool) -> dict
         if key in c and (href := links[name].href)
     ]
     work: list[ResumeEntry] = []
-    # nutriapp appears once its case study may exist, with a link to it (item 7d).
+    # nutriapp appears once its case study may exist, with a link to it.
     ready = case_study_ready(book, "nutriapp", show_drafts=show_drafts)
     nutriapp = _entry(c, "nutriapp") if ready else None
     if nutriapp is not None:

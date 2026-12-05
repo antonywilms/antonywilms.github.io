@@ -58,14 +58,14 @@ DECISIONS: tuple[tuple[str, tuple[str, ...]], ...] = (
 )
 
 
-# nutriapp's decisions (item 7d): each one optional, withdrawn with its heading's fact.
+# nutriapp's decisions: each one optional, withdrawn with its heading's fact.
 NUTRI_DECISIONS: tuple[tuple[str, tuple[str, ...]], ...] = tuple(
     (f"{name}_h3", (f"{name}_1", f"{name}_2", f"{name}_cost"))
     for name in ("identity", "tools", "transcription", "links", "autosave", "privacy")
 )
 
 
-# nutriapp's screens (item 7d-3), in page order: the first is drawn large. Each image is a
+# nutriapp's screens, in page order: the first is drawn large. Each image is a
 # screenshot of the real app with invented data, in three widths under static/img/nutriapp/.
 NUTRI_SHOTS = ("meal_plan", "dashboard", "assessment", "finances", "ai_proposal")
 SHOT_SIZE = (1440, 900)
@@ -96,7 +96,7 @@ class Shot:
 
 def nutri_shots(c: Mapping[str, Rendered]) -> list[Shot]:
     """The screens whose caption and description may both be shown, in page order; none
-    without the note that says the data is invented (review 7d-3 AC-2)."""
+    without the note that says the data is invented."""
     if "screens_note" not in c:
         return []
     shots = []
@@ -133,7 +133,7 @@ def quizlive_context(book: FactBook, copy: CopyBook, *, show_drafts: bool) -> di
     shared = render.group(copy, "shared")
     links = core.destinations(book, show_drafts=show_drafts)
     replay = core.quizlive_replay(home, core.replay_controls(shared), copy, has_project=True)
-    # "Work" goes back to Home's Work section only when Home draws it (P3).
+    # "Work" goes back to Home's Work section only when Home draws it.
     work = links["work"] if "work" in core.home_sections(home) else links["home"]
     sections = {
         "problem": bool(present(c, "problem_1", "problem_2")),
@@ -141,7 +141,7 @@ def quizlive_context(book: FactBook, copy: CopyBook, *, show_drafts: bool) -> di
         "replay": replay["quiz"] is not None,
         "arch": arch_parts(c) is not None,
         "decisions": bool(decisions(c)),
-        # The replay's own limits ("not a live demo") stand without limits_1 (review 7c).
+        # The replay's own limits ("not a live demo") stand without limits_1.
         "limits": "limits_1" in c or (replay["quiz"] is not None and "limits_replay" in c),
         # The stack and the link stand on their own: the section is drawn when any of it shows.
         "built": bool(present(c, "built_1", "built_2", "built_3"))
@@ -161,7 +161,7 @@ def quizlive_context(book: FactBook, copy: CopyBook, *, show_drafts: bool) -> di
 
 
 def nutriapp_context(book: FactBook, copy: CopyBook, *, show_drafts: bool) -> dict[str, Any] | None:
-    """The nutriapp case study (item 7d), or None while it may not exist (the view's 404, and no
+    """The nutriapp case study, or None while it may not exist (the view's 404, and no
     page in the build): every fact the page needs public and approved (case_study_ready).
     Every other sentence drops alone; the replay needs its own facts too (nutri_ready)."""
     if not core.case_study_ready(book, "nutriapp", show_drafts=show_drafts):

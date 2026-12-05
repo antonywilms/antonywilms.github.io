@@ -1,4 +1,4 @@
-"""Nothing confidential about nutriapp in the portfolio's content (item 7d, plan AC-2 and R2-1).
+"""Nothing confidential about nutriapp in the portfolio's content.
 
 The terms themselves are confidential, so the real list lives outside the repository
 (``.codex-tmp/nutriapp-deny.txt``, ignored by git) and a finding names only the term's number
@@ -29,7 +29,7 @@ SCANNED = (
 )
 MARKER = "ZZ-SYNTHETIC-CONFIDENTIAL-MARKER"
 # The pages as the local preview renders them, drafts included, with the replays' JSON blocks:
-# words put together at render time are checked too (review AC-2).
+# words put together at render time are checked too.
 RENDERED = ("/", "/resume/", "/work/quizlive/", "/work/nutriapp/")
 
 
@@ -108,9 +108,8 @@ class _Text(HTMLParser):
 
 def html_holds(html: str, term: str) -> bool:
     """Whether a page holds ``term`` in its markup or in the text it shows, whatever the case
-    and the spacing: an entity (``&amp;``) or a tag inside the term does not hide it (review
-    7d-1 round 2, AC-3), nor an entity in an attribute value (review PR 1, round 2). The
-    preview scan and the published-site scan both use it."""
+    and the spacing: an entity (``&amp;``) or a tag inside the term does not hide it, nor an
+    entity in an attribute value. The preview scan and the published-site scan both use it."""
     parser = _Text()
     parser.feed(html)
     parser.close()
@@ -149,7 +148,7 @@ def test_a_marker_only_in_the_rendered_page_is_found(
 ) -> None:
     """No source file under the repository holds the marker; the rendered Home does."""
     # Home's eyebrow fills {location} from the profile at render time: the marker exists only
-    # in the rendered page, put together there (review AC-2).
+    # in the rendered page, put together there.
     use_content(
         settings, tmp_path, facts=FACTS.replace("location: Testville", f"location: {MARKER}")
     )
@@ -167,9 +166,9 @@ def test_no_confidential_term_in_the_rendered_preview(client: Client, settings: 
     assert rendered_findings(client, terms) == []
 
 
-# A file path, a file name or a commit id from nutriapp's private code (review 7d-1 SEC-1,
-# round 2 TEST-2): a path separator, any name.ext, or a run of 7 to 40 hex digits holding a
-# digit, in any case. The project documents a ref may name are listed.
+# A file path, a file name or a commit id from nutriapp's private code: a path separator, any
+# name.ext, or a run of 7 to 40 hex digits holding a digit, in any case. The project
+# documents a ref may name are listed.
 PRIVATE_REF = re.compile(
     r"[/\\]|\b[\w-]+\.[a-z0-9]{1,5}\b|\b(?=[0-9a-f]*\d)[0-9a-f]{7,40}\b", re.IGNORECASE
 )

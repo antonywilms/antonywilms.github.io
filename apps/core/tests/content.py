@@ -43,7 +43,7 @@ facts:
     evidence: {type: self, ref: "test"}
     public: true
     status: approved
-# The case study page (apps.work, item 7c) is published for the project slugged quizlive.
+# The case study page (apps.work) is published for the project slugged quizlive.
 projects:
   - slug: quizlive
     name: Test Quiz
@@ -132,7 +132,7 @@ work_quizlive:
 """
 
 
-# A synthetic nutriapp case study (item 7d): the three facts its page needs, a project, and a
+# A synthetic nutriapp case study: the three facts its page needs, a project, and a
 # page whose sentences cite them. Invented words only; nothing here is about the real product.
 NUTRI_FACTS = """
   - id: nutriapp-what
@@ -167,8 +167,8 @@ NUTRI_PROJECT = """  - slug: nutriapp
     facts: [nutriapp-what, nutriapp-problem, nutriapp-role, nutri-decision-fact]
 """
 NUTRI_READY_FACTS = FACTS.replace(
-    "# The case study page (apps.work, item 7c)",
-    NUTRI_FACTS.strip("\n") + "\n# The case study page (apps.work, item 7c)",
+    "# The case study page (apps.work)",
+    NUTRI_FACTS.strip("\n") + "\n# The case study page (apps.work)",
     1,
 ).replace("projects:\n", "projects:\n" + NUTRI_PROJECT, 1)
 NUTRI_COPY = """
@@ -220,8 +220,7 @@ work_nutriapp:
 def about_nutriapp(key: str, value: Any) -> bool:
     """A Home entry about nutriapp: the panel's (``nu_*``) and any other that cites only
     nutriapp facts (the hero's tests tile, after the recruiter review). The generator invents
-    them and ``real_nutriapp_texts`` lists their real words, by this one rule (review PR 1,
-    TEST-1)."""
+    them and ``real_nutriapp_texts`` lists their real words, by this one rule."""
     return key.startswith("nu_") or (
         isinstance(value, dict)
         and bool(value.get("facts"))
@@ -231,7 +230,7 @@ def about_nutriapp(key: str, value: Any) -> bool:
 
 def invented_nutriapp(directory: Path) -> tuple[Path, Path]:
     """The real facts and copy with every word about nutriapp replaced by invented ones, and the
-    case study ready (review AC-11): its facts approved, a test page, the replay's script and
+    case study ready: its facts approved, a test page, the replay's script and
     labels invented with their structure, numbers and placeholders kept. What a build of this
     shows about nutriapp is fiction, so its pages may go to a CI artifact. ``real_nutriapp_texts``
     lists what must never appear in it."""

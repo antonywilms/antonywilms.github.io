@@ -1,5 +1,5 @@
-// The project replays on Home (V.7 item 6; ADR-0010). Plain JavaScript, no library, no
-// network. The engine is V.7 part 1b's, ported to direction C's screens.
+// The project replays on Home (ADR-0010). Plain JavaScript, no library, no
+// network. The engine is the first replay's, ported to direction C's screens.
 //
 // The HTML already shows each replay's final state (the server renders it), so the page is
 // complete without this script. Here the same elements are re-rendered, one state at a time,
@@ -203,7 +203,7 @@
     return { render, clock: renderClock, freeze };
   };
 
-  // The second replay (item 6b) reveals one element per moment, with a running clock, a status
+  // The second replay reveals one element per moment, with a running clock, a status
   // word and running totals, all written from its JSON block. A later element keeps its room
   // while hidden (visibility, in layout.css), so nothing moves as it appears.
   const nutriRenderer = (root, data) => {

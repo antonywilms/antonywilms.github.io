@@ -1,8 +1,8 @@
-"""The nutriapp case study (item 7d): a page that exists only once its required facts may be shown.
+"""The nutriapp case study: a page that exists only once its required facts may be shown.
 
 Two kinds of content: the synthetic pair from apps.core.tests.content (no real claim), and the
 real facts and copy with a synthetic page copy, to see Home's nutriapp replay on the page. The
-real page copy enters only after the business partner approves it (D7).
+real page copy enters only after the business partner approves it.
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ from apps.core.tests.content import (
     use_content,
 )
 
-# nutriapp shows from the real facts only with nutriapp-problem (apps/conftest.py, item 7d).
+# nutriapp shows from the real facts only with nutriapp-problem (apps/conftest.py).
 pytestmark = pytest.mark.usefixtures("nutriapp_problem_placeholder")
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -85,7 +85,8 @@ def test_the_page_accepts_only_safe_methods(client: Client) -> None:
 def test_the_real_content_has_no_page_while_a_required_fact_is_a_draft(
     client: Client, production: Any, tmp_path: Path
 ) -> None:
-    """The negative state built on purpose, so the test holds before and after D7."""
+    """The negative state built on purpose, so the test holds before and after the partner's
+    approval."""
     with_status(production, tmp_path, nutriapp_problem={"status": "draft"})
     assert client.get(URL).status_code == 404
 
@@ -218,7 +219,7 @@ def test_the_preview_draws_homes_replay_on_the_page(client: Client, real: Any) -
 def test_replay_facts_approved_but_a_required_draft_shows_nutriapp_nowhere(
     client: Client, real: Any, tmp_path: Path
 ) -> None:
-    """Review round 2 (R2-2): the replay's facts alone never put nutriapp on the public site."""
+    """The replay's facts alone never put nutriapp on the public site."""
     # The problem fact a draft, built on purpose: the real one is approved since 2026-12-02.
     approve(real, tmp_path, *REPLAY_FACTS, nutriapp_problem={"status": "draft"})
     assert client.get(URL).status_code == 404
@@ -253,7 +254,7 @@ def test_every_required_fact_approved_puts_nutriapp_everywhere(
 def test_a_withdrawn_replay_fact_takes_the_replay_but_not_the_page(
     client: Client, real: Any, tmp_path: Path, withdrawn: str
 ) -> None:
-    """The inverse case (R2-2): the page and Home's panel stand without the replay, its JSON
+    """The inverse case: the page and Home's panel stand without the replay, its JSON
     and its limits."""
     keep = [f for f in REPLAY_FACTS if f != withdrawn]
     approve(
@@ -275,7 +276,7 @@ def test_a_withdrawn_replay_fact_takes_the_replay_but_not_the_page(
     assert "nu-replay-data" not in home
 
 
-# --- the app's screens (item 7d-3) ----------------------------------------------------------
+# --- the app's screens ----------------------------------------------------------
 
 SHOT_FACTS = {
     "meal-plan": "nutriapp-screen-meal-plan",
@@ -333,7 +334,7 @@ def test_without_any_screen_the_section_is_not_drawn(
     client: Client, production: Any, tmp_path: Path
 ) -> None:
     """The screens show with their facts approved; every screen's fact a draft, no image and no
-    section, the rest of the page unchanged (review 7d-3 TEST-1: seen first, then withdrawn)."""
+    section, the rest of the page unchanged (seen first, then withdrawn)."""
     assert shots_in(page(client)) == list(SHOT_FACTS)
     drafts = {fact.replace("-", "_"): {"status": "draft"} for fact in SHOT_FACTS.values()}
     with_status(production, tmp_path, **drafts)
@@ -346,7 +347,7 @@ def test_without_any_screen_the_section_is_not_drawn(
 def test_no_screen_shows_without_the_note_that_the_data_is_invented(
     client: Client, production: Any, tmp_path: Path
 ) -> None:
-    """Review 7d-3 AC-2: the images show invented people and figures; without the note saying
+    """The images show invented people and figures; without the note saying
     so, none is drawn, and the rest of the page stands."""
     assert 'class="case-shots-note"' in page(client)
     with_status(production, tmp_path, nutriapp_screens={"status": "draft"})
@@ -357,7 +358,7 @@ def test_no_screen_shows_without_the_note_that_the_data_is_invented(
 
 
 def test_each_image_offers_three_widths_sized_to_its_column(client: Client, settings: Any) -> None:
-    """Review 7d-3 F-1: 720, 960 and 1440 px, and ``sizes`` from the real column (the page less
+    """720, 960 and 1440 px, and ``sizes`` from the real column (the page less
     its padding; half of it less the gap in the grid), so a phone takes 720 or 960."""
     settings.FACTS_SHOW_DRAFTS = True
     html = page(client)

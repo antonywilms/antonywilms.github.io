@@ -119,7 +119,7 @@ def test_the_published_home_draws_quizlives_stage(visit: Any) -> None:
 @pytest.mark.parametrize("width", [360, 1440])
 @pytest.mark.parametrize("path", PAGES)
 def test_screenshots_for_review(visit: Any, artifacts: Path, path: str, width: int) -> None:
-    """Not compared to anything (ADR-0012, D2): saved for a person to look at."""
+    """Not compared to anything (ADR-0012): saved for a person to look at."""
     page = visit(path, width=width, reduced=True).page
     name = f"{path.strip('/').replace('/', '-') or 'home'}-{width}.png"
     page.screenshot(path=artifacts / "screenshots" / name, full_page=True)

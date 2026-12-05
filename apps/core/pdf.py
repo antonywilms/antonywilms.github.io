@@ -1,4 +1,4 @@
-"""The résumé as a PDF (V.7 item 7b2): WeasyPrint renders the résumé page's HTML.
+"""The résumé as a PDF: WeasyPrint renders the résumé page's HTML.
 
 WeasyPrint reads nothing but the site's own static files. ``LocalStaticFetcher`` maps a URL on
 the publication origin under ``STATIC_URL`` to a file inside an explicit root (the collected

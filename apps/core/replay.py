@@ -1,4 +1,4 @@
-"""The QuizLive replay on Home (V.7 item 6; ADR-0010): one timeline, two renderers.
+"""The QuizLive replay on Home (ADR-0010): one timeline, two renderers.
 
 The invented game in ``content/copy/home.yaml`` (``replay:``) becomes a list of states, one per
 moment of the game: a question sent, the timer started, each answer arriving, time up, the
@@ -6,7 +6,7 @@ reveal, the leaderboard. The template renders the last state, so the page is com
 script; ``static/js/replay.js`` steps through all of them from a JSON block. Each moment keeps
 its server-log line as narration: the reader who steps hears it in the live region.
 
-Ported from V.7 part 1b (the parked engine) to direction C's screens: a countdown ring, an
+Ported from the first replay engine to direction C's screens: a countdown ring, an
 answers bar, lettered answer tiles, a leaderboard of rank, player and points, and a phone that
 shows the player's result, rank and points.
 """
@@ -221,7 +221,7 @@ def distinct(values: Iterable[Any]) -> list[Any]:
 def quiz_layers(states: list[dict[str, Any]]) -> dict[str, Any]:
     """Every version each changing block of the quiz shows across the replay. The template
     stacks them in one grid cell, invisible, under the live one, so each block takes the size
-    of its largest version by CSS alone: no script measures anything (item 7a)."""
+    of its largest version by CSS alone: no script measures anything."""
     count = max(len(state["options"]) for state in states)
 
     def tile(i: int, keys: tuple[str, ...]) -> list[Any]:
@@ -262,13 +262,13 @@ def finished_text(labels: Mapping[str, str], summary: str) -> str:
     return f"{labels['finished']} {sentences[-1]}" if sentences else labels["finished"]
 
 
-# --------------------------------------------------------------------------- nutriapp (6b)
+# --------------------------------------------------------------------------- nutriapp
 
 # The order of the consultation's moments; every one but "stopped" and "approved" reveals one
 # element of the screens, which carries the moment's number as its step (data-nu-step).
 # The consultation is recorded; the recording stops and the nutritionist asks for the transcript
 # (one moment, so the screen never stands still: Antony, 2026-12-02); then it arrives, line by
-# line, each speaker on their own lines (nutriapp ADR-0014; item 7d).
+# line, each speaker on their own lines (nutriapp ADR-0014).
 _NUTRI_ORDER = (
     "recording",
     "stopped",

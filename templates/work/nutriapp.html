@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
-{% comment %} The nutriapp case study (docs/copy/work-nutriapp.md, item 7d). Every sentence comes from
+{% comment %} The nutriapp case study (docs/copy/work-nutriapp.md). Every sentence comes from
    content/copy/work-nutriapp.yaml through apps.core.page_copy; apps.work.services drops a sentence
    whose facts may not be shown and a section left with none, and returns no page at all until the
    case study is ready (services.case_study_ready). The replay and its legend are Home's
@@ -56,7 +56,7 @@
     {% comment %} sizes follows the column: the page is min(100vw, 76rem) less its padding, 1rem
        a side and 1.5rem from 40rem (layout.css .page), and the grid's two columns share it less
        their 1.5rem gap (.shots). Each link is named short, saying it opens the full-size image;
-       the alt still describes the image (review 7d-3, accessibility). {% endcomment %}
+       the alt still describes the image (accessibility review). {% endcomment %}
     <div class="case-body case-shots">
       {% if c.screens_note %}<p class="case-shots-note">{{ c.screens_note }}</p>{% endif %}
       <ul class="shots" role="list">

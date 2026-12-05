@@ -1,6 +1,6 @@
-"""The nutriapp case study in a browser, on the approved build (item 7d, reviews R2-5, AC-11).
+"""The nutriapp case study in a browser, on the approved build.
 
-The page is not in the real build until the partner approves it (D7), so these tests run on a
+The page is not in the real build until the partner approves it, so these tests run on a
 build where it is ready, from content whose every word about nutriapp is invented
 (conftest.approved_build); the real build follows the same rules (last test).
 """
@@ -71,13 +71,13 @@ def test_without_javascript_the_replay_shows_its_last_state(visit_approved: Any)
     assert stage.locator("button").count() == 0
     expect(stage).to_contain_text("Test Patient")
     # The last steps, rendered by the server and visible (not only in a hidden copy): the
-    # draft approved and the agenda's last appointment (review TEST-2).
+    # draft approved and the agenda's last appointment.
     expect(stage.get_by_text("Invented approved").filter(visible=True).first).to_be_visible()
     expect(stage.get_by_text("Test Person 3").filter(visible=True).first).to_be_visible()
 
 
 def test_the_approved_builds_inputs_never_reach_the_artifacts(approved_build: Path) -> None:
-    """Review SEC-1: the fixture's inputs (an edited copy of the real copy) live outside
+    """The fixture's inputs (an edited copy of the real copy) live outside
     e2e-artifacts; only built pages are there."""
     from .conftest import ARTIFACTS
 
@@ -122,7 +122,7 @@ def step_to_the_recording(stage: Any) -> None:
 
 
 def test_the_recording_timeline_follows_the_replay_clock(visit_approved: Any) -> None:
-    """Review 7d-1 AC-7 (rounds 1 and 2): the timeline follows the replay's clock. Step lands on
+    """The timeline follows the replay's clock. Step lands on
     the recording just begun; Play from there never goes back; a pause, even mid-glide, holds
     the playhead within one tick of where it was, and a resume goes on instead of restarting."""
     page = visit_approved("/work/nutriapp/", width=1440).page
@@ -179,7 +179,7 @@ def test_the_recording_eases_in_and_out_and_glides_to_its_end(visit_approved: An
     raw = wave.evaluate(FRAMES, 2600)
     frames: list[tuple[float, float]] = [(ms, cover) for ms, cover, _ in raw]
     covers = [cover for _, cover in frames]
-    # The timeline is whole when the recording stops, not a glide later (review PR 2, AC-1).
+    # The timeline is whole when the recording stops, not a glide later.
     stopped = next(n for n, (_, _, rec) in enumerate(raw) if not rec)
     assert covers[stopped] < 0.005, (
         f"{covers[stopped]:.3f} still covered when the recording stopped"
@@ -188,7 +188,7 @@ def test_the_recording_eases_in_and_out_and_glides_to_its_end(visit_approved: An
     assert covers[-1] == pytest.approx(0, abs=0.005), "the recording did not end whole"
     # No jump: between two frames the playhead moves no faster than the eased curve's top
     # speed (pi/4 of the timeline a second) allows for the time between them, whatever the
-    # frame rate (review PR 2, round 2, TEST-3).
+    # frame rate.
     for (t0, c0), (t1, c1) in itertools.pairwise(frames):
         allowed = 1.3 * (math.pi / 4) * (t1 - t0) / 1000 + 0.005
         assert c0 - c1 <= allowed, f"the playhead jumped {c0 - c1:.3f} in {t1 - t0:.0f} ms"
@@ -225,7 +225,7 @@ RESUME_AT_END = """(w) => new Promise((done) => {
 
 
 def test_a_resume_in_the_last_tick_still_ends_with_the_recording(visit_approved: Any) -> None:
-    """Review PR 2, round 2, AC-1: paused in the recording's last tick and resumed, the
+    """Paused in the recording's last tick and resumed, the
     timeline still reaches the end when the recording stops, not a glide later."""
     page = visit_approved("/work/nutriapp/", width=1440).page
     stage = page.locator('[data-replay="nutri"]')
@@ -265,7 +265,7 @@ def test_no_panel_opens_empty(visit_approved: Any) -> None:
     assert stage.bounding_box()["height"] == height
     areas = stage.locator(".nu-area")
     # Step on until the agenda's first appointment: at every moment, each hint shows exactly
-    # while its own panel shows nothing (review PR 2, TEST-2).
+    # while its own panel shows nothing.
     for count in range(1, 30):
         step.click()
         page.wait_for_timeout(50)  # the reduced-motion reset's 0.01 ms transition: one frame
@@ -329,7 +329,7 @@ def test_the_replay_runs_from_the_keyboard(visit_approved: Any) -> None:
 
 
 def test_nothing_real_about_nutriapp_reaches_the_approved_build(approved_build: Path) -> None:
-    """Review AC-11: every word about nutriapp in this build is invented, so it may be an
+    """Every word about nutriapp in this build is invented, so it may be an
     artifact. Pages, their JSON blocks and the résumé PDF's text are checked."""
     from apps.core.tests.content import real_nutriapp_texts
 
@@ -338,17 +338,17 @@ def test_nothing_real_about_nutriapp_reaches_the_approved_build(approved_build: 
     built = " ".join(" ".join(text.split()) for text in texts)
     leaked = [real for real in real_nutriapp_texts() if real in built]
     assert leaked == [], f"{len(leaked)} real text(s) about nutriapp in the approved build"
-    # The hero's tests tile is there, invented (review PR 1, TEST-1).
+    # The hero's tests tile is there, invented.
     assert "Invented stat tests value" in built
     assert "Invented stat tests label" in built
     # The real app's screenshots show its real interface: this build draws none, so it ships
-    # none (review 7d-3 F-2).
+    # none.
     assert not (approved_build / "static" / "img" / "nutriapp").exists()
 
 
 def build_findings(build: Path, terms: list[str]) -> list[str]:
     """``term #N in <file>`` for each private term in the published files (pages, scripts,
-    data) or the résumé PDF's text: never the term itself (review 7d-1 AC-3)."""
+    data) or the résumé PDF's text: never the term itself."""
     texts = {
         path.relative_to(build).as_posix(): path.read_text(encoding="utf-8", errors="ignore")
         for pattern in ("*.html", "*.js", "*.json", "*.txt", "*.xml")
@@ -370,7 +370,7 @@ def test_a_marker_in_a_published_file_is_found(tmp_path: Path, approved_build: P
     (tmp_path / "work").mkdir()
     (tmp_path / "work" / "index.html").write_text(f"<p>{MARKER}</p>", encoding="utf-8")
     assert build_findings(tmp_path, ["unrelated", MARKER]) == ["term #2 in work/index.html"]
-    # A term the page shows, written with an entity and split by a tag (round 2, AC-3).
+    # A term the page shows, written with an entity and split by a tag.
     (tmp_path / "work" / "index.html").write_text("<p>ZZ &amp; <b>SYN</b></p>", encoding="utf-8")
     assert build_findings(tmp_path, ["ZZ & SYN"]) == ["term #1 in work/index.html"]
     # A word only the PDF holds is found there (the approved build's PDF names its person).
@@ -386,7 +386,7 @@ def test_no_confidential_term_in_the_published_site() -> None:
 
 
 def test_the_resume_pdf_links_to_a_page_in_the_build(approved_build: Path) -> None:
-    """Review R2-2: the PDF's case-study link points at a page the build holds."""
+    """The PDF's case-study link points at a page the build holds."""
     reader = PdfReader(approved_build / "resume.pdf")
     links = [
         annotation.get_object()["/A"]["/URI"]
@@ -401,7 +401,7 @@ def test_the_resume_pdf_links_to_a_page_in_the_build(approved_build: Path) -> No
 
 def test_the_real_build_follows_the_same_rule(visit: Any, site: str) -> None:
     """The real build follows the rules, not today's state: the page, Home's panel and its link
-    with case_study_ready; the stage and its JSON with nutri_ready as well (review AC-8)."""
+    with case_study_ready; the stage and its JSON with nutri_ready as well."""
     book = load_factbook()
     ready = services.case_study_ready(book, "nutriapp", show_drafts=False)
     staged = ready and services.nutri_ready(book, load_copy(book=book), show_drafts=False)
@@ -435,7 +435,7 @@ def loaded_src(page: Any, image: Any) -> str:
 
 
 def test_a_grid_screen_takes_half_the_column_and_its_file(visit: Any) -> None:
-    """Review 7d-3 TEST-2: on a wide screen a grid screen is half the column (less the gap) and
+    """On a wide screen a grid screen is half the column (less the gap) and
     takes the 720 file; a CSS change that put it across the column would fail here."""
     page = real_case_study(visit, 1440)
     lead = page.locator(".shot img").first
@@ -447,7 +447,7 @@ def test_a_grid_screen_takes_half_the_column_and_its_file(visit: Any) -> None:
 
 
 def test_every_screen_link_takes_the_keyboard_with_a_visible_focus(visit: Any) -> None:
-    """Review 7d-3 AC-5: Tab reaches each of the screens' links, each shows its focus, and each
+    """Tab reaches each of the screens' links, each shows its focus, and each
     is named by its image's description."""
     page = real_case_study(visit, 1440)
     links = page.locator(".shot-link")
@@ -472,7 +472,7 @@ def test_every_screen_link_takes_the_keyboard_with_a_visible_focus(visit: Any) -
 def test_the_browser_takes_the_width_the_column_needs(
     visit: Any, width: int, expected: str
 ) -> None:
-    """Review 7d-3 F-1: at 390 px (density 1) the 720 px files; on a wide screen the large one
+    """At 390 px (density 1) the 720 px files; on a wide screen the large one
     takes 1440. Images are lazy, so each is scrolled to before it is read."""
     page = real_case_study(visit, width)
     assert f"-{expected}." in loaded_src(page, page.locator(".shot img").first)

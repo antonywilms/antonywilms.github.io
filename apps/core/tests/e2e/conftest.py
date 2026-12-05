@@ -29,7 +29,7 @@ AXE = ROOT / "node_modules" / "axe-core" / "axe.min.js"
 ARTIFACTS = ROOT / "e2e-artifacts"
 
 # Every page the real build holds. The nutriapp case study is a conditional route (ADR-0008): it
-# joins the layout and axe runs whenever the build has it (review 7d-3 AC-5).
+# joins the layout and axe runs whenever the build has it.
 PAGES = ("/", "/resume/", "/work/quizlive/", "/404.html") + (
     ("/work/nutriapp/",) if (BUILD / "work" / "nutriapp" / "index.html").is_file() else ()
 )
@@ -152,7 +152,7 @@ def visit(browser: Browser, site: str) -> Iterator[Any]:
     yield from visitor(browser, site)
 
 
-# The approved build (item 7d, reviews R2-5 and AC-11): a build where nutriapp's case study is
+# The approved build: a build where nutriapp's case study is
 # ready, from content whose every word about nutriapp is invented (content.invented_nutriapp).
 # Being fiction, it may go to the CI artifact, and Lighthouse measures it
 # (scripts/lighthouse_ci.py --root e2e-artifacts/approved-site/build).
@@ -170,7 +170,7 @@ def approved_build(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
     shutil.rmtree(APPROVED, ignore_errors=True)
     # The inputs (a copy of the real copy, edited) stay in a temporary folder, never in
-    # e2e-artifacts: only the built pages may reach the CI artifact (review SEC-1).
+    # e2e-artifacts: only the built pages may reach the CI artifact.
     facts, copy_dir = invented_nutriapp(tmp_path_factory.mktemp("invented-inputs"))
     out = APPROVED / "build"
     with override_settings(
