@@ -1,7 +1,8 @@
 {% comment %} The words of one experience card: when, role (h3), organisation, what it was, and an
-   optional second line. Each comes from the copy layer, so a missing one is simply not drawn. {% endcomment %}
+   optional second and third lines. Each comes from the copy layer, so a missing one is simply not drawn. {% endcomment %}
 {% if when %}<p class="exp-when">{{ when }}</p>{% endif %}
 <h3 class="exp-role">{{ role }}</h3>
 {% if org %}<p class="exp-org">{{ org }}</p>{% endif %}
 {% if body %}<p class="exp-body">{{ body }}</p>{% endif %}
+{% if also %}<p class="exp-body">{{ also }}</p>{% endif %}
 {% if more %}<p class="exp-body">{{ more }}</p>{% endif %}

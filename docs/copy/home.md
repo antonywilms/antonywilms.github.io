@@ -291,13 +291,13 @@ the screen-reader list are read from those dates, never typed here.
   - "Electrolux Group" [career-electrolux], at every width. The bar runs from 2016, when he was an
     analyst, so it carries no current title (review of item 4); the card gives the titles and
     says "Analyst until I graduated in 2017".
-- Segments, software lane:
-  - "CS50x" [education-cs50x] — the segment is dated by CS50x alone (2022), so it names that
-    course, not "CS50"; the card lists all three.
-  - "Quiz" [quizlive-origin] — the 2023 prototype, named as in the reference. Not "QuizLive", so it
-    does not read as the 2026 rebuild.
-  - "Tool" [career-electrolux-internal-tools] — not "Tools": with the QR code generator out
-    (draft), one tool is backed. Short, to fit a one-year bar; the card says what it is.
+- Segment, software lane: one continuous bar, "Software development"
+  [software-writing-code-since-2022], from 2022 to now, full blue as the Electrolux bar is full
+  amber (Antony, 2026-12-05). It replaced three one-year bars (CS50x, Quiz, Tool); the courses
+  and projects are told in the software card. Not "Full-stack development": the fact dates
+  writing code from 2022, and full-stack is his current title (fact-checker, 2026-12-05).
+- Below 65rem each lane lists its bars with their years, under its track (hidden from screen
+  readers, which read the bars' own words); only the Electrolux bar keeps its name inside there.
 - After a year, for a period that has not ended: "now" [ui] (screen-reader text, e.g.
   "Electrolux Group, 2016–now").
 
@@ -346,8 +346,9 @@ as its `alt` text and in text beside it (ADR-0010).
   - Chips, each one subject of the curriculum: "Scope" · "Schedule & cost" · "Risk" · "Agile" ·
     "AI in projects" [education-mba-fgv-focus]
   - Logo alt: "FGV" [ui]
-- Software, full width (QuizLive word mark)
-  - Word mark: "QuizLive" [projects.quizlive]
+- Software, full width (QuizLive and nutriapp word marks)
+  - Word marks: "QuizLive" [projects.quizlive] and, where nutriapp may be shown, its name
+    [projects.nutriapp.name]
   - "Writing code since 2022" [software-writing-code-since-2022] (not "2022 — now", which read
     as a job title held since 2022; review of item 4) · "Full-stack developer"
     [profile-headline-full-stack] · "Alongside my engineering job"
@@ -363,6 +364,11 @@ as its `alt` text and in text beside it (ADR-0010).
       decision of 2026-12-04, an exception to the visual-identity plan's "nothing implies
       unassisted work" (section 5, rule 4), because the repositories say how the code is built.
       The partner is not named.
+  - "Since 2026 I have also been building nutriapp, a practice-management SaaS for nutritionists,
+    as its sole developer." [nutriapp-since-2026, nutriapp-what, nutriapp-role], only where
+    nutriapp may be shown; "nutriapp" links to `/work/nutriapp` [ui]. "Been building", as the
+    fact says: nutriapp is in development (fact-checker, 2026-12-05). Approved by Antony and the
+    business partner on 2026-12-05.
   - "At my engineering job at Electrolux Group, in 2025–2026, I also built an internal Python tool
     that automates engineering report preparation." [career-electrolux-internal-tools]
     - A separate sentence: the tool was built at his job, not independently. Generic (ADR-0010):

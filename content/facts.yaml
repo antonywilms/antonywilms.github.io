@@ -430,6 +430,14 @@ facts:
     public: true
     status: approved  # reworded without naming the coding assistant, by Antony, 2026-12-04
 
+  - id: nutriapp-since-2026
+    section: projects
+    claim: >-
+      Antony has been building nutriapp since 2026.
+    evidence: {type: self, ref: "Confirmed by Antony, 2026-12-05"}
+    public: true
+    status: approved  # the year and the wording, by Antony and the business partner, 2026-12-05
+
   # What the nutriapp panel's legend and replay show (V.7 item 6b).
   - id: nutriapp-transcription
     section: projects
@@ -781,6 +789,7 @@ projects:
       - nutriapp-what
       - nutriapp-ai
       - nutriapp-role
+      - nutriapp-since-2026
       - nutriapp-transcription
       - nutriapp-ai-sources
       - nutriapp-dose-flag

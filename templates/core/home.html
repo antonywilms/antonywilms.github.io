@@ -92,7 +92,7 @@
 {% partialdef experience %}
 {% comment %} Experience (home.md section 5; ADR-0010): two lanes placed from the facts' years by
    apps/core/experience.py, then one card per role or school. Each lane is a list a screen reader
-   reads with its years; the bars, the band and the ticks are drawing. Logos are lazy: they sit
+   reads with its years; the bars and the ticks are drawing. Logos are lazy: they sit
    far below the fold. {% endcomment %}
 <section class="exp" id="experience" aria-labelledby="experience-heading">
   {% if c.exp_label %}<p class="exp-label">{{ c.exp_label }}</p>{% endif %}
@@ -103,11 +103,13 @@
     <div class="tl-lane">
       <p class="tl-lane-name"><span id="tl-lane-{{ forloop.counter }}">{{ lane.name }}</span>{% if lane.note %}<span class="tl-lane-note">{{ lane.note }}</span>{% endif %}</p>
       <div class="tl-track">
-        {% if lane.band %}<span class="tl-band col-start-{{ lane.band.start }} col-end-{{ lane.band.end }}" aria-hidden="true"></span>{% endif %}
         <ol class="tl-bars" role="list" aria-labelledby="tl-lane-{{ forloop.counter }}">
           {% for seg in lane.segments %}<li class="tl-seg tl-seg-{{ seg.tone }} col-start-{{ seg.span.start }} col-end-{{ seg.span.end }}"><span class="tl-seg-label{% if seg.always %} tl-seg-label-always{% endif %}">{% if seg.spoken %}<span aria-hidden="true">{{ seg.label }}</span><span class="sr-only">{{ seg.spoken }}</span>{% else %}{{ seg.label }}{% endif %}<span class="sr-only">, {{ seg.span.years }}</span></span></li>{% endfor %}
         </ol>
       </div>
+      {% comment %} Below the desktop step the bars are too narrow for their words: this list says
+         what each one is. Screen readers read the bars' own words instead. {% endcomment %}
+      <p class="tl-key" aria-hidden="true">{% for seg in lane.segments %}<span>{{ seg.span.years }} {{ seg.label }}</span>{% endfor %}</p>
     </div>
     {% endfor %}
     <p class="tl-ticks" aria-hidden="true">{% for year, column in timeline.ticks %}<span class="col-start-{{ column }}">{{ year }}</span>{% endfor %}</p>
@@ -141,8 +143,8 @@
     {% endif %}
     {% if c.card_software_role %}
     <li class="card exp-card exp-card-wide">
-      {% if c.card_software_mark %}<span class="logo-tile"><span class="logo-tile-word">{{ c.card_software_mark }}</span></span>{% endif %}
-      {% include "core/exp-card-text.html" with when=c.card_software_when role=c.card_software_role org=c.card_software_org body=c.card_software_body more=c.card_software_tool %}
+      {% if c.card_software_mark %}<span class="logo-tile"><span class="logo-tile-word">{{ c.card_software_mark }}</span>{% if software_mark_nutriapp %}<span class="logo-tile-word">{{ software_mark_nutriapp }}</span>{% endif %}</span>{% endif %}
+      {% include "core/exp-card-text.html" with when=c.card_software_when role=c.card_software_role org=c.card_software_org body=c.card_software_body also=software_nutriapp more=c.card_software_tool %}
     </li>
     {% endif %}
   </ul>

@@ -38,7 +38,6 @@ class LaneSpec:
     name: str
     note: str
     segments: tuple[SegmentSpec, ...]
-    band: bool = False  # a thin band behind the bars, dated by the note's cited facts
 
 
 LANES: tuple[LaneSpec, ...] = (
@@ -55,12 +54,9 @@ LANES: tuple[LaneSpec, ...] = (
     LaneSpec(
         "lane_software",
         "lane_software_note",
-        (
-            SegmentSpec("tl_cs50", "cs50"),
-            SegmentSpec("tl_quiz", "quiz"),
-            SegmentSpec("tl_tools", "tools"),
-        ),
-        band=True,
+        # One continuous bar from the first course to now (Antony, 2026-12-05): the projects
+        # and courses are told in the software card, not as one-year bars too narrow to name.
+        (SegmentSpec("tl_software", "software"),),
     ),
 )
 
@@ -85,7 +81,6 @@ class Segment:
 class Lane:
     name: Rendered
     note: Rendered | None
-    band: Span | None
     segments: tuple[Segment, ...]
 
 
@@ -152,10 +147,7 @@ def timeline(
                 raise TimelineError(f"{spec.name}: {after.span.years} overlaps {before.span.years}")
         if not segments:
             continue
-        note = c.get(spec.note)
-        band_periods = _periods(entries[spec.note], book) if spec.band and note is not None else []
-        band = span(band_periods, now) if band_periods else None
-        lanes.append(Lane(c[spec.name], note, band, tuple(segments)))
+        lanes.append(Lane(c[spec.name], c.get(spec.note), tuple(segments)))
     if not lanes:
         return None
     ticks = tuple(

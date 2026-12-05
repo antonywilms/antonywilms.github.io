@@ -274,9 +274,12 @@ def invented_nutriapp(directory: Path) -> tuple[Path, Path]:
     for key, value in home["home"].items():
         if not about_nutriapp(key, value):
             continue
-        words = f"Invented {key.replace('_', ' ')}"
+        # The key's own words, but never the product's name, and no link (its label is a word
+        # of the real sentence).
+        words = f"Invented {key.replace('_', ' ').replace('nutriapp', 'test nutri')}"
         if isinstance(value, dict) and "text" in value:
             value["text"] = words
+            value.pop("links", None)
         elif isinstance(value, str):
             home["home"][key] = words
     replay = home["nutri_replay"]

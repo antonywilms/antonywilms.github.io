@@ -274,15 +274,12 @@ home:
   tl_electrolux:
     text: Electrolux Group
     facts: [career-electrolux]
-  tl_cs50:
-    text: CS50x
-    facts: [education-cs50x]
-  tl_quiz:
-    text: Quiz
-    facts: [quizlive-origin]
-  tl_tools:
-    text: Tool
-    facts: [career-electrolux-internal-tools]
+  # One continuous bar, from the first course to now (Antony, 2026-12-05). "Software
+  # development", not "Full-stack development": the fact dates writing code from 2022 (CS50x),
+  # and full-stack is his current title, not a claim about 2022 (fact-checker and Codex).
+  tl_software:
+    text: Software development
+    facts: [software-writing-code-since-2022]
   tl_now: now
 
   # Cards
@@ -376,6 +373,7 @@ home:
   card_software_mark:
     text: QuizLive
     facts: [projects.quizlive]
+  card_software_mark_nutriapp: {verbatim: projects.nutriapp.name}
   card_software_when:
     text: Writing code since 2022
     facts: [software-writing-code-since-2022]
@@ -404,6 +402,14 @@ home:
       CS50P: fact:education-cs50p
       CS50W: fact:education-cs50w
       QuizLive: page:case_quizlive
+  # Shown only where nutriapp may be (services.home_context, with its case study).
+  card_software_nutriapp:
+    text: >-
+      Since 2026 I have also been building nutriapp, a practice-management SaaS
+      for nutritionists, as its sole developer.
+    facts: [nutriapp-since-2026, nutriapp-what, nutriapp-role]
+    links:
+      nutriapp: page:case_nutriapp
   card_software_tool:
     text: >-
       At my engineering job at Electrolux Group, in 2025–2026, I also built an
