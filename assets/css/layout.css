@@ -832,15 +832,6 @@
     background-color: var(--color-inset);
   }
 
-  /* Behind the software bars: the years the lane covers, as a thin band. */
-  .tl-band {
-    grid-row: 1;
-    align-self: center;
-    height: calc(var(--spacing) * 2);
-    border-radius: var(--radius-pill);
-    background-image: linear-gradient(90deg, var(--color-blue-tint), var(--color-blue-soft));
-  }
-
   .tl-bars {
     grid-row: 1;
     grid-column: 1 / -1;
@@ -867,12 +858,28 @@
   .tl-seg-x1 { background-color: var(--color-amber-soft); color: var(--color-amber-ink); }
   .tl-seg-volvo { background-color: var(--color-amber-mid); color: var(--color-amber-ink); }
   .tl-seg-electrolux { background-color: var(--color-amber); color: var(--color-amber-on); }
-  .tl-seg-cs50,
-  .tl-seg-quiz,
-  .tl-seg-tools { border-color: var(--color-accent-strong); color: var(--color-accent-strong); }
-  .tl-seg-cs50 { background-color: var(--color-blue-tint); }
-  .tl-seg-quiz,
-  .tl-seg-tools { background-color: var(--color-blue-soft); }
+  /* The software years, one continuous bar: full blue, as the Electrolux bar is full amber. */
+  .tl-seg-software {
+    border-color: var(--color-accent-strong);
+    background-color: var(--color-accent);
+    color: var(--color-accent-on);
+  }
+
+  /* Below the desktop step, under each lane: each bar's years and name, since the bars hold
+     no words there. */
+  .tl-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
+    margin: 0 0 calc(var(--spacing) * 2);
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+  }
+
+  .tl-key span {
+    white-space: nowrap;
+  }
 
   /* The exchange year was study, not a job: a pale bar with a dashed edge. */
   .tl-seg-bme {
@@ -981,6 +988,13 @@
     letter-spacing: var(--tracking-heading);
   }
 
+  /* Two projects' word marks in one tile, with a rule between them, as the school logos. */
+  .logo-tile-word + .logo-tile-word {
+    margin-inline-start: calc(var(--spacing) * 3);
+    border-inline-start: var(--rule) solid var(--color-line);
+    padding-inline-start: calc(var(--spacing) * 3);
+  }
+
   @media (min-width: 37.5rem) {
     .exp-heading {
       font-size: var(--text-4xl);
@@ -995,6 +1009,11 @@
       grid-template-columns: 9.5rem minmax(0, 1fr);
       align-items: center;
       gap: calc(var(--spacing) * 4);
+    }
+
+    .tl-key {
+      grid-column: 2;
+      margin-top: calc(var(--spacing) * -2);
     }
 
     .tl-ticks {
@@ -1018,6 +1037,11 @@
       text-overflow: ellipsis;
     }
 
+    /* Every bar shows its name from here. */
+    .tl-key {
+      display: none;
+    }
+
     .exp-cards {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -1027,15 +1051,11 @@
     }
   }
 
-  /* High-contrast mode drops the fills: the edges carry the bars and the band. */
+  /* High-contrast mode drops the fills: the edges carry the bars. */
   @media (forced-colors: active) {
     /* Only the colour: the exchange keeps its dashed edge. */
     .tl-seg {
       border-color: CanvasText;
-    }
-
-    .tl-band {
-      border: var(--rule) solid CanvasText;
     }
   }
 

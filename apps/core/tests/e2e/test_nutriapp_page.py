@@ -340,6 +340,14 @@ def test_nothing_real_about_nutriapp_reaches_the_approved_build(approved_build: 
     assert leaked == [], f"{len(leaked)} real text(s) about nutriapp in the approved build"
     # The hero's tests tile is there, invented.
     assert "Invented stat tests value" in built
+    # The software card names nutriapp by the build's own (invented) project name, with no
+    # link label from the real sentence.
+    home = (approved_build / "index.html").read_text(encoding="utf-8")
+    experience = home[
+        home.index('id="experience"') : home.index("</section>", home.index('id="experience"'))
+    ]
+    assert '<span class="logo-tile-word">Test Nutri</span>' in experience
+    assert ">nutriapp<" not in experience
     assert "Invented stat tests label" in built
     # The real app's screenshots show its real interface: this build draws none, so it ships
     # none.

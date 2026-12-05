@@ -198,7 +198,10 @@ def test_the_real_lanes_are_drawn_from_the_facts(client: Client) -> None:
     bars = re.findall(r'class="tl-seg tl-seg-([a-z0-9]+) col-start-(\d+) col-end-(\d+)"', section)
     assert ("volvo", "2", "4") in bars
     assert ("electrolux", "6", "17") in bars
-    assert ("cs50", "12", "13") in bars
+    # The software years: one continuous bar from 2022 to now (Antony, 2026-12-05).
+    assert ("software", "12", "17") in bars
+    assert [tone for tone, _, _ in bars].count("software") == 1
+    assert f'development<span class="sr-only">, 2022{EN_DASH}now</span>' in section
     # Read out with their years, a running one with the word for "now".
     assert f'<span class="sr-only">, 2016{EN_DASH}now</span>' in section
     assert "style=" not in section
@@ -268,14 +271,41 @@ def test_the_software_card_dates_the_coding_not_the_title(client: Client) -> Non
 
 
 def test_the_section_shows_no_draft(client: Client) -> None:
-    """The QR code generator, nutriapp and the Yellow Belt wait for their facts (and, for
-    nutriapp, the partner's approval)."""
-    page = client.get("/").content.decode()
-    section = page[
-        page.index('id="experience"') : page.index("</section>", page.index('id="experience"'))
-    ]
-    for word in ("QR code", "nutriapp", "Yellow Belt"):
+    """The QR code generator and the Yellow Belt wait for their facts."""
+    section = experience_html(client)
+    for word in ("QR code", "Yellow Belt"):
         assert word not in section
+
+
+def test_nutriapp_joins_the_software_card(client: Client) -> None:
+    """Antony, 2026-12-05: nutriapp's word mark beside QuizLive's, and a sentence linking its
+    case study; each lane's bars listed by years and name for a phone."""
+    section = experience_html(client)
+    assert '<span class="logo-tile-word">nutriapp</span>' in section
+    assert '<a href="/work/nutriapp/" class="link">nutriapp</a>, a' in section
+    assert "been building" in section
+    key = re.findall(r'<p class="tl-key" aria-hidden="true">(.*?)</p>', section)
+    assert len(key) == len(experience.LANES)
+    assert key[1] == f"<span>2022{EN_DASH}now Software development</span>"
+
+
+def test_nutriapp_leaves_experience_with_its_case_study(
+    client: Client, settings: Any, tmp_path: Path
+) -> None:
+    """Like Home's panel: its case study not ready, no word mark and no sentence."""
+    import yaml
+
+    settings.FACTS_SHOW_DRAFTS = False
+    raw = yaml.safe_load(Path(settings.FACTS_FILE).read_text(encoding="utf-8"))
+    for fact in raw["facts"]:
+        if fact["id"] == "nutriapp-problem":
+            fact["status"] = "draft"
+    target = tmp_path / "facts.yaml"
+    target.write_text(yaml.safe_dump(raw, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    settings.FACTS_FILE = target
+    section = experience_html(client)
+    assert "nutriapp" not in section
+    assert "QuizLive" in section
 
 
 def test_the_column_classes_are_generated() -> None:
@@ -304,10 +334,3 @@ def test_the_copy_cites_one_dated_fact_per_bar() -> None:
         for seg in lane.segments:
             cited = [ref for ref in home[seg.key].facts if ref in dated]
             assert len(cited) == 1, seg.key
-
-
-def test_only_the_software_lane_has_a_band(client: Client) -> None:
-    """Browser check: the product lane's note cites dated facts, but it has no band."""
-    assert [lane.band for lane in experience.LANES] == [False, True]
-    page = client.get("/").content.decode()
-    assert page.count('class="tl-band ') == 1

@@ -223,6 +223,12 @@ def renderer(book: FactBook, copy: CopyBook, *, show_drafts: bool) -> Renderer:
 # --------------------------------------------------------------------------- pages
 
 
+# Home's Experience entries that name nutriapp.
+NUTRI_EXPERIENCE: frozenset[str] = frozenset(
+    {"card_software_nutriapp", "card_software_mark_nutriapp"}
+)
+
+
 def home_context(book: FactBook, copy: CopyBook, *, show_drafts: bool) -> dict[str, Any]:
     render = renderer(book, copy, show_drafts=show_drafts)
     projects = {p.slug: p for p in book.visible_projects(show_drafts=show_drafts)}
@@ -239,6 +245,9 @@ def home_context(book: FactBook, copy: CopyBook, *, show_drafts: bool) -> dict[s
     sections = home_sections(c)
     # The tests tile names nutriapp: only where its panel is drawn, inside a drawn Work section.
     nutri_drawn = "nutriapp" in panels and "work" in sections
+    # Experience names nutriapp (a sentence, a word mark) only once its case study may exist,
+    # as the panel does.
+    exp = c if nutri else {k: v for k, v in c.items() if k not in NUTRI_EXPERIENCE}
     return {
         "c": c,
         "panels": panels,
@@ -249,7 +258,9 @@ def home_context(book: FactBook, copy: CopyBook, *, show_drafts: bool) -> dict[s
         **nutri_stage,
         "sheet": sheet_context(c, shared),
         "stats": hero_stats(c, nutri=nutri_drawn),
-        "timeline": experience.timeline(c, copy.group("home"), book),
+        "timeline": experience.timeline(exp, copy.group("home"), book),
+        "software_nutriapp": exp.get("card_software_nutriapp"),
+        "software_mark_nutriapp": exp.get("card_software_mark_nutriapp"),
         "mba_chips": chips(c, "card_mba"),
         "skills": skill_cards(c),
         "sections": sections,

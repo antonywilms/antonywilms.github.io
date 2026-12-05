@@ -92,7 +92,7 @@ Plan, rules, strategy and research: [docs/visual-identity-plan.md](docs/visual-i
   - [x] PR 3, code comments without internal planning ids (`test_comments.py` keeps them out)
 - [ ] Antony's notes after the pre-launch fixes (2026-12-05), in two PRs:
   - [x] PR A, nutriapp's screens open full size in a dialog on the page (close button, Escape, a tap outside; focus back on the screen), the plain link without script
-  - [ ] PR B, nutriapp (2026 to now) and QuizLive's 2026 rebuild on the experience timeline, bars of one year on a second row, a list of the bars on a phone, and nutriapp in the software card
+  - [x] PR B, the software lane as one bar, "Software development", 2022 to now (Antony's redesign after the first review); a list of the bars on a phone; nutriapp in the software card
 - [ ] Launch gate (ADR-0008 amendment), in order:
   - [ ] D7 settled with the nutriapp partner. Any material he keeps private is removed from the files **and** the history; because GitHub keeps pull-request diffs (`refs/pull/*`, PR #11 holds the nutriapp panel), that means a fresh public repository with a clean history (this one renamed and kept private) or a purge by GitHub Support
   - [ ] Before the visibility changes: a full-history gitleaks scan; branches, tags, open and closed PRs, their diffs and comments, Actions logs and artifacts (including dry runs) reviewed
