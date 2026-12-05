@@ -6,3 +6,19 @@
 # date at most 30 days ahead. The check fails after the review date, when the advisory changes
 # severity, and when it is no longer reported (then delete the entry).
 # Adding or extending an entry goes through the dependency-auditor and security-reviewer.
+
+[[advisory]]
+id = "GHSA-c6wh-w8c3-cv3g"
+package = "glob"
+severity = "moderate"
+reason = """
+An absolute `ignore` pattern is skipped when the root or cwd path contains braces. The
+vulnerable glob 7.2.3 is a development dependency only: Lighthouse CI (@lhci/cli 0.16.1 ->
+chrome-launcher 0.13.4 -> rimraf 3.0.2) uses rimraf to delete Chrome's temporary profile
+folder; it passes rimraf no options, so rimraf 3 calls glob with its defaults {nosort,
+silent} and never with `ignore`, and the bypassed check is never used. No visitor input
+reaches it and nothing from it ships to the site. On 2026-12-04 glob 7 has no patched release; @lhci/cli 0.16.1 is the latest and pins
+chrome-launcher ^0.13.4. npm's suggested fix is a downgrade to @lhci/cli 0.3.3. The other
+glob in the tree (14.0.7, through lighthouse -> @sentry/node) is outside the affected range.
+"""
+review_by = 2027-01-03
