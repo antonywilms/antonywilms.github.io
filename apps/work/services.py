@@ -187,8 +187,7 @@ def nutriapp_context(book: FactBook, copy: CopyBook, *, show_drafts: bool) -> di
         "decisions": bool(decisions(c, NUTRI_DECISIONS)),
         # The replay's own limits (invented data, not the real interface) stand on their own.
         "limits": "limits_1" in c or (replay["nu"] is not None and "limits_replay" in c),
-        "built": bool(present(c, "built_1", "built_2", "built_3"))
-        or ("stack_label" in c and bool(stack)),
+        "built": bool(present(c, "built_1", "built_3")) or ("stack_label" in c and bool(stack)),
         "next": "next_1" in c,
     }
     return {

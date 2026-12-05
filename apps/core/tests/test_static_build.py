@@ -1375,3 +1375,56 @@ def test_prune_keeps_what_a_page_names_and_nothing_else(tmp_path: Path) -> None:
     removed = static_build.prune_unused_static(tmp_path, {"/": page})
     assert removed == ["img/nutriapp/a.webp", "img/nutriapp/b.2.webp"]
     assert [p.name for p in folder.iterdir()] == ["a.1.webp"]
+
+
+ASSISTANT = "Claude Code"
+
+
+def assistant_named(texts: dict[str, str]) -> list[str]:
+    """The published files that name the coding assistant: HTML by its markup and by the text it
+    shows (a tag or an entity inside the name does not hide it), the rest as written."""
+    from apps.core.tests.test_confidential import html_holds
+
+    return [
+        name
+        for name, text in sorted(texts.items())
+        if (
+            html_holds(text, ASSISTANT)
+            if name.endswith(".html")
+            else ASSISTANT.casefold() in " ".join(text.split()).casefold()
+        )
+    ]
+
+
+def test_the_assistant_is_found_written_split_or_in_data() -> None:
+    assert assistant_named({"a.html": "<p>Built with Claude <strong>Code</strong>.</p>"}) == [
+        "a.html"
+    ]
+    assert assistant_named({"b.html": "<p>Claude&nbsp;Code</p>"}) == ["b.html"]
+    assert assistant_named({"e.html": '<img alt="Claude&nbsp;Code" src="x.webp">'}) == ["e.html"]
+    assert assistant_named({"f.html": '<a aria-label="Claude&#32;Code" href="/">x</a>'}) == [
+        "f.html"
+    ]
+    assert assistant_named({"c.json": '{"say": "claude code"}', "d.html": "<p>Code</p>"}) == [
+        "c.json"
+    ]
+
+
+def test_the_published_site_never_names_the_coding_assistant(
+    env: BuildEnv, settings: Any, tmp_path: Path
+) -> None:
+    """How the code is built is told by the repositories, not the site (Antony, 2026-12-04,
+    after the recruiter review): no page, script or data file, nor the résumé PDF, says it."""
+    from pypdf import PdfReader
+
+    real_content(settings, env, tmp_path)
+    build(env, allow_provisional=True)
+    texts = {
+        path.relative_to(env.out).as_posix(): path.read_text(encoding="utf-8", errors="ignore")
+        for pattern in ("*.html", "*.js", "*.json")
+        for path in env.out.rglob(pattern)
+    }
+    pdf = env.out / "resume.pdf"
+    assert pdf.is_file(), "the build has no résumé PDF to check"
+    texts["resume.pdf"] = " ".join(page.extract_text() for page in PdfReader(pdf).pages)
+    assert assistant_named(texts) == []

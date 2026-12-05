@@ -90,7 +90,7 @@ with the access date. Screenshots, if any, stay out of git.
 3. **Synthetic data only** in every demo, panel and screenshot. No nutriapp patient data, no
    Electrolux material. Employer logos appear only on the career timeline, under D17.
 4. **Authorship explicit.** QuizLive's first version was a prototype built with a partner; nutriapp
-   has a business partner who handles everything outside the code (draft fact); nothing implies unassisted work (see the `fact-checker`).
+   has a business partner who handles everything outside the code (draft fact); nothing implies unassisted work (see the `fact-checker`). Exception decided by Antony on 2026-12-04, after the recruiter review: the site names no coding assistant, because the public repositories (this one and QuizLive's) say how the code is built; nutriapp's role reads "Sole developer" with no mention of it.
 5. **Nothing from nutriapp is public** until the partner agrees (D7); until then it appears only in
    local previews, marked draft.
 6. **Copy nothing distinctive** from any reference site (layout, illustration, wordmark, copy).

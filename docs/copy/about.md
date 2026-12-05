@@ -66,7 +66,6 @@ brackets, `[ui]` for interface text, "render verbatim" means the page reads the 
 ## 3. How this site is built
 
 - `<h2 id="how-this-site-is-built">`: "How this site is built" [ui]
-- "I build this site with Claude Code, an AI coding assistant." [skills-ai-assisted-workflow]
 - "I approve each plan before work starts." [skills-ai-assisted-workflow]
 - "Non-obvious decisions are recorded as ADRs." [skills-ai-assisted-workflow]
 - "Automated checks run before every commit." [skills-ai-assisted-workflow]

@@ -48,8 +48,7 @@ work_nutriapp:
   role_h2: My role
   role_1:
     text: >-
-      I am the sole developer, and I build nutriapp with Claude Code, an AI
-      coding assistant.
+      I am the sole developer of nutriapp.
     facts: [nutriapp-role]
   role_2:
     text: A business partner handles everything outside the code.
@@ -200,10 +199,6 @@ work_nutriapp:
       Every architecture decision is written down as a decision record, 36 of
       them by December 2026.
     facts: [nutriapp-decision-records]
-  built_2:
-    text: >-
-      Claude Code builds the code changes, and a second AI agent, Codex, reviews them. Neither approves its own work. This process was adopted in November 2026 as a 30-day trial.
-    facts: [nutriapp-cross-review]
   built_3:
     text: >-
       Its automated test suite has 5,386 passing tests, as of December 2026.

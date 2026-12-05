@@ -386,3 +386,16 @@ def test_the_screen_files_are_light_webp_of_the_declared_size() -> None:
                 assert image.format == "WEBP"
                 assert image.size == (width, height), path.name
             assert path.stat().st_size < 150_000, path.name
+
+
+def test_both_case_studies_link_the_github_profile(client: Client, settings: Any) -> None:
+    """Recruiter review, 2026-12-04: the GitHub profile one tap away on each case study; the
+    nutriapp label never says "code" (its code is private)."""
+    settings.FACTS_SHOW_DRAFTS = False
+    for url in (URL, "/work/quizlive/"):
+        html = client.get(url).content.decode()
+        assert (
+            '<a href="https://github.com/antonywilms" class="btn btn-secondary">GitHub profile</a>'
+            in html
+        ), url
+    assert ">View the code</a>" in client.get("/work/quizlive/").content.decode()

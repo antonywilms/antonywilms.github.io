@@ -55,11 +55,9 @@ removed on the server before text reaches an AI provider).
 ## 2. My role
 
 - `<h2>`: "My role" [ui]
-- "I am the sole developer, and I build nutriapp with Claude Code, an AI coding assistant."
-  [nutriapp-role]
+- "I am the sole developer of nutriapp." [nutriapp-role]
 - "A business partner handles everything outside the code." [nutriapp-role]
-  - The partner is never named. How the code changes are built and reviewed is in "How it is built"
-    [nutriapp-cross-review], so it is not repeated here.
+  - The partner is never named. The page names no coding assistant (Antony, 2026-12-04).
 
 ## 3. The replay
 
@@ -171,7 +169,6 @@ removed on the server before text reaches an AI provider).
 - "Stack:" [ui] then the project's `stack` as a plain list, from the visible project.
 - "Every architecture decision is written down as a decision record, 36 of them by December
   2026." [nutriapp-decision-records]
-- "Claude Code builds the code changes, and a second AI agent, Codex, reviews them. Neither approves its own work. This process was adopted in November 2026 as a 30-day trial." [nutriapp-cross-review]
 - "Its automated test suite has 5,386 passing tests, as of December 2026." [nutriapp-tests]
 - No "View the code" and no "How this site is built" link: nutriapp's code is private.
 
@@ -184,4 +181,5 @@ removed on the server before text reaches an AI provider).
 
 - The links' name: "Links" [ui]
 - "Email me" (`shared.email_me`) → `mailto:{contact_email}`, when the address is set [ui]
+- "GitHub profile" (`shared.github_profile`) → the GitHub profile, when it is set [ui]
 - "Back to Work" → `/#work` when Home draws its Work section, else `/` [ui]

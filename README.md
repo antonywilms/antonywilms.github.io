@@ -1,19 +1,21 @@
-# Portfolio
+# antonywilms.github.io
 
-Source code of Antony's developer portfolio — a Django 6.1 site where every claim is backed by evidence and every page is built to the same standards as a production product.
+The source of [antonywilms.github.io](https://antonywilms.github.io), the portfolio of Antony Wilms, a full-stack Python/Django developer. The site is itself a portfolio piece: a Django 6.1 project that renders every page ahead of time and publishes them to GitHub Pages.
 
-> **Status:** design phase (F2): the visual direction is in review. The public site launches in December 2026. See [PLANNING.md](PLANNING.md).
+![The portfolio's home page](docs/img/readme-home.webp)
 
-## What makes this codebase different
+## What to read first
 
-- **A single source of truth for every claim.** Everything the site says about its author lives in [`content/facts.yaml`](content/facts.yaml), with evidence for each entry. The loader rejects claims without evidence and result numbers without a verifiable source, and the site refuses to start with an invalid file ([ADR-0002](docs/adr/0002-facts-single-source-of-truth.md)).
-- **Server-rendered, no SPA.** Django templates, with HTMX and Alpine.js planned for the interactive layer on top of Django 6 template partials ([ADR-0001](docs/adr/0001-django-htmx-monolith.md)).
-- **Strict by default.** Built-in Content Security Policy with no third-party origins, mypy in strict mode, ≥ 90% test coverage enforced in CI, `check --deploy` with zero warnings.
-- **Reviewed by a team of agents.** Builder agents for Claude Code write the changes, and reviewer agents (security, accessibility, performance, responsive QA, fact-checking and more) check each pull request before it merges — see [CLAUDE.md](CLAUDE.md#agent-team).
+- **On the site:** the two case studies, [QuizLive](https://antonywilms.github.io/work/quizlive/) (real-time quizzes over WebSockets; [its code is public](https://github.com/antonywilms/quizlive)) and [nutriapp](https://antonywilms.github.io/work/nutriapp/) (a practice-management SaaS with AI that only proposes).
+- **In the code:**
+  - [`content/facts.yaml`](content/facts.yaml) and [`apps/core/facts.py`](apps/core/facts.py): every claim the site makes about its author is a fact with evidence; the loader rejects a claim without it, and a draft never reaches the published site ([ADR-0002](docs/adr/0002-facts-single-source-of-truth.md)).
+  - [`apps/core/static_build.py`](apps/core/static_build.py): the static build. It renders every page, checks links, weight and the Content Security Policy, renders the résumé PDF, and leaves out of the published site any nutriapp screenshot no page shows ([ADR-0008](docs/adr/0008-static-build-github-pages.md)).
+  - [`static/js/replay.js`](static/js/replay.js): the replays on the home page, a small engine that steps through states the server computes; every page works without JavaScript.
+  - [`docs/adr/`](docs/adr/): the decisions and their trade-offs.
 
 ## Stack
 
-Python 3.14 · Django 6.1 · Tailwind CSS v4 · PostgreSQL · uv · pytest · GitHub Actions — HTMX and Alpine.js arrive with the interactive features (phase F3).
+Python 3.14 · Django 6.1 · Tailwind CSS v4 · uv · pytest and Playwright · Lighthouse CI · GitHub Actions and Pages. Server-rendered templates with a little vanilla JavaScript; no third-party origins (fonts, scripts and styles are self-hosted).
 
 ## Run it locally
 
@@ -78,18 +80,20 @@ At launch, in GitHub's settings: Pages → Source "GitHub Actions"; Environments
 `github-pages` limited to the `main` branch; branch protection on `main`; then the variables.
 The full launch gate is in `PLANNING.md`.
 
+## How it is built
+
+Development is AI-assisted with Claude Code; Antony owns the code and decides the architecture. He approves each plan before work starts, and non-obvious decisions are recorded as ADRs. The full quality checks (`scripts/check.py`: tests, browser tests, Lighthouse and more) run before each commit and in CI; the pre-commit hooks run formatting, linting and the secrets scan. [`CLAUDE.md`](CLAUDE.md) holds the project's rules.
+
 ## Project layout
 
 ```
-apps/core/        facts loader, system checks, home page, health check
-config/settings/  base, dev, test and prod settings
-content/          facts.yaml
-docs/adr/         architecture decision records
-templates/        base layout and partials
+apps/core/        facts, page copy, home and résumé, the static build, the replays' states
+apps/work/        the case studies
+config/settings/  base, dev, test, static and prod settings
+content/          facts.yaml and the page copy (copy/*.yaml)
+docs/             ADRs, page scripts, design system
+templates/        pages, components and partials
 assets/css/       Tailwind entry point and design tokens
-.claude/          agents, hooks and slash commands for Claude Code
+static/           fonts, images and replay.js
+scripts/          check.py, the build server, Lighthouse CI
 ```
-
-## How it is built
-
-Development is AI-assisted with Claude Code. Antony owns the code and decides the architecture: he approves each plan before work starts, non-obvious decisions are recorded as ADRs, and automated checks run before every commit. The agent setup in `.claude/` is part of how quality is enforced.

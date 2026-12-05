@@ -17,6 +17,9 @@ shared:
   email_me: Email me
   how_built: How this site is built
   resume_pdf: Résumé PDF
+  # The GitHub profile, on the case studies (after the recruiter review, 2026-12-04). Not
+  # "code": nutriapp's code is private.
+  github_profile: GitHub profile
   footer_copyright:
     text: "© {current_year} Antony Wilms"
     facts: [profile.name]

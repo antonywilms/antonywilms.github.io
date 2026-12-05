@@ -304,14 +304,14 @@ facts:
   - id: skills-ai-assisted-workflow
     section: skills
     claim: >-
-      Builds this portfolio with Claude Code, an AI coding assistant: he
-      approves each plan before work starts, non-obvious decisions are
-      recorded as ADRs, and automated checks run before every commit.
+      Builds this portfolio in planned steps: he approves each plan before
+      work starts, non-obvious decisions are recorded as ADRs, and automated
+      checks run before every commit.
     evidence:
       type: repo
       ref: "CLAUDE.md, docs/adr/, .pre-commit-config.yaml and scripts/check.py in this repository"
     public: true
-    status: approved
+    status: approved  # reworded without naming the coding assistant, by Antony, 2026-12-04
 
   # Approved by Antony on 2026-11-18. It does not say he reviews every change:
   # merges after green CI and passing reviewer agents do not wait for him.
@@ -425,11 +425,10 @@ facts:
   - id: nutriapp-role
     section: projects
     claim: >-
-      Sole developer, building it with Claude Code, an AI coding assistant; a
-      business partner handles everything outside the code.
-    evidence: {type: self, ref: "Partnership; Claude Code confirmed by Antony, 2026-11-25"}
+      Sole developer; a business partner handles everything outside the code.
+    evidence: {type: self, ref: "Partnership; confirmed by Antony, 2026-11-25"}
     public: true
-    status: approved  # by Antony, with the business partner's agreement, 2026-12-02
+    status: approved  # reworded without naming the coding assistant, by Antony, 2026-12-04
 
   # What the nutriapp panel's legend and replay show (V.7 item 6b).
   - id: nutriapp-transcription
@@ -557,16 +556,6 @@ facts:
     public: true
     status: approved  # by Antony, with the business partner's agreement, 2026-12-02
 
-  - id: nutriapp-cross-review
-    section: projects
-    claim: >-
-      Claude Code builds the code changes and a second AI agent, Codex,
-      reviews them; neither approves its own work. Adopted in November 2026 as
-      a 30-day trial.
-    evidence: {type: repo, ref: "nutriapp private repository, ADR-0036"}
-    public: true
-    status: approved  # by Antony, with the business partner's agreement, 2026-12-02
-
   - id: nutriapp-status
     section: projects
     claim: >-
@@ -651,7 +640,7 @@ facts:
       Live quiz platform for sales-team training: hosts build quizzes, players
       join by PIN without an account, and questions, the remaining time and
       the leaderboard reach every screen in real time over WebSockets.
-    evidence: {type: repo, ref: "Private repository github.com/antonywilms/quizlive"}
+    evidence: {type: repo, ref: "https://github.com/antonywilms/quizlive (public since 2026-12-04)"}
     public: true
     status: approved
 
@@ -690,14 +679,13 @@ facts:
     section: projects
     claim: >-
       The 2026 rebuild is Antony's own project, built without the 2023
-      partner. He builds it with Claude Code, an AI coding assistant, in
-      small steps; the project's planning file and commit messages record
-      the steps and the reasons for the main decisions.
+      partner. He builds it in small steps; the project's planning file and
+      commit messages record the steps and the reasons for the main decisions.
     evidence:
       type: repo
       ref: "QuizLive CLAUDE.md, planning.md and commit history (most commits carry a Co-Authored-By: Claude trailer); Claude Code confirmed by Antony"
     public: true
-    status: approved
+    status: approved  # reworded without naming the coding assistant, by Antony, 2026-12-04
 
   # Reworded and re-approved on 2026-11-18 (V.6 copy round 2): the earlier
   # text said WebSockets reduced database writes; polling multiplied reads.
@@ -807,7 +795,6 @@ projects:
       - nutriapp-ai-data-classes
       - nutriapp-deidentification-model
       - nutriapp-decision-records
-      - nutriapp-cross-review
       - nutriapp-status
       - nutriapp-tests
       - nutriapp-screen-meal-plan

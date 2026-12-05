@@ -479,10 +479,10 @@ def test_hero_renders_the_direction_c_copy(client: Client) -> None:
     raw = home(client)
     page = text_of(raw).replace(RSQUO, "'").replace(NBSP, " ")
     for words in (
-        "Full-stack developer · Python · JavaScript · Curitiba, Brazil",
+        "Full-stack Python/Django developer · Curitiba, Brazil",
         "I've engineered products since 2011. Now I build them as software.",
         "Product development at Volvo Group and Electrolux Group, and now full-stack web apps",
-        "Global &amp; Regional Domain Manager at Electrolux Group",
+        "5,386 passing tests in nutriapp · Dec 2026",
         "3 Harvard CS50 certificates",
         "Pause animation",
     ):
@@ -613,3 +613,38 @@ def test_the_card_waits_for_the_code_to_leave() -> None:
     code_gone = min(at for at, opacity in stops("sheet-code") if opacity == "0" and at > code_gone)
     card_starts = max(at for at, opacity in stops("sheet-card") if opacity == "0" and at < 90)
     assert card_starts >= code_gone
+
+
+def test_contact_links_the_github_profile(client: Client) -> None:
+    """Recruiter review, 2026-12-04: GitHub beside LinkedIn in Contact."""
+    raw = home(client)
+    contact = raw[raw.index('id="contact"') :]
+    assert 'href="https://github.com/antonywilms"' in contact
+    assert contact.index(">LinkedIn<") < contact.index(">GitHub<")
+
+
+@pytest.mark.parametrize(
+    "withdrawn",
+    ["nutriapp-problem", "software-full-stack-spec-to-product"],
+    ids=["case-study-not-ready", "work-heading-withdrawn"],
+)
+def test_the_tests_tile_shows_only_with_nutriapps_panel(
+    client: Client, settings: Any, tmp_path: Path, withdrawn: str
+) -> None:
+    """Review PR 1, AC-5: the hero's tests tile names nutriapp, so it goes when the panel goes:
+    the case study not ready, or the whole Work section withdrawn (its heading's fact a draft),
+    while nutriapp-tests itself stays approved."""
+    import yaml
+
+    settings.FACTS_SHOW_DRAFTS = False
+    assert "passing tests in nutriapp" in home(client)
+    raw = yaml.safe_load(Path(settings.FACTS_FILE).read_text(encoding="utf-8"))
+    for fact in raw["facts"]:
+        if fact["id"] == withdrawn:
+            fact["status"] = "draft"
+    target = tmp_path / "facts.yaml"
+    target.write_text(yaml.safe_dump(raw, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    settings.FACTS_FILE = target
+    page = home(client)
+    assert "passing tests in nutriapp" not in page
+    assert 'id="project-nutriapp"' not in page

@@ -15,8 +15,8 @@ home:
     text: Portrait of Antony Wilms
     facts: [profile.name]
   eyebrow:
-    text: "Full-stack developer · Python · JavaScript · {location}"
-    facts: [profile-headline-full-stack, skills-backend, skills-frontend, profile.location]
+    text: "Full-stack Python/Django developer · {location}"
+    facts: [profile-headline-full-stack, profile.location]
   h1_engineered:
     text: I've engineered products since 2011.
     facts: [career-product-development-since-2011]
@@ -43,7 +43,7 @@ home:
     text: "2011"
     facts: [career-product-development-since-2011]
   stat_since_label:
-    text: in product development since
+    text: in mechanical product development since
     facts: [career-product-development-since-2011]
   stat_stack_value:
     text: Full stack
@@ -51,12 +51,14 @@ home:
   stat_stack_label:
     text: AI SaaS and real-time apps, from spec to working application
     facts: [software-full-stack-spec-to-product]
-  stat_role_value:
-    text: Global & Regional
-    facts: [career-electrolux]
-  stat_role_label:
-    text: Domain Manager at Electrolux Group
-    facts: [career-electrolux]
+  # nutriapp's dated test run (nutriapp-tests): the tile in place of the Electrolux title
+  # (Antony, 2026-12-04, after the recruiter review). Dated, as the count is a measured run.
+  stat_tests_value:
+    text: "5,386"
+    facts: [nutriapp-tests]
+  stat_tests_label:
+    text: passing tests in nutriapp · Dec 2026
+    facts: [nutriapp-tests]
   stat_cs50_value:
     text: "3"
     facts: [education-cs50x, education-cs50p, education-cs50w]
@@ -130,8 +132,7 @@ home:
     facts: [nutriapp-what]
   nu_role:
     text: >-
-      I am the sole developer and build it with Claude Code, an AI coding
-      assistant; a business partner handles everything outside the code.
+      I am the sole developer; a business partner handles everything outside the code.
     facts: [nutriapp-role]
   nu_legend_1_lead:
     text: Records the consultation
@@ -196,8 +197,7 @@ home:
     facts: [quizlive-what, quizlive-rebuild, quizlive-origin]
   ql_role:
     text: >-
-      The rebuild is my own project, built with Claude Code, an AI coding
-      assistant.
+      The rebuild is my own project; its planning file and commit messages record its steps.
     facts: [quizlive-role]
   # Legend: a bold lead and a plain tail, two entries citing the SAME facts, so they show or
   # drop together. The numbers match the aria-hidden markers on the stage.
@@ -390,8 +390,7 @@ home:
       Three Harvard CS50 certificates: CS50x in 2022, CS50P and CS50W in 2023.
       Then QuizLive, a live quiz platform for sales-team training. Its first
       version, in 2023, was a prototype built with a partner. In 2026 I rebuilt
-      it from scratch with WebSockets. The rebuild is my own project, built
-      with Claude Code, an AI coding assistant.
+      it from scratch with WebSockets. The rebuild is my own project, built in small steps.
     facts:
       - education-cs50x
       - education-cs50p
@@ -501,6 +500,7 @@ home:
       {weekly_hours} hours a week. Tell me what you are building.
     facts: [profile.availability]
   contact_linkedin: LinkedIn
+  contact_github: GitHub
 
 # The invented game from home.md, "Synthetic replay content". Not real QuizLive data; the
 # points are display values, not QuizLive's scoring rules.
