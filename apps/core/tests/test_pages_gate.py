@@ -280,3 +280,24 @@ def test_the_decision_names_its_attempt(gate: ModuleType, tmp_path: Path) -> Non
     env = env_for(tmp_path, GITHUB_RUN_ATTEMPT="3")
     gate.main(env, answering({"full_name": REPO, "visibility": "public"}))
     assert (tmp_path / "output").read_text(encoding="utf-8") == "publish=true\nattempt=3\n"
+
+
+def test_the_workflow_hands_the_gate_every_name_it_reads() -> None:
+    """A name renamed on one side only would never publish, silently (the gate fails closed).
+    The gate job runs outside the github-pages environment, so PUBLISH_SITE and PUBLISH_AUTO
+    are read as repository variables: an environment variable of the same name is not seen
+    (found on launch day, 2026-12-06)."""
+    import re
+
+    import yaml
+
+    read = set(re.findall(r'env\.get\("([A-Z_]+)"', SCRIPT.read_text(encoding="utf-8")))
+    needed = {name for name in read if not name.startswith("GITHUB_")}  # GitHub sets those
+    pages = ROOT / ".github" / "workflows" / "pages.yml"
+    gate = yaml.safe_load(pages.read_text(encoding="utf-8"))["jobs"]["gate"]
+    run = "python scripts/pages_gate.py"
+    step = next(s for s in gate["steps"] if s.get("run", "").strip() == run)
+    assert needed <= set(step["env"]), sorted(needed - set(step["env"]))
+    assert "environment" not in gate
+    assert step["env"]["PUBLISH_SITE"] == "${{ vars.PUBLISH_SITE }}"
+    assert step["env"]["PUBLISH_AUTO"] == "${{ vars.PUBLISH_AUTO }}"

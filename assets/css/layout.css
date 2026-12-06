@@ -65,17 +65,28 @@
     line-height: var(--text-sm--line-height);
   }
 
+  /* On a phone one phrase a line, with no dot to lead a wrapped line; from 40rem one line, a
+     middle dot between the phrases. Each phrase is a span, so the dot is never inside the
+     link. */
   .site-footer-built {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    column-gap: calc(var(--spacing) * 2);
+    flex-direction: column;
+    align-items: start;
   }
 
-  /* A middle dot between the phrases, drawn only: its alternative text is empty. */
-  .site-footer-built > * + *::before {
-    content: "·" / "";
-    margin-inline-end: calc(var(--spacing) * 2);
+  @media (min-width: 40rem) {
+    .site-footer-built {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      column-gap: calc(var(--spacing) * 2);
+    }
+
+    /* Drawn only: its alternative text is empty. */
+    .site-footer-built > * + *::before {
+      content: "·" / "";
+      margin-inline-end: calc(var(--spacing) * 2);
+    }
   }
 
   @media (min-width: 40rem) {
@@ -964,6 +975,14 @@
    */
   .exp-body a {
     padding-block: calc((var(--spacing-tap) - 1em) / 2);
+  }
+
+  /* The résumé's "Case study" links: a 44 px target on screen from inline padding, so the line
+     and the printed page do not move. */
+  @media screen {
+    .resume-link {
+      padding-block: calc((var(--spacing-tap) - 1em) / 2);
+    }
   }
 
   .exp-chips {

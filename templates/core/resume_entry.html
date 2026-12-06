@@ -5,5 +5,5 @@
     {% for line in entry.lines %}<li>{{ line }}</li>{% endfor %}
   </ul>
   {% if entry.stack %}<p class="resume-stack"><span>{{ c.stack }}</span> {% for tech in entry.stack %}<span class="chip">{{ tech }}</span>{% if not forloop.last %} {% endif %}{% endfor %}</p>{% endif %}
-  {% if entry.link %}<p><a href="{{ entry.link.href }}" class="link">{{ entry.link.text }}</a></p>{% endif %}
+  {% if entry.link %}<p><a href="{{ entry.link.href }}" class="link resume-link">{{ entry.link.text }}</a></p>{% endif %}
 </div>

@@ -211,7 +211,7 @@ def test_a_ready_case_study_is_published_and_linked(
     home = (env.out / "index.html").read_text(encoding="utf-8")
     assert 'href="/work/nutriapp/" class="link link-tap"' in home
     resume = (env.out / "resume" / "index.html").read_text(encoding="utf-8")
-    assert '<a href="/work/nutriapp/" class="link">Case study</a>' in resume
+    assert '<a href="/work/nutriapp/" class="link resume-link">Case study</a>' in resume
     assert any(link.endswith("/work/nutriapp/") for link in pdf_links(env.out / "resume.pdf"))
 
 
@@ -1287,7 +1287,7 @@ def test_the_real_home_publishes_working_links_and_anchors(env: BuildEnv, settin
     case = (env.out / "work" / "quizlive" / "index.html").read_text(encoding="utf-8")
     assert '<a href="/work/quizlive/" class="link link-tap">Read the case study</a>' in home
     assert '<a href="/work/quizlive/" class="link">QuizLive</a>' in home
-    assert '<a href="/work/quizlive/" class="link">Case study</a>' in resume
+    assert '<a href="/work/quizlive/" class="link resume-link">Case study</a>' in resume
     assert f'<script src="{script.group(1)}" defer>' in case
 
 
