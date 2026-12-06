@@ -279,9 +279,10 @@ NUTRI_FACTS = (
 
 @pytest.mark.usefixtures("nutriapp_problem_placeholder")
 def test_the_preview_shows_nutriapp_first_and_the_yellow_belt_with_badges(
-    client: Client, settings: Any
+    client: Client, settings: Any, tmp_path: Path
 ) -> None:
-
+    # The Yellow Belt is approved since 2026-12-06: made a draft here, the example of one.
+    facts_with(tmp_path, settings, education_lean_six_sigma_yellow_belt={"status": "draft"})
     settings.FACTS_SHOW_DRAFTS = True
 
     page = article(resume(client))
@@ -291,7 +292,7 @@ def test_the_preview_shows_nutriapp_first_and_the_yellow_belt_with_badges(
     assert text.index(claim("nutriapp-what")) < text.index(claim("quizlive-what"))
 
     belt = next(
-        item for item in re.findall(r"<li>.*?</li>", page, re.S) if "Yellow Belt training" in item
+        item for item in re.findall(r"<li>.*?</li>", page, re.S) if "Yellow Belt, Seta" in item
     )
 
     assert "draft-badge" in belt
@@ -305,8 +306,10 @@ def test_the_preview_shows_nutriapp_first_and_the_yellow_belt_with_badges(
 
 
 @pytest.mark.usefixtures("nutriapp_hidden")
-def test_production_shows_neither_draft_entry(client: Client, settings: Any) -> None:
-
+def test_production_shows_neither_draft_entry(
+    client: Client, settings: Any, tmp_path: Path
+) -> None:
+    facts_with(tmp_path, settings, education_lean_six_sigma_yellow_belt={"status": "draft"})
     settings.FACTS_SHOW_DRAFTS = False
 
     text = words(article(resume(client)))

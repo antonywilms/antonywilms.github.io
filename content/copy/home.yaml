@@ -106,7 +106,7 @@ home:
   work_label: Selected work
   # Shown only while nutriapp's facts may be shown; work_h2 takes its place otherwise.
   work_h2_two:
-    text: Two products I built end to end.
+    text: Two products, built end to end.
     facts: [nutriapp-what, quizlive-what, software-full-stack-spec-to-product]
   # With QuizLive alone (Antony, 2026-11-25). Passive, so it claims no sole authorship; QuizLive
   # is not deployed (quizlive-how-built), so no "shipped", "in production" or "live".
@@ -229,8 +229,8 @@ home:
     coming in and the leaderboard. Alex's screen shows the answer Alex chose
     and the result. Final leaderboard: Priya first, Tomas second, Ines third.
 
-  # 5. Experience (direction C, ADR-0010). nutriapp, the QR code generator and the
-  # Yellow Belt wait for their facts; the section reads whole without them.
+  # 5. Experience (direction C, ADR-0010). The QR code generator waits for its fact, and the
+  # Yellow Belt is on the résumé only; the section reads whole without them.
   exp_label: Experience
   exp_h2:
     text: Two tracks, one engineer.

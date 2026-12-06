@@ -133,10 +133,12 @@ the V.6 Work rows (QuizLive and CS50) and "How I work" left Home in item 6 (sect
 earlier versions of this script); their facts stay in facts.yaml.
 
 - Kicker: "Selected work" [ui]
-- `<h2>`, with nutriapp on the page: "Two products I built end to end." [nutriapp-what,
+- `<h2>`, with nutriapp on the page: "Two products, built end to end." [nutriapp-what,
   quizlive-what, software-full-stack-spec-to-product]
   - "End to end" is the approved fact's own phrase: "from the specification to a working
     application". It does not say deployed or in use.
+  - Not "I built": both products are in development, and the past tense read as finished
+    (fact-checker, release gate, 2026-12-06; Antony chose this wording).
 - `<h2>`, with QuizLive alone: "A real-time app, built end to end."
   [software-full-stack-spec-to-product, quizlive-what]
   - Chosen by Antony on 2026-11-25. Passive, so it claims no sole authorship. No "shipped", "in

@@ -270,7 +270,7 @@ def test_the_heading_follows_the_panels_in_preview_and_in_production(
     settings.FACTS_SHOW_DRAFTS = True
     preview = home(client)
     words = text_of(preview)
-    assert "Two products I built end to end." in words
+    assert "Two products, built end to end." in words
     assert "A real-time app, built end to end." not in words
     assert preview.index('id="project-nutriapp"') < preview.index('id="project-quizlive"')
     settings.FACTS_SHOW_DRAFTS = False

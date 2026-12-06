@@ -1302,7 +1302,7 @@ def test_the_published_home_shows_both_products(env: BuildEnv, settings: Any) ->
     home = (env.out / "index.html").read_text(encoding="utf-8")
     heading = re.search(r'<h2[^>]*id="work-heading">(.*?)</h2>', home)
     assert heading
-    assert re.sub(r"<[^>]+>", "", heading.group(1)) == "Two products I built end to end."
+    assert re.sub(r"<[^>]+>", "", heading.group(1)) == "Two products, built end to end."
     assert home.index('id="project-nutriapp"') < home.index('id="project-quizlive"')
     for present in ('data-replay="nutri"', "nu-replay-data", 'href="/work/nutriapp/"'):
         assert present in home, present
