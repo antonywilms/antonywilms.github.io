@@ -4,6 +4,10 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-06
+
+First public release: the portfolio at https://antonywilms.github.io/, built by `build_static` from commit 251f022 and published through the Pages workflow after `/release-check` (tag `v1.0.0`). Measured on GitHub Pages with Lighthouse (mobile): Home 95–99 for performance, nutriapp's case study 95–100, and 100 for accessibility, best practices and SEO on both; CLS 0, LCP 1.0–1.4 s, 90 KiB for Home.
+
 ### Changed
 - Polish after the launch reviews: the footer's middle dot is never inside the "Source on GitHub" link, and on a phone each phrase takes its own line with no dot to lead it; the résumé's "Case study" links have a 44 px target on screen (inline padding, so neither the line nor the PDF moves); the 404 page's title names Antony, not "Portfolio"; `SECURITY.md` says `frame-ancestors` applies only under Django, since the published site's `<meta>` policy cannot set it (ADR-0008); a test checks that the Pages workflow hands the gate every name it reads, as repository variables.
 
