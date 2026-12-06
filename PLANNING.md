@@ -27,7 +27,7 @@ Roadmap, phases and open decisions. The full plan (positioning, market research,
 - [x] CI: ruff, format, mypy strict, bandit, pip-audit, pytest (≥ 90% coverage), `check --deploy`, CSS build
 - [x] Tailwind v4 pipeline and scaffold home page rendering facts (drafts visible only locally)
 - [x] Create the GitHub repository (private until launch) and push (Antony)
-- [ ] Turn on branch protection for `main` (Antony, `docs/workflow-git.md`) — GitHub Free only allows it on public repositories, so this moves to launch day, right after the repository goes public
+- [x] Turn on branch protection for `main` (Antony, `docs/workflow-git.md`; on 2026-12-06) — GitHub Free only allows it on public repositories, so this moves to launch day, right after the repository goes public
 - [x] Review every entry in `content/facts.yaml`, fill the TODOs and approve what is true (Antony) — facts v2 approved; nutriapp stays draft until the partner agrees
 - [x] Check the side-work policy (Antony)
 - [ ] Agree with the nutriapp partner what can be shown publicly (Antony)
@@ -80,7 +80,7 @@ Plan, rules, strategy and research: [docs/visual-identity-plan.md](docs/visual-i
 - [x] Official logos (D17): Electrolux Group, Volvo Group, UFPR, BME and FGV from each organisation's own site, recorded in `static/img/logos/README.md`; the publishing build no longer refuses them (Antony, 2026-12-01)
 - [x] History scan and rewrite, then the clean history pushed to the new repository `antonywilms.github.io` (Antony pushed on 2026-11-21; it stays private until the Pages item makes it public; the old `portfolio` repository stays private)
 - [x] GitHub Actions: CI, `build_static` and publication to GitHub Pages from `main`; a weekly scheduled build. `pages.yml` lands switched off behind `scripts/pages_gate.py`; it publishes only through the launch gate below (2026-12-01)
-- [ ] Home performance budget (from V.7 item 7a): Lighthouse mobile performance on the Home is 90–100 locally (median 93, under 95), from the page's first layout; profile it on GitHub Pages and on a real phone, then fix or record the cause
+- [ ] Home performance budget (from V.7 item 7a): Lighthouse mobile performance on the Home is 90–100 locally (median 93, under 95), from the page's first layout; profile it on GitHub Pages and on a real phone, then fix or record the cause. On GitHub Pages (2026-12-06): Home 95–99, nutriapp 95–100 (total blocking time 90–260 ms between runs, LCP 1.0–1.4 s, CLS 0); the real phone is still to do
 - [x] Make `antonywilms/cs50-final-projects` public (evidence for approved facts) (Antony, 2026-12-01)
 - [ ] Update LinkedIn to match the site (Antony): job title and English level done (2026-12-01); Volvo teams in Sweden and Mexico to do. LinkedIn keeps only the latest title per employer, by choice
 - [ ] Known gaps from ADR-0006: fonts on Android without Arial (metric-matched fallback), and the replay's live region and scrollable log with a real screen reader
@@ -93,15 +93,15 @@ Plan, rules, strategy and research: [docs/visual-identity-plan.md](docs/visual-i
 - [ ] Antony's notes after the pre-launch fixes (2026-12-05), in two PRs:
   - [x] PR A, nutriapp's screens open full size in a dialog on the page (close button, Escape, a tap outside; focus back on the screen), the plain link without script
   - [x] PR B, the software lane as one bar, "Software development", 2022 to now (Antony's redesign after the first review); a list of the bars on a phone; nutriapp in the software card
-- [ ] Launch gate (ADR-0008 amendment), in order:
-  - [ ] D7 settled with the nutriapp partner. Any material he keeps private is removed from the files **and** the history; because GitHub keeps pull-request diffs (`refs/pull/*`, PR #11 holds the nutriapp panel), that means a fresh public repository with a clean history (this one renamed and kept private) or a purge by GitHub Support
-  - [ ] Before the visibility changes: a full-history gitleaks scan; branches, tags, open and closed PRs, their diffs and comments, Actions logs and artifacts (including dry runs) reviewed
-  - [ ] Confirm all five logo files are marked `official` in `static/img/logos/README.md` (PR #19) and that `build_static` without `--allow-provisional` passes; `SITE_LINKS` (email, booking, GitHub, repository) set
-  - [ ] `/release-check` passes; note the approved commit SHA
-  - [ ] Repository public; Pages source "GitHub Actions"; `github-pages` environment limited to `main`; branch protection on `main`; variable `PUBLISH_SITE=true`
-  - [ ] Dispatch `Pages` with `mode: publish` and `approved_sha` = the approved SHA; then check the served site (no-JS navigation, contact links, CSP meta, `404.html`, budget, the PDF)
-  - [ ] Decide `PUBLISH_AUTO` (pushes and the weekly build publish on their own) and record how each later revision meets the release gate
-- [ ] `/release-check` → Launch v1
+- [x] Launch gate (ADR-0008 amendment), in order:
+  - [x] D7 settled with the nutriapp partner: Antony and the partner approved what the site shows (2026-12-02 to 2026-12-05); nutriapp's own code stays in its private repository
+  - [x] Before the visibility changes: a full-history gitleaks scan (95 commits, PR refs included: no leak); the private term list over the history (one false positive, a currency sign in ADR-0007); no PR comments; Actions logs and artifacts reviewed (2026-12-06; the repository went public the same morning, before the scan finished, and nothing was found)
+  - [x] All five logos `official`; `build_static` without `--allow-provisional` passes; `SITE_LINKS` set (email, GitHub, repository; no booking link in v1, by choice)
+  - [x] `/release-check` passes (2026-12-06): approved commit `251f02286ce41114880451a2dae5cad83393b715`
+  - [x] Repository public; Pages source "GitHub Actions"; `github-pages` environment limited to `main`; branch protection on `main` (PR, `checks`, strict, no force push or deletion); variable `PUBLISH_SITE=true` at repository level
+  - [x] Dispatched `Pages` with `mode: publish` and `approved_sha` = 251f022; the served site checked (every page and the PDF 200, an unknown path 404, the CSP meta, no console error or CSP violation with or without JavaScript, no dead internal link, gzip, HSTS)
+  - [ ] Decide `PUBLISH_AUTO` (pushes and the weekly build publish on their own) and record how each later revision meets the release gate. Unset for now: each revision is published by a dispatch with the SHA `/release-check` approved
+- [x] `/release-check` → Launch v1 (2026-12-06, tag `v1.0.0`)
 
 ## F4 — Demos and signature features
 
