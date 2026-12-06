@@ -320,7 +320,8 @@ def test_the_view_resolves_internal_links_on_the_site_origin(client: Client, set
 
 @needs_css
 @pytest.mark.usefixtures("nutriapp_hidden")
-def test_production_leaves_the_drafts_out(client: Client, settings: Any) -> None:
+def test_production_leaves_the_drafts_out(client: Client, settings: Any, tmp_path: Path) -> None:
+    facts_with(tmp_path, settings, education_lean_six_sigma_yellow_belt={"status": "draft"})
     settings.FACTS_SHOW_DRAFTS = False
     _, text = read(pdf_of(client))
     assert "nutriapp" not in text
@@ -329,7 +330,11 @@ def test_production_leaves_the_drafts_out(client: Client, settings: Any) -> None
 
 
 @needs_css
-def test_the_preview_shows_drafts_with_their_badge(client: Client, settings: Any) -> None:
+def test_the_preview_shows_drafts_with_their_badge(
+    client: Client, settings: Any, tmp_path: Path
+) -> None:
+    # The Yellow Belt is approved since 2026-12-06: made a draft here, the example of one.
+    facts_with(tmp_path, settings, education_lean_six_sigma_yellow_belt={"status": "draft"})
     settings.FACTS_SHOW_DRAFTS = True
     _, text = read(pdf_of(client))
     belt = claim("education-lean-six-sigma-yellow-belt")

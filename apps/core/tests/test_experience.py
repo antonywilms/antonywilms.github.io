@@ -271,7 +271,7 @@ def test_the_software_card_dates_the_coding_not_the_title(client: Client) -> Non
 
 
 def test_the_section_shows_no_draft(client: Client) -> None:
-    """The QR code generator and the Yellow Belt wait for their facts."""
+    """The QR code generator waits for its fact; the Yellow Belt is on the résumé only."""
     section = experience_html(client)
     for word in ("QR code", "Yellow Belt"):
         assert word not in section

@@ -134,7 +134,7 @@ def test_once_every_fact_is_approved_the_panel_shows_without_badges(
     facts_with(tmp_path, settings, nutriapp_problem={"status": "approved"}, **approved)
     settings.FACTS_SHOW_DRAFTS = False
     page = home(client)
-    assert "Two products I built end to end." in page
+    assert "Two products, built end to end." in page
     panel = page[page.index('id="project-nutriapp"') : page.index('id="project-quizlive"')]
     assert "draft-badge" not in panel
     assert "Emma R." in panel

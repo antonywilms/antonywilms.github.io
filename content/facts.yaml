@@ -187,13 +187,12 @@ facts:
   - id: education-lean-six-sigma-yellow-belt
     section: education
     # The certificate says he took part in the training ("participou do
-    # treinamento"), so the claim says training, not "certification".
+    # treinamento"), so the claim names the belt and never says "certification".
     claim: >-
-      Lean Six Sigma Yellow Belt training (16 hours), Seta Desenvolvimento
-      Gerencial, March 2026.
+      Lean Six Sigma Yellow Belt, Seta Desenvolvimento Gerencial, 2026.
     evidence: {type: document, ref: "Seta Desenvolvimento Gerencial certificate, 24 March 2026 (private copy)"}
     public: true
-    status: draft  # issuer and date from the certificate, 2026-11-23; wording awaits Antony
+    status: approved  # the wording chosen by Antony, 2026-12-06 (release gate)
 
   - id: education-cs50x
     section: education
