@@ -407,11 +407,20 @@ def test_the_footer_shows_the_build_date_only_in_a_build(
 
 
 def test_source_code_link_waits_for_a_public_repository(client: Client, settings: Any) -> None:
+    settings.SITE_LINKS = {**settings.SITE_LINKS, "repo": None}
     assert "Source on GitHub" not in home(client)
     settings.SITE_LINKS = {**settings.SITE_LINKS, "repo": "https://example.com/repo"}
     assert '<a href="https://example.com/repo" class="link link-tap">Source on GitHub</a>' in home(
         client
     )
+
+
+def test_the_published_site_links_its_own_public_repository() -> None:
+    """The repository went public on 2026-12-06 (the launch gate): the footer links it."""
+    from django.conf import settings as django_settings
+
+    repo = "https://github.com/antonywilms/antonywilms.github.io"
+    assert django_settings.SITE_LINKS["repo"] == repo
 
 
 def test_a_decided_email_becomes_a_mailto_link(client: Client, settings: Any) -> None:

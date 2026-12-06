@@ -126,7 +126,8 @@ SITE_LINKS: dict[str, str | None] = {
     "email": "antonywilms.dev@gmail.com",
     "booking": None,
     "github": "https://github.com/antonywilms",
-    "repo": None,
+    # This site's repository, public since 2026-12-06 (the launch gate).
+    "repo": "https://github.com/antonywilms/antonywilms.github.io",
     # QuizLive's repository, set once it is public.
     "quizlive_repo": "https://github.com/antonywilms/quizlive",
 }
