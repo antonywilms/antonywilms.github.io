@@ -4,6 +4,10 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-06
+
+First public release: the portfolio at https://antonywilms.github.io/, built by `build_static` from commit 251f022 and published through the Pages workflow after `/release-check` (tag `v1.0.0`). Measured on GitHub Pages with Lighthouse (mobile): Home 95–99 for performance, nutriapp's case study 95–100, and 100 for accessibility, best practices and SEO on both; CLS 0, LCP 1.0–1.4 s, 90 KiB for Home.
+
 ### Changed
 - Release gate fixes (fact-checker, 2026-12-06): Home's Work heading says "Two products, built end to end." instead of "Two products I built end to end.", since both are in development and the past tense read as finished. The Lean Six Sigma Yellow Belt joins the résumé's education as "Lean Six Sigma Yellow Belt, Seta Desenvolvimento Gerencial, 2026." (approved by Antony): it names the belt, not the training or its hours, and never says "certification", which the certificate does not.
 - Launch configuration: the repository is public, so the footer's "Source on GitHub" links it (`SITE_LINKS["repo"]`). `filelock` (a development-only dependency of pre-commit and pip-audit) goes from 4.2.4 to 4.3.3 for 30 advisories published on 2026-12-06 that failed every check.
