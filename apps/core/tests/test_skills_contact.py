@@ -211,11 +211,12 @@ def test_the_contact_panel_keeps_an_edge_in_forced_colors() -> None:
 
 
 def test_the_footer_is_one_line_of_real_data(client: Client, settings: Any) -> None:
+    settings.SITE_LINKS = {**settings.SITE_LINKS, "repo": None}
     page = home(client)
     footer = page[page.index('<footer class="site-footer') : page.index("</footer>")]
     assert re.search(r"© 20\d\d Antony Wilms", footer)
     assert "Built with Django, published as a static site" in footer
-    assert "Source on GitHub" not in footer  # the repository is not public yet
+    assert "Source on GitHub" not in footer  # no repository link set
     assert "How this site is built" not in footer  # the About page is gone (ADR-0010)
     settings.SITE_LINKS = {**settings.SITE_LINKS, "repo": "https://example.com/repo"}
     page = home(client)
