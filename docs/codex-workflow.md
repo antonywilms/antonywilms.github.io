@@ -12,6 +12,9 @@ workflow runs in nutriapp, where the step-by-step guide is in Portuguese
 | Plan and approval | Claude + Antony | `/phase`, workflow rules in `CLAUDE.md` |
 | Plan critique (large or risky items) | Codex | `/plan-review` |
 | Building | Claude builder agents | `/phase` |
+| Reading the code to answer a question (callers, flows, side effects) | Codex, read-only | `investigate` skill |
+| Writing the tests from the approved plan | Codex, then reviewed by Claude | `codex-tests` skill |
+| Running the suite and diagnosing failures | The script runs it; Codex, read-only, reads the log | `run-tests` skill |
 | Small, well-scoped tasks | Codex | `/delegate` |
 | Lint, types, security scan, tests, coverage | `scripts/check.py`, CI | No AI |
 | **First review pass** | **Codex** | `/review` (Claude calls Codex itself) |
@@ -95,6 +98,25 @@ manual `/codex:adversarial-review`:
   plugin); reviews run through the script, which stops a stalled Codex by itself.
 - If Codex is out of usage, the Claude reviewers run as before (second layer).
 - Log every limit hit in nutriapp's `docs/codex/registro-de-uso.md` (one log for both projects).
+
+## Measuring usage
+
+Claude's limit runs out before Codex's, and what fills Claude's context is mostly reading (files,
+command output, test logs), not the code it writes. So Codex does the reading (`investigate`,
+`run-tests`, `codex-tests`) and the effect is measured:
+
+- **Status line** (`.claude/settings.json` → `scripts/usage/statusline.py`): model, context, the
+  5-hour and 7-day plan use and the session's estimated cost, recorded per prompt in
+  `.codex-tmp/usage/claude-status.jsonl`. It appears once the folder is trusted in Claude Code.
+- **Codex runs**: `codex_review.py` and `codex_ask.py` log each run's tokens in
+  `.codex-tmp/usage/codex.jsonl`; delegations are read from Codex's own session files.
+- **Report**: `uv run python scripts/usage/usage_report.py --days 7` — per prompt: plan points and
+  estimated cost, context at the end, main conversation against subagents, the biggest reads, and
+  the Codex runs by kind. Everything stays local and git-ignored.
+- `/context` shows what fills the context now; `/usage` shows the plan limits.
+
+Once a week, copy the report's headline into nutriapp's `docs/codex/registro-de-uso.md` (one log for
+both projects).
 
 ## RTK: fewer tokens in command output
 

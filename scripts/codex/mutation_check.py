@@ -12,9 +12,19 @@ A regression test that still passes without its fix proves nothing. This script:
   3. runs those tests there with the runner in config.json "test_runner";
   4. removes the worktree and proves your working tree did not change.
 
+config.json "test_report" picks how the run is read:
+
+  "junit" (default)  pytest writes a JUnit report and this script parses it, so a test that
+                     FAILED is told apart from one that never ran (import or collection error).
+  "exit-code"        any runner: each test is run on its own and judged by the exit status.
+                     An exit status cannot tell a failure from a crash, so each test is checked
+                     at BOTH ends — it must fail on the base AND pass on the working tree. A
+                     test that fails on both is broken, not a good mutation result.
+
 Every named test must FAIL on the base. Exit: 0 all failed (good), 1 at least one passed on the
 base (weak test), 3 inconclusive (collection/import errors only, or nothing ran: narrow the
-selection), 2 setup error. Standard library only.
+selection), 2 setup error. Standard library only. Adapted from the Phase 4 procedure of
+full-review in edwardwilms/ai-skills (MIT).
 """
 
 from __future__ import annotations
@@ -34,7 +44,52 @@ import xml.etree.ElementTree as ET  # nosec B405
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from codex_review import git, tree_state  # noqa: E402
+from codex_review import die, git, tree_state  # noqa: E402
+
+
+def run_tests(
+    runner: list[str], args: list[str], cwd: pathlib.Path, timeout: int
+) -> tuple[int | None, str]:
+    """Runs the runner once. Returns (returncode, output tail); None when timed out."""
+    try:
+        p = subprocess.run(  # noqa: S603  # nosec B603
+            [*runner, *args], cwd=cwd, capture_output=True, timeout=timeout, check=False
+        )
+    except subprocess.TimeoutExpired:
+        return None, "time-box reached"
+    return p.returncode, (p.stdout + p.stderr).decode("utf-8", "replace")[-3000:]
+
+
+def by_exit_code(
+    runner: list[str],
+    tests: list[str],
+    base_tree: pathlib.Path,
+    work_tree: pathlib.Path,
+    timeout: int,
+) -> tuple[list[str], list[str], list[str], dict[str, str]]:
+    """Reads the run from the exit status alone, for runners that write no JUnit report.
+
+    An exit status says "something went wrong", not "the test failed", so a test file that
+    cannot even load would otherwise count as a successful mutation. Each test is therefore
+    checked at both ends: fail on the base, pass on the working tree.
+    """
+    passed, failed, errored, tails = [], [], [], {}
+    for t in tests:
+        code, tail = run_tests(runner, [t], base_tree, timeout)
+        if code is None:
+            errored.append(t)
+            tails[t] = "time-box reached on the base"
+            continue
+        if code == 0:
+            passed.append(t)
+            continue
+        code_head, tail_head = run_tests(runner, [t], work_tree, timeout)
+        if code_head == 0:
+            failed.append(t)
+        else:
+            errored.append(t)
+            tails[t] = tail_head if code_head is not None else tail
+    return passed, failed, errored, tails
 
 
 def main() -> None:
@@ -61,6 +116,9 @@ def main() -> None:
         sys.executable if part == "{python}" else part
         for part in cfg.get("test_runner", ["{python}", "-m", "pytest"])
     ]
+    report_kind = cfg.get("test_report", "junit")
+    if report_kind not in ("junit", "exit-code"):
+        die(f'config "test_report" must be "junit" or "exit-code", not {report_kind!r}')
 
     before = tree_state(root)
     tmp = pathlib.Path(tempfile.mkdtemp(prefix="mutation-"))
@@ -72,35 +130,41 @@ def main() -> None:
         for rel in files + [f for f in cfg.get("mutation_copy", []) if (root / f).is_file()]:
             src, dst = root / rel, wt / rel
             if not src.is_file():
-                sys.exit(f"not a file in the working tree: {rel}")
+                die(f"not a file in the working tree: {rel}")
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, dst)
-        xml_path = tmp / "junit.xml"
-        cmd = [*runner, "-p", "no:cacheprovider", f"--junitxml={xml_path}", *a.tests]
-        try:
-            p = subprocess.run(  # noqa: S603  # nosec B603
-                cmd, cwd=wt, capture_output=True, timeout=a.timeout, check=False
+        collection_errors = False
+        if report_kind == "exit-code":
+            passed, failed, errored, tails = by_exit_code(runner, a.tests, wt, root, a.timeout)
+            if tails:
+                report["output_tail"] = tails
+        else:
+            xml_path = tmp / "junit.xml"
+            code, tail = run_tests(
+                runner,
+                ["-p", "no:cacheprovider", f"--junitxml={xml_path}", *a.tests],
+                wt,
+                a.timeout,
             )
-        except subprocess.TimeoutExpired:
-            report["outcome"] = "NOT_RUN (time-box reached)"
-            print(json.dumps(report, indent=2))
-            sys.exit(3)
-        tail = p.stdout.decode("utf-8", "replace")[-3000:]
-        if not xml_path.is_file():
-            report.update(outcome="INCONCLUSIVE (pytest produced no report)", output_tail=tail)
-            print(json.dumps(report, indent=2))
-            sys.exit(3)
-        passed, failed, errored = [], [], []
-        tree = ET.parse(xml_path)  # noqa: S314  # nosec B314
-        for case in tree.getroot().iter("testcase"):
-            name = f"{case.get('classname')}::{case.get('name')}"
-            if case.find("failure") is not None:
-                failed.append(name)
-            elif case.find("error") is not None:
-                errored.append(name)
-            elif case.find("skipped") is None:
-                passed.append(name)
-        collection_errors = "error" in tail.lower() and not (passed or failed)
+            if code is None:
+                report["outcome"] = "NOT_RUN (time-box reached)"
+                print(json.dumps(report, indent=2))
+                sys.exit(3)
+            if not xml_path.is_file():
+                report.update(outcome="INCONCLUSIVE (pytest produced no report)", output_tail=tail)
+                print(json.dumps(report, indent=2))
+                sys.exit(3)
+            passed, failed, errored = [], [], []
+            tree = ET.parse(xml_path)  # noqa: S314  # nosec B314
+            for case in tree.getroot().iter("testcase"):
+                name = f"{case.get('classname')}::{case.get('name')}"
+                if case.find("failure") is not None:
+                    failed.append(name)
+                elif case.find("error") is not None:
+                    errored.append(name)
+                elif case.find("skipped") is None:
+                    passed.append(name)
+            collection_errors = "error" in tail.lower() and not (passed or failed)
         report["results"] = {
             "failed_on_base (good)": failed,
             "passed_on_base (weak)": passed,

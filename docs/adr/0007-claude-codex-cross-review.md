@@ -130,3 +130,25 @@ From `ai-workflows` 1.1.0:
    and `release-readiness` are unchanged.
 5. Not a plugin: plugin files live outside the repository, and Codex, which reviews inside it, would
    no longer see the checklists.
+
+## Revision 4 (2026-12-05): Codex does the reading, and usage is measured
+
+With Claude Pro and ChatGPT Plus, Claude's limit runs out first while Codex's is left over. What
+fills Claude's context is mostly what it reads (files, command output, test logs) and the context it
+re-sends every turn, not the code it writes. From `ai-workflows` 1.2.0:
+
+1. **Codex does the reading.** `scripts/codex/codex_ask.py investigate` answers a question about the
+   code in a read-only sandbox with `path:line` evidence (`investigate` skill); `codex_ask.py tests`
+   runs the suite and only on failure has Codex read the log (`run-tests` skill). Claude confirms
+   the `path:line` claims it acts on ("facts before fixing").
+2. **Codex writes the tests** from the approved plan (`codex-tests` skill); Claude reviews them and
+   checks they fail before implementing. The plan's test plan names who writes them. Tests then come
+   from the acceptance criteria, by a model that did not write the code; nobody approves their own
+   work.
+3. **Measurement.** The status line (`scripts/usage/statusline.py`) shows and records plan use,
+   context and estimated cost per prompt; the Codex scripts log their tokens;
+   `scripts/usage/usage_report.py` reports usage per task.
+4. **Leaner `CLAUDE.md`:** the builder table moved to the `phase` skill and the "Who reviews what"
+   table to the `review` skill, with the same text; `CLAUDE.md` points to them.
+5. The managed review scripts were updated to the `ai-workflows` version (which restores the MIT
+   attribution line in `codex_review.py`).

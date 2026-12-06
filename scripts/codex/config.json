@@ -5,6 +5,8 @@
   "plan_file": ".codex-tmp/plan.md",
   "review_prompt": "docs/codex/review-prompt.md",
   "plan_prompt": "docs/codex/plan-prompt.md",
+  "investigate_prompt": "docs/codex/investigate-prompt.md",
+  "tests_prompt": "docs/codex/tests-prompt.md",
   "no_plan_text": "NO PLAN SAVED: the requirements and architecture gates are N/A.",
   "no_focus_text": "none (general pass only)",
   "never_send": [
@@ -17,6 +19,12 @@
     "static/dist/"
   ],
   "max_untracked_kb": 200,
-  "mutation_copy": [".env"],
-  "test_runner": ["{python}", "-m", "pytest"]
+  "mutation_copy": [
+    ".env"
+  ],
+  "test_runner": [
+    "{python}",
+    "-m",
+    "pytest"
+  ]
 }

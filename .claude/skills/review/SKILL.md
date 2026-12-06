@@ -100,3 +100,21 @@ project folder. Exit 0: every new test failed on the old code (good). Exit 1: a 
 its change, which is a [HIGH][TEST] finding (back to section 4). Exit 3: inconclusive (import
 errors): narrow the selection. "Not run" is a legitimate result when stated with the reason;
 claiming it ran when it did not is never acceptable.
+
+## Who reviews what
+
+Moved from `CLAUDE.md` without changing the text (ADR-0007, revision 4), so it loads only when this skill runs.
+
+| Change touches | Codex first pass (`/review` runs `scripts/codex/codex_review.py`, read-only sandbox) | Claude reviewers (★ = blocks merge) |
+| --- | --- | --- |
+| Python (views, models, services, settings) | general pass + security and tests focus | — (if Codex can't run: ★`quality-reviewer`, ★`test-guardian`, ★`security-reviewer`) |
+| Templates, CSS | UI and accessibility focus | ★`responsive-visual-qa` on every change; ★`accessibility-reviewer`, ★`performance-reviewer` when the page or component is finished; `ui-consistency-reviewer` only if Codex can't run |
+| Interactive behaviour (JS, HTMX, demos) | interaction states focus | ★`interaction-qa`; ★`accessibility-reviewer` and ★`performance-reviewer` when finished |
+| Content or `content/facts.yaml` | — | ★`fact-checker` |
+| AI (`apps/ask`, prompts, provider) | AI guardrails focus | ★`ai-guardrails-reviewer` when the item is finished; ★`security-reviewer` if Codex can't run |
+| Dependencies | — | `dependency-auditor` |
+| Infrastructure, CI, the static build and publishing | security focus | ★`security-reviewer` only if Codex can't run |
+| End of phase F2, F3, F4 and launch | — | `recruiter-persona` (also with 3–5 real people) |
+| Any publication to GitHub Pages (a release) | full pass since the last tag | ★`release-readiness` (via `/release-check`) |
+
+A BLOCKER or HIGH finding from Codex blocks the merge exactly like a ★ reviewer. At level 2, Codex checks four gates (correctness, acceptance criteria, architecture and truth, security) plus a defect checklist. After LGTM on a level-2 item that added behavioural tests, run the mutation check (`scripts/codex/mutation_check.py`): every new test must fail against the old code.
