@@ -219,7 +219,8 @@ def test_the_case_study_is_linked_once_its_page_exists(client: Client, settings:
     """QuizLive's entry links to its case study."""
     settings.FACTS_SHOW_DRAFTS = False
 
-    assert '<a href="/work/quizlive/" class="link">Case study</a>' in article(resume(client))
+    link = '<a href="/work/quizlive/" class="link resume-link">Case study</a>'
+    assert link in article(resume(client))
 
 
 @pytest.mark.usefixtures("nutriapp_hidden")

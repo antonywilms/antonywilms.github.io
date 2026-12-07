@@ -8,7 +8,7 @@ Please do not open a public issue. Use GitHub's private vulnerability reporting 
 
 - [x] No secrets in the repository (gitleaks in pre-commit; settings read from the environment).
 - [x] `manage.py check --deploy --fail-level WARNING` passes with production settings.
-- [x] Content Security Policy without `unsafe-inline`, `unsafe-eval` or third-party origins; `frame-ancestors 'none'`.
+- [x] Content Security Policy without `unsafe-inline`, `unsafe-eval` or third-party origins. `frame-ancestors 'none'` applies under Django (local preview); the published static site carries the policy in a `<meta>` tag, which cannot set it, so the pages can be framed (accepted in ADR-0008).
 - [x] HSTS with subdomains and preload directive (1 hour at first, raised to 1 year once HTTPS is stable), secure and HTTP-only cookies, SSL redirect behind the proxy.
 - [x] Admin on a non-default path, required in production (`ADMIN_URL`).
 - [x] Dependency audit (`pip-audit`) in CI; Dependabot enabled.

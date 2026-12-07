@@ -4,6 +4,6 @@
 <footer class="site-footer">
   <div class="site-footer-inner">
     {% if shared.footer_copyright %}<p>{{ shared.footer_copyright }}</p>{% endif %}
-    <p class="site-footer-built">{% if shared.footer_built %}<span>{{ shared.footer_built }}</span>{% endif %}{% if links.repo.href and shared.source_on_github %} <a href="{{ links.repo.href }}" class="link link-tap">{{ shared.source_on_github }}</a>{% endif %}{% if static_build and deploy_date %} <span>{{ shared.footer_deploy }} <time datetime="{{ deploy_date|date:'Y-m-d' }}">{{ deploy_date|date:"Y-m-d" }}</time></span>{% endif %}</p>
+    <p class="site-footer-built">{% if shared.footer_built %}<span>{{ shared.footer_built }}</span>{% endif %}{% if links.repo.href and shared.source_on_github %} <span><a href="{{ links.repo.href }}" class="link link-tap">{{ shared.source_on_github }}</a></span>{% endif %}{% if static_build and deploy_date %} <span>{{ shared.footer_deploy }} <time datetime="{{ deploy_date|date:'Y-m-d' }}">{{ deploy_date|date:"Y-m-d" }}</time></span>{% endif %}</p>
   </div>
 </footer>

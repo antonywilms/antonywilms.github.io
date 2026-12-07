@@ -247,7 +247,7 @@ def test_every_required_fact_approved_puts_nutriapp_everywhere(
     assert "project-nutriapp" in home
     assert f'<a href="{URL}" class="link link-tap">' in home
     resume = client.get("/resume/").content.decode()
-    assert f'<a href="{URL}" class="link">Case study</a>' in resume
+    assert f'<a href="{URL}" class="link resume-link">Case study</a>' in resume
 
 
 @pytest.mark.parametrize("withdrawn", ["nutriapp-agenda", "nutriapp-ai"])
