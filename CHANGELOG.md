@@ -7,6 +7,9 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 ### Security
 - Django 6.1.3 → 6.1.4: pip-audit flagged seven CVEs fixed in 6.1.4, which turned CI red for every branch. The floor in `pyproject.toml` moves to 6.1.4 so the vulnerable release cannot be resolved again.
 
+### Added
+- Link previews: every page now carries Open Graph and Twitter card tags (title, the approved headline, and the social card from `raster-assets.mjs` at an absolute URL built from `SITE_ORIGIN`). The card existed since V.7 item 3 but no tag pointed at it, so LinkedIn and Slack showed the portrait instead.
+
 ## [1.0.0] - 2026-12-06
 
 First public release: the portfolio at https://antonywilms.github.io/, built by `build_static` from commit 251f022 and published through the Pages workflow after `/release-check` (tag `v1.0.0`). Measured on GitHub Pages with Lighthouse (mobile): Home 95–99 for performance, nutriapp's case study 95–100, and 100 for accessibility, best practices and SEO on both; CLS 0, LCP 1.0–1.4 s, 90 KiB for Home.

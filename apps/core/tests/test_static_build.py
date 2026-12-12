@@ -87,6 +87,7 @@ def env(settings: Any, tmp_path: Path) -> BuildEnv:
     write(src, "fonts/aw-sans-roman.woff2", os.urandom(3000))
     write(src, "favicon.svg", '<svg xmlns="http://www.w3.org/2000/svg"/>')
     write(src, "img/antony-192.webp", os.urandom(2000))
+    write(src, "img/social-card.png", os.urandom(1500))  # the og:image in base.html
     write(src, "js/replay.js", (ROOT / "static" / "js" / "replay.js").read_text(encoding="utf-8"))
     viewer = (ROOT / "static" / "js" / "viewer" / "viewer.js").read_text(encoding="utf-8")
     write(src, "js/viewer/viewer.js", viewer)
