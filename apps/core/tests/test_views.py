@@ -379,6 +379,18 @@ def test_hidden_facts_never_render(
     assert "Hidden claim text." not in page
 
 
+def test_link_previews_get_the_social_card_at_an_absolute_url(
+    client: Client, settings: Any, tmp_path: Path
+) -> None:
+    use_content(settings, tmp_path, facts=FACTS)
+    settings.SITE_ORIGIN = "https://example.test"
+    page = home(client)
+    image = re.search(r'<meta property="og:image" content="([^"]+)">', page)
+    assert image is not None
+    assert re.fullmatch(r"https://example\.test/static/img/social-card[.\w]*\.png", image[1])
+    assert '<meta name="twitter:card" content="summary_large_image">' in page
+
+
 def test_a_draft_profile_is_not_shown_in_production(
     client: Client, settings: Any, tmp_path: Path
 ) -> None:

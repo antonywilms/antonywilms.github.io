@@ -12,7 +12,7 @@ from .static_build import meta_csp_policy
 
 
 def site(request: HttpRequest) -> dict[str, Any]:
-    """Expose the profile, the shared copy, the destinations, the draft flag and the CSP.
+    """Expose the profile, shared copy, destinations, draft flag, CSP and site origin.
 
     Every value about Antony passes the facts' visibility rule (approved and public; drafts
     only in the local preview). Under the static build there is no response header to carry
@@ -38,5 +38,6 @@ def site(request: HttpRequest) -> dict[str, Any]:
         "deploy_date": settings.DEPLOY_DATE,
         "show_drafts": show_drafts,
         "static_build": static_build,
+        "site_origin": settings.SITE_ORIGIN,
         "csp_meta": meta_csp_policy(settings.SECURE_CSP) if static_build else "",
     }

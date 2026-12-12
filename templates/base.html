@@ -6,7 +6,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% if profile %}{{ profile.name }}{% else %}Portfolio{% endif %}{% endblock %}</title>
   <meta name="description" content="{% block description %}{% if profile %}{{ profile.headline }}{% endif %}{% endblock %}">
-  {% if profile %}<meta name="author" content="{{ profile.name }}">{% endif %}
+  {% if profile %}<meta name="author" content="{{ profile.name }}">
+  {% comment %} Link previews (LinkedIn, Slack, X): the social card from raster-assets.mjs, at an
+     absolute URL, since crawlers do not resolve a relative one. {% endcomment %}
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ profile.name }}">
+  <meta property="og:description" content="{{ profile.headline }}">
+  <meta property="og:image" content="{{ site_origin }}{% static 'img/social-card.png' %}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{ profile.name }}: {{ profile.headline }}">
+  <meta name="twitter:card" content="summary_large_image">{% endif %}
   <meta name="color-scheme" content="light">
   <link rel="preload" href="{% static 'fonts/aw-sans-roman.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'dist/site.css' %}">
