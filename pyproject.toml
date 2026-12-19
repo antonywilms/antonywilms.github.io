@@ -7,7 +7,7 @@ dependencies = [
     "django>=6.1.4,<6.2",
     "django-environ>=0.14.0",
     "gunicorn>=27.0.1",
-    "psycopg[binary]>=3.3.9",
+    "psycopg[binary]>=3.3.10",
     "pyyaml>=6.0.4",
     "whitenoise>=6.12.0",
 ]
@@ -15,17 +15,17 @@ dependencies = [
 [dependency-groups]
 dev = [
     "bandit>=1.9.4",
-    "django-stubs>=6.1.2",
+    "django-stubs>=6.1.3",
     "mypy>=2.4.1",
     "pip-audit>=2.10.1",
-    "playwright>=1.65.2",
+    "playwright>=1.66.0",
     "pre-commit>=4.7.0",
-    "pypdf>=7.2.0",
+    "pypdf>=7.3.1",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "pytest-django>=4.14.0",
     "pytest-playwright>=0.10.0",
-    "ruff>=0.17.6",
+    "ruff>=0.17.7",
     "weasyprint>=70.0",
 ]
 
